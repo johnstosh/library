@@ -108,8 +108,7 @@ public class ThumbnailPersistenceUITest {
     void testThumbnailsPersistAfterLoading() {
         page.waitForLoadState(LoadState.NETWORKIDLE);
 
-        // Recent Arrivals is on by default. These five books were inserted with
-        // CURRENT_TIMESTAMP, so they are already inside that window.
+        // Recent Arrivals starts off. These five books are in the full list.
         page.waitForSelector("[data-test='filter-most-recent']",
                 new Page.WaitForSelectorOptions().setTimeout(20000L));
 

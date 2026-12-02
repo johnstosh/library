@@ -33,8 +33,7 @@ function chips(overrides: Partial<BookChipFilters>): BookChipFilters {
 
 describe('defaultBookChipFilters', () => {
   it('defaults every chip to off, including mostRecent', () => {
-    // Shared defaults stay off (Search). The Books page turns mostRecent on
-    // from an empty /books URL (see bookFilterParams.ts).
+    // Recent Arrivals stays off until a page URL has mostRecent=true.
     expect(defaultBookChipFilters.mostRecent).toBe(false)
     expect(defaultBookChipFilters.withPrices).toBe(false)
     expect(defaultBookChipFilters.noPrices).toBe(false)

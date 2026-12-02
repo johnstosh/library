@@ -318,7 +318,7 @@ describe('PricesPage', () => {
     expect(screen.getByTestId('filter-price-recent-hours')).toBeInTheDocument()
     expect(screen.getByTestId('desire-to-purchase-filters')).toHaveTextContent('Desire to Purchase')
     expect(screen.getByTestId('open-in-books')).toHaveTextContent('Open in Books')
-    expect(screen.getByTestId('open-in-books')).toHaveAttribute('href', '/books?mostRecent=false')
+    expect(screen.getByTestId('open-in-books')).toHaveAttribute('href', '/books')
 
     fireEvent.change(screen.getByTestId('prices-max-total'), { target: { value: '10' } })
 
@@ -399,7 +399,7 @@ describe('PricesPage', () => {
     expect(link.tagName).toBe('A')
     expect(link).toHaveAttribute(
       'href',
-      '/books?q=Pride&status=in-library&lookupErrors=true&mostRecent=false',
+      '/books?q=Pride&status=in-library&lookupErrors=true',
     )
   })
 

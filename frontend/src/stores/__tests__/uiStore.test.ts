@@ -9,27 +9,29 @@ describe('authorsChips defaults', () => {
     useUiStore.getState().clearAuthorsChips()
   })
 
-  it('turns Recent Arrivals on so the authors list uses the faster backend', () => {
-    expect(useUiStore.getState().authorsChips.mostRecent).toBe(true)
+  it('leaves Recent Arrivals off', () => {
+    expect(useUiStore.getState().authorsChips.mostRecent).toBe(false)
     expect(defaultAuthorChipFilters.mostRecent).toBe(false)
   })
 
-  it('leaves Recent Arrivals on when another chip is turned on (now combinable)', () => {
+  it('leaves Recent Arrivals off when another chip is turned on', () => {
     useUiStore.getState().toggleAuthorsChip('withoutDescription')
     expect(useUiStore.getState().authorsChips.withoutDescription).toBe(true)
-    expect(useUiStore.getState().authorsChips.mostRecent).toBe(true)
+    expect(useUiStore.getState().authorsChips.mostRecent).toBe(false)
   })
 
-  it('can turn Recent Arrivals off independently', () => {
+  it('can turn Recent Arrivals on and off independently', () => {
+    useUiStore.getState().toggleAuthorsChip('mostRecent')
+    expect(useUiStore.getState().authorsChips.mostRecent).toBe(true)
     useUiStore.getState().toggleAuthorsChip('mostRecent')
     expect(useUiStore.getState().authorsChips.mostRecent).toBe(false)
   })
 
-  it('can turn Recent Arrivals back on while other chips active', () => {
+  it('can turn Recent Arrivals on while other chips are active', () => {
     useUiStore.getState().toggleAuthorsChip('withoutDescription')
     useUiStore.getState().toggleAuthorsChip('mostRecent')
     expect(useUiStore.getState().authorsChips.withoutDescription).toBe(true)
-    expect(useUiStore.getState().authorsChips.mostRecent).toBe(false)  // test was written for old restore logic; now independent, but afterEach clears to default true on next test
+    expect(useUiStore.getState().authorsChips.mostRecent).toBe(true)
   })
 })
 

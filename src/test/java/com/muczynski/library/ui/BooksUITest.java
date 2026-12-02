@@ -212,7 +212,7 @@ public class BooksUITest {
 
         page.locator("[data-test='filter-free-text-searched-older']").scrollIntoViewIfNeeded();
         page.click("[data-test='filter-free-text-searched-older']");
-        page.waitForURL(url -> url.contains("freeTextSearchedOlderDays=90") && url.contains("mostRecent=false"),
+        page.waitForURL(url -> url.contains("freeTextSearchedOlderDays=90") && !url.contains("mostRecent"),
                 new Page.WaitForURLOptions().setTimeout(10000L));
         assertThat(page.locator("[data-test='filter-free-text-searched-older-days']")).isEnabled();
     }
@@ -491,12 +491,11 @@ public class BooksUITest {
     }
 
     @Test
-    @DisplayName("Should show the initial book on the default Recent Arrivals view")
+    @DisplayName("Should show the initial book when Recent Arrivals is off")
     void testNoChipsShowAllBooks() {
         page.waitForLoadState(LoadState.NETWORKIDLE);
 
-        // Recent Arrivals starts on (faster /books/most-recent-day backend).
-        // Initial Book uses CURRENT_TIMESTAMP so it appears in that set.
+        assertThat(page.locator("[data-test='filter-most-recent']")).hasAttribute("aria-pressed", "false");
         assertThat(page.locator("text=Initial Book")).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10000));
     }
 
@@ -507,7 +506,7 @@ public class BooksUITest {
     void testFilterWithoutLoc() {
         page.waitForLoadState(LoadState.NETWORKIDLE);
 
-        // Both print and electronic books were added today, so Recent Arrivals shows them.
+        // Recent Arrivals starts off, so both books are in the full list.
         assertThat(page.locator("text=Initial Book")).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10000));
         assertThat(page.locator("text=Electronic Resource Without LOC"))
                 .isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10000));
@@ -531,16 +530,15 @@ public class BooksUITest {
     void testFilterMostRecent() {
         page.waitForLoadState(LoadState.NETWORKIDLE);
 
-        // Recent Arrivals starts on (faster /books/most-recent-day backend).
-        // The initial book was added in this test run so it matches.
+        assertThat(page.locator("[data-test='filter-most-recent']")).hasAttribute("aria-pressed", "false");
         assertThat(page.locator("text=Initial Book")).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10000));
 
-        // Toggle the chip off; the full list still includes the initial book
         page.click("[data-test='filter-most-recent']");
-        page.waitForTimeout(500);
+        page.waitForURL(url -> url.contains("mostRecent=true"),
+                new Page.WaitForURLOptions().setTimeout(10000L));
         assertThat(page.locator("text=Initial Book")).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(5000));
-        Assertions.assertTrue(page.url().contains("mostRecent=false"),
-                "Turning Recent Arrivals off should write mostRecent=false, got: " + page.url());
+        Assertions.assertTrue(page.url().contains("mostRecent=true"),
+                "Turning Recent Arrivals on should write mostRecent=true, got: " + page.url());
     }
 
     @Test

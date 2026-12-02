@@ -323,36 +323,21 @@ export function BooksPage() {
             libraryCheckedOlderDays={libraryCheckedOlderDays}
             libraryLookupError={libraryLookupError}
             onLibraryCheckedOlderChange={(library, days) => {
-              const selecting = library !== '' && libraryCheckedOlder === ''
-              const implicitRecent = searchParams.get('mostRecent') == null && chips.mostRecent
               writeUrl({
                 libraryCheckedOlder: library,
                 libraryCheckedOlderDays: days,
-                ...(selecting && implicitRecent
-                  ? { chips: { ...chips, mostRecent: false } }
-                  : {}),
               })
             }}
             showFreeTextAge
             freeTextSearchedOlderDays={freeTextSearchedOlderDays}
             onFreeTextSearchedOlderChange={(on, days) => {
-              const selecting = on && freeTextSearchedOlderDays == null
-              const implicitRecent = searchParams.get('mostRecent') == null && chips.mostRecent
               writeUrl({
                 freeTextSearchedOlderDays: on ? days : null,
-                ...(selecting && implicitRecent
-                  ? { chips: { ...chips, mostRecent: false } }
-                  : {}),
               })
             }}
             onLibraryLookupErrorChange={(library) => {
-              const selecting = library !== '' && libraryLookupError === ''
-              const implicitRecent = searchParams.get('mostRecent') == null && chips.mostRecent
               writeUrl({
                 libraryLookupError: library,
-                ...(selecting && implicitRecent
-                  ? { chips: { ...chips, mostRecent: false } }
-                  : {}),
               })
             }}
           />
