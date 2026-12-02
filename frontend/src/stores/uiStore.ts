@@ -32,11 +32,9 @@ export type LoansChips = LoanChipFilters
 export type UsersChips = UserChipFilters
 export type ApplicationsChips = ApplicationChipFilters
 
-// Recent Arrivals starts on so the authors list hits GET /authors/most-recent-day
-// instead of GET /authors/summaries. That filter endpoint is a much smaller query
-// and is the fast path for the default authors list. Books chips live in the
+// Author chips, including Recent Arrivals, start off. Books chips live in the
 // /books URL (see bookFilterParams.ts), not in this store.
-const defaultAuthorsChips: AuthorsChips = { ...defaultAuthorChipFilters, mostRecent: true }
+const defaultAuthorsChips: AuthorsChips = { ...defaultAuthorChipFilters }
 const defaultLoansChips: LoansChips = { ...defaultLoanChipFilters }
 const defaultUsersChips: UsersChips = { ...defaultUserChipFilters }
 const defaultApplicationsChips: ApplicationsChips = { ...defaultApplicationChipFilters }

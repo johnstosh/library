@@ -9,7 +9,6 @@ import {
   pricesPathFromFilters,
   chipsFromSearchParams,
   freeTextSearchedOlderDaysFromSearchParams,
-  isBooksIntakeConstrained,
   isSearchVisibleChip,
   labelsFromSearchParams,
   libraryCheckedOlderFromSearchParams,
@@ -93,17 +92,19 @@ describe('chipsFromSearchParams search mode', () => {
 })
 
 describe('chipsFromSearchParams books mode', () => {
-  it('defaults Recent Arrivals on when the URL is empty', () => {
-    expect(chipsFromSearchParams(new URLSearchParams(), 'books').mostRecent).toBe(true)
+  it('leaves Recent Arrivals off when the URL is empty', () => {
+    expect(chipsFromSearchParams(new URLSearchParams(), 'books').mostRecent).toBe(false)
+    expect(chipsFromSearchParams(new URLSearchParams(), 'prices').mostRecent).toBe(false)
+    expect(chipsFromSearchParams(new URLSearchParams(), 'search').mostRecent).toBe(false)
   })
 
-  it('turns Recent Arrivals off when mostRecent=false', () => {
+  it('leaves Recent Arrivals off when mostRecent=false', () => {
     expect(
       chipsFromSearchParams(new URLSearchParams('mostRecent=false'), 'books').mostRecent,
     ).toBe(false)
   })
 
-  it('respects explicit mostRecent=true even with other chips, labels, or q (combinable)', () => {
+  it('turns Recent Arrivals on only when mostRecent=true', () => {
     expect(
       chipsFromSearchParams(
         new URLSearchParams('status=without-loc&mostRecent=true'),
@@ -132,7 +133,7 @@ describe('chipsFromSearchParams books mode', () => {
     ).toBe(true)
   })
 
-  it('defaults mostRecent off only when other filters present and no explicit param', () => {
+  it('leaves Recent Arrivals off when other filters are present and the param is absent', () => {
     expect(chipsFromSearchParams(new URLSearchParams('status=without-loc'), 'books').mostRecent).toBe(
       false,
     )
@@ -198,22 +199,20 @@ describe('bookFilterParamsForUrl price chips', () => {
 })
 
 describe('bookFilterParamsForUrl', () => {
-  it('omits default Books intake (mostRecent=true with no others) from the URL', () => {
+  it('writes mostRecent=true when the chip is on and omits it when the chip is off', () => {
     expect(
       bookFilterParamsForUrl(
         { chips: chips({ mostRecent: true }), labels: [], q: '' },
         'books',
       ),
-    ).toEqual({})
-  })
+    ).toEqual({ mostRecent: 'true' })
 
-  it('writes mostRecent param honestly when combined with other filters or explicitly off', () => {
     expect(
       bookFilterParamsForUrl(
         { chips: chips({ mostRecent: false }), labels: [], q: '' },
         'books',
       ),
-    ).toEqual({ mostRecent: 'false' })
+    ).toEqual({})
 
     expect(
       bookFilterParamsForUrl(
@@ -288,7 +287,7 @@ describe('booksPathFromFilters', () => {
     expect(booksPathFromFilters({ chips: chips(), labels: [], q: '' })).toBe('/books')
   })
 
-  it('copies discovery filters and query onto /books (mostRecent omitted for default intake)', () => {
+  it('copies discovery filters and query onto /books without turning Recent Arrivals on', () => {
     expect(
       booksPathFromFilters({
         chips: chips({ withoutGrokipedia: true }),
@@ -298,7 +297,7 @@ describe('booksPathFromFilters', () => {
         favoriteLists: ['Have Read'],
         q: 'Summa',
       }),
-    ).toBe('/books?q=Summa&labels=classic&readingDifficulty=demanding&status=in-library&favoriteLists=Have+Read&mostRecent=true')
+    ).toBe('/books?q=Summa&labels=classic&readingDifficulty=demanding&status=in-library&favoriteLists=Have+Read')
   })
 
   it('copies mostRecent=true from Search even if other filters present (now combinable)', () => {
@@ -318,7 +317,7 @@ describe('booksPathFromFilters', () => {
         labels: [],
         q: 'Summa',
       }),
-    ).toBe('/books?q=Summa&withoutGenres=true&mostRecent=true')
+    ).toBe('/books?q=Summa&withoutGenres=true')
   })
 })
 
@@ -371,10 +370,10 @@ describe('pricesPathFromFilters', () => {
 })
 
 describe('booksPathFromPriceFilters', () => {
-  it('opens /books with mostRecent=false when Prices has no filters (default behavior)', () => {
+  it('opens /books with Recent Arrivals off when Prices has no filters', () => {
     expect(
       booksPathFromPriceFilters({ chips: chips({ mostRecent: false }), labels: [], q: '' }),
-    ).toBe('/books?mostRecent=false')
+    ).toBe('/books')
   })
 
   it('copies Prices inventory filters onto /books', () => {
@@ -387,7 +386,7 @@ describe('booksPathFromPriceFilters', () => {
         q: 'Summa',
       }),
     ).toBe(
-      '/books?q=Summa&labels=classic&readingDifficulty=demanding&status=in-library&noPrices=true&lookupErrors=true&mostRecent=false',
+      '/books?q=Summa&labels=classic&readingDifficulty=demanding&status=in-library&noPrices=true&lookupErrors=true',
     )
   })
 })
@@ -412,32 +411,13 @@ describe('matchesBookQuery', () => {
   })
 })
 
-describe('isBooksIntakeConstrained', () => {
-  it('is true when any non-intake filter is on', () => {
-    expect(isBooksIntakeConstrained(chips({ mostRecent: true }), [], '')).toBe(false)
-    expect(isBooksIntakeConstrained(chips({ withoutGrokipedia: true }), [], '')).toBe(true)
-    expect(isBooksIntakeConstrained(chips({ withoutProperPlotOrDescription: true }), [], '')).toBe(true)
-    expect(isBooksIntakeConstrained(chips(), ['fiction'], '')).toBe(true)
-    expect(isBooksIntakeConstrained(chips(), [], '', ['children'])).toBe(true)
-    expect(isBooksIntakeConstrained(chips(), [], 'narnia')).toBe(true)
-    expect(isBooksIntakeConstrained(chips(), [], '', [], ['Have Read'])).toBe(true)
-    expect(isBooksIntakeConstrained(chips(), [], '', [], [], ['in-library'])).toBe(true)
-    expect(isBooksIntakeConstrained(chips(), [], '', [], [], [], [], 'MSU')).toBe(true)
-    expect(isBooksIntakeConstrained(chips(), [], '', [], [], [], [], 'nope')).toBe(false)
-    expect(isBooksIntakeConstrained(chips(), [], '', [], [], [], [], '', 'WCC')).toBe(true)
-    expect(isBooksIntakeConstrained(chips(), [], '', [], [], [], [], '', 'nope')).toBe(false)
-    expect(isBooksIntakeConstrained(chips(), [], '', [], [], [], [], '', '', 90)).toBe(true)
-    expect(isBooksIntakeConstrained(chips(), [], '', [], [], [], [], '', '', null)).toBe(false)
-  })
-})
-
 describe('library data older than', () => {
   it('reads a known library and ignores anything else', () => {
     expect(libraryCheckedOlderFromSearchParams(new URLSearchParams('libraryCheckedOlder=msu'))).toBe('MSU')
     expect(libraryCheckedOlderFromSearchParams(new URLSearchParams('libraryCheckedOlder=LOC'))).toBe('')
   })
 
-  it('turns off the Books recent-arrivals default when a library is selected', () => {
+  it('leaves Recent Arrivals off when a library is selected', () => {
     const chips = chipsFromSearchParams(
       new URLSearchParams('libraryCheckedOlder=WCC&libraryCheckedOlderDays=14'),
       'books',
@@ -473,13 +453,13 @@ describe('library data older than', () => {
       libraryCheckedOlderDays: 45,
     }
     expect(booksPathFromFilters(shared)).toBe(
-      '/books?mostRecent=false&libraryCheckedOlder=ACLA&libraryCheckedOlderDays=45',
+      '/books?libraryCheckedOlder=ACLA&libraryCheckedOlderDays=45',
     )
     expect(pricesPathFromFilters(shared)).toBe(
       '/prices?libraryCheckedOlder=ACLA&libraryCheckedOlderDays=45',
     )
     expect(booksPathFromPriceFilters(shared)).toBe(
-      '/books?mostRecent=false&libraryCheckedOlder=ACLA&libraryCheckedOlderDays=45',
+      '/books?libraryCheckedOlder=ACLA&libraryCheckedOlderDays=45',
     )
     expect(bookListFilterQuery({
       chips: chips(),
@@ -496,7 +476,7 @@ describe('free text not searched recently', () => {
     expect(freeTextSearchedOlderDaysFromSearchParams(new URLSearchParams(''))).toBeNull()
   })
 
-  it('turns off the Books recent-arrivals default when the chip is on', () => {
+  it('leaves Recent Arrivals off when the chip is on', () => {
     const parsed = chipsFromSearchParams(new URLSearchParams('freeTextSearchedOlderDays=90'), 'books')
     expect(parsed.mostRecent).toBe(false)
   })
@@ -509,14 +489,13 @@ describe('free text not searched recently', () => {
       freeTextSearchedOlderDays: 90,
     }
     expect(bookFilterParamsForUrl(state, 'books')).toEqual({
-      mostRecent: 'false',
       freeTextSearchedOlderDays: '90',
     })
     expect(bookFilterParamsForUrl(state, 'search')).toEqual({})
     expect(bookFilterParamsForUrl(state, 'prices')).toEqual({})
     expect(booksPathFromFilters(state)).toBe('/books')
     expect(pricesPathFromFilters(state)).toBe('/prices')
-    expect(booksPathFromPriceFilters(state)).toBe('/books?mostRecent=false')
+    expect(booksPathFromPriceFilters(state)).toBe('/books')
     expect(bookListFilterQuery({
       chips: chips(),
       freeTextSearchedOlderDays: 45,
@@ -531,7 +510,7 @@ describe('library lookup error', () => {
     expect(libraryLookupErrorFromSearchParams(new URLSearchParams('libraryLookupError=LOC'))).toBe('')
   })
 
-  it('turns off the Books recent-arrivals default when a library is selected', () => {
+  it('leaves Recent Arrivals off when a library is selected', () => {
     const chips = chipsFromSearchParams(
       new URLSearchParams('libraryLookupError=WCC'),
       'books',
@@ -564,11 +543,11 @@ describe('library lookup error', () => {
       libraryLookupError: 'YDL',
     }
     expect(booksPathFromFilters(shared)).toBe(
-      '/books?mostRecent=false&libraryLookupError=YDL',
+      '/books?libraryLookupError=YDL',
     )
     expect(pricesPathFromFilters(shared)).toBe('/prices?libraryLookupError=YDL')
     expect(booksPathFromPriceFilters(shared)).toBe(
-      '/books?mostRecent=false&libraryLookupError=YDL',
+      '/books?libraryLookupError=YDL',
     )
     expect(bookListFilterQuery({
       chips: chips(),

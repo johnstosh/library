@@ -145,8 +145,7 @@ public class AuthorsUITest {
         assertThat(page.locator("[data-test='filter-with-grokipedia']")).isVisible();
         assertThat(page.locator("[data-test='filter-not-canonical']")).isVisible();
         assertThat(page.locator("[data-test='filter-not-canonical']")).containsText("Not canonical");
-        // Recent Arrivals starts on (faster /authors/most-recent-day backend).
-        assertThat(page.locator("[data-test='filter-most-recent']")).hasAttribute("aria-pressed", "true");
+        assertThat(page.locator("[data-test='filter-most-recent']")).hasAttribute("aria-pressed", "false");
         assertThat(page.locator("text=Initial Author")).isVisible();
 
         page.setViewportSize(375, 667);

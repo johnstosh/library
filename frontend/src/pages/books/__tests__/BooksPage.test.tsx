@@ -33,7 +33,7 @@ const { catalog, librarianState, filterCatalog, favoriteState, lastBookFilters }
   const lastBookFilters = {
     current: null as {
       favoriteLists?: readonly string[]
-      chips?: { withoutGenres?: boolean }
+      chips?: { withoutGenres?: boolean; mostRecent?: boolean }
     } | null,
   }
   function filterCatalog(filters?: {
@@ -215,8 +215,16 @@ describe('BooksPage Pricing filters', () => {
   })
 })
 
+describe('BooksPage Recent Arrivals', () => {
+  it('leaves the chip off on an empty Books URL', () => {
+    renderBooksPage('/books')
+    expect(screen.getByTestId('filter-most-recent')).toHaveAttribute('aria-pressed', 'false')
+    expect(lastBookFilters.current?.chips?.mostRecent).toBe(false)
+  })
+})
+
 describe('BooksPage library data age', () => {
-  it('selecting a library turns off the default recent-arrivals intake', () => {
+  it('selecting a library does not turn Recent Arrivals on', () => {
     librarianState.current = true
     renderBooksPage('/books')
 
@@ -225,14 +233,15 @@ describe('BooksPage library data age', () => {
     const location = screen.getByTestId('location').textContent ?? ''
     expect(location).toContain('libraryCheckedOlder=MSU')
     expect(location).toContain('libraryCheckedOlderDays=90')
-    expect(location).toContain('mostRecent=false')
+    expect(location).not.toContain('mostRecent')
     expect(lastBookFilters.current).toMatchObject({
       libraryCheckedOlder: 'MSU',
       libraryCheckedOlderDays: 90,
     })
+    expect(lastBookFilters.current?.chips?.mostRecent).toBe(false)
   })
 
-  it('selecting a lookup error turns off the default recent-arrivals intake', () => {
+  it('selecting a lookup error does not turn Recent Arrivals on', () => {
     librarianState.current = true
     renderBooksPage('/books')
 
@@ -240,16 +249,17 @@ describe('BooksPage library data age', () => {
 
     const location = screen.getByTestId('location').textContent ?? ''
     expect(location).toContain('libraryLookupError=WCC')
-    expect(location).toContain('mostRecent=false')
+    expect(location).not.toContain('mostRecent')
     expect(location).not.toContain('libraryCheckedOlder=')
     expect(lastBookFilters.current).toMatchObject({
       libraryLookupError: 'WCC',
     })
+    expect(lastBookFilters.current?.chips?.mostRecent).toBe(false)
   })
 })
 
 describe('BooksPage free text age', () => {
-  it('turning the chip on turns off the default recent-arrivals intake', () => {
+  it('turning the chip on does not turn Recent Arrivals on', () => {
     librarianState.current = true
     renderBooksPage('/books')
 
@@ -257,10 +267,11 @@ describe('BooksPage free text age', () => {
 
     const location = screen.getByTestId('location').textContent ?? ''
     expect(location).toContain('freeTextSearchedOlderDays=90')
-    expect(location).toContain('mostRecent=false')
+    expect(location).not.toContain('mostRecent')
     expect(lastBookFilters.current).toMatchObject({
       freeTextSearchedOlderDays: 90,
     })
+    expect(lastBookFilters.current?.chips?.mostRecent).toBe(false)
   })
 })
 

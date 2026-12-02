@@ -85,8 +85,7 @@ export const defaultAuthorChipFilters: AuthorChipFilters = {
   withoutMsuBook: false,
   withoutMsuEbook: false,
   withoutMsuAudio: false,
-  // Shared default is off. The Authors page overrides this to true in uiStore
-  // so it can use GET /authors/most-recent-day instead of GET /authors/summaries.
+  // Off until the user turns the chip on.
   mostRecent: false,
   withoutDescription: false,
   withoutGrokipedia: false,

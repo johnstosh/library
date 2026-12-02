@@ -2,14 +2,10 @@
 import {
   DEFAULT_PRICE_OLDER_DAYS,
   defaultBookChipFilters,
-  isOtherBookChipActive,
   type BookChipFilters,
 } from '@/utils/bookChipFilters'
-import { bookStatusesFromSearchParams } from '@/utils/bookStatus'
 import type { DesireToPurchaseFilter } from '@/utils/desireToPurchase'
-import { bindingsFromSearchParams } from '@/utils/bookBinding'
 import { splitFavoriteLists, joinFavoriteLists } from '@/utils/favoriteListParams'
-import { readingDifficultiesFromSearchParams } from '@/utils/readingDifficulty'
 
 /** URL query keys for chip state. */
 export const CHIP_URL_KEYS: Record<keyof BookChipFilters, string> = {
@@ -170,32 +166,6 @@ export function pageFromSearchParams(
   return Number.isFinite(n) && n > 0 ? n : 0
 }
 
-export function isBooksIntakeConstrained(
-  chips: BookChipFilters,
-  labels: string[],
-  q: string,
-  readingDifficulties: string[] = [],
-  favoriteLists: string[] = [],
-  statuses: string[] = [],
-  bindings: string[] = [],
-  libraryCheckedOlder = '',
-  libraryLookupError = '',
-  freeTextSearchedOlderDays: number | null = null,
-): boolean {
-  return (
-    isOtherBookChipActive(chips) ||
-    labels.length > 0 ||
-    readingDifficulties.length > 0 ||
-    favoriteLists.length > 0 ||
-    statuses.length > 0 ||
-    bindings.length > 0 ||
-    q.trim().length > 0 ||
-    libraryCheckedOlderCode(libraryCheckedOlder) !== '' ||
-    libraryCheckedOlderCode(libraryLookupError) !== '' ||
-    (freeTextSearchedOlderDays != null && freeTextSearchedOlderDays >= 1)
-  )
-}
-
 export function chipsFromSearchParams(
   params: URLSearchParams,
   mode: BookFilterUrlMode,
@@ -203,47 +173,11 @@ export function chipsFromSearchParams(
   const chips: BookChipFilters = { ...defaultBookChipFilters }
   const keys = mode === 'search' ? SEARCH_VISIBLE_CHIPS : ALL_CHIP_KEYS
   for (const chip of keys) {
-    if (chip === 'mostRecent' && (mode === 'books' || mode === 'prices')) continue
     chips[chip] = params.get(CHIP_URL_KEYS[chip]) === 'true'
   }
   // No genres sits with the genre chips. Search keeps it and still drops the other cataloger chips.
   if (mode === 'search') {
     chips.withoutGenres = params.get(CHIP_URL_KEYS.withoutGenres) === 'true'
-  }
-  if (mode === 'prices') {
-    chips.mostRecent = params.get(CHIP_URL_KEYS.mostRecent) === 'true'
-  }
-  if (mode === 'books') {
-    const labels = labelsFromSearchParams(params)
-    const readingDifficulties = readingDifficultiesFromSearchParams(params)
-    const statuses = bookStatusesFromSearchParams(params)
-    const q = (params.get('q') ?? '').trim()
-    const favoriteLists = favoriteListsFromSearchParams(params)
-    const bindings = bindingsFromSearchParams(params)
-    const libraryCheckedOlder = libraryCheckedOlderFromSearchParams(params)
-    const libraryLookupError = libraryLookupErrorFromSearchParams(params)
-    const freeTextSearchedOlderDays = freeTextSearchedOlderDaysFromSearchParams(params)
-    const explicitMostRecent = params.get(CHIP_URL_KEYS.mostRecent)
-    if (explicitMostRecent === 'true') {
-      chips.mostRecent = true
-    } else if (explicitMostRecent === 'false') {
-      chips.mostRecent = false
-    } else if (!isBooksIntakeConstrained(
-      chips,
-      labels,
-      q,
-      readingDifficulties,
-      favoriteLists,
-      statuses,
-      bindings,
-      libraryCheckedOlder,
-      libraryLookupError,
-      freeTextSearchedOlderDays,
-    )) {
-      chips.mostRecent = true
-    } else {
-      chips.mostRecent = false
-    }
   }
   return chips
 }
@@ -310,12 +244,7 @@ export function bookFilterParamsForUrl(
 
   const keys = mode === 'search' ? SEARCH_VISIBLE_CHIPS : ALL_CHIP_KEYS
   for (const chip of keys) {
-    if (chip === 'mostRecent' && (mode === 'books' || mode === 'prices')) continue
     if (state.chips[chip]) params[CHIP_URL_KEYS[chip]] = 'true'
-  }
-
-  if (mode === 'prices' && state.chips.mostRecent) {
-    params[CHIP_URL_KEYS.mostRecent] = 'true'
   }
 
   const libraryCheckedOlder = libraryCheckedOlderCode(state.libraryCheckedOlder)
@@ -325,30 +254,6 @@ export function bookFilterParamsForUrl(
     && state.freeTextSearchedOlderDays >= 1
     ? state.freeTextSearchedOlderDays
     : null
-
-  if (mode === 'books') {
-    const othersOn = isBooksIntakeConstrained(
-      state.chips,
-      state.labels,
-      q,
-      readingDifficulties,
-      favoriteLists,
-      statuses,
-      bindings,
-      libraryCheckedOlder,
-      libraryLookupError,
-      freeTextSearchedOlderDays,
-    )
-    // Always emit mostRecent state honestly (true or false) so it stays toggleable
-    // and combinable. Omit only the default intake-on when nothing else is active.
-    if (othersOn || !state.chips.mostRecent) {
-      params[CHIP_URL_KEYS.mostRecent] = state.chips.mostRecent ? 'true' : 'false'
-    }
-  }
-
-  if (mode === 'search' && state.chips.mostRecent) {
-    params[CHIP_URL_KEYS.mostRecent] = 'true'
-  }
 
   if (mode === 'search' && state.chips.withoutGenres) {
     params[CHIP_URL_KEYS.withoutGenres] = 'true'
@@ -402,7 +307,7 @@ export function booksPathFromFilters(state: {
   const libraryLookupError = libraryCheckedOlderCode(state.libraryLookupError)
   const discoveryChips: BookChipFilters = {
     ...defaultBookChipFilters,
-    mostRecent: state.chips.mostRecent || (libraryCheckedOlder === '' && libraryLookupError === ''),
+    mostRecent: state.chips.mostRecent,
   }
   for (const key of SEARCH_VISIBLE_CHIPS) {
     if (key === 'mostRecent') continue
@@ -410,8 +315,8 @@ export function booksPathFromFilters(state: {
   }
   // No genres is the one cataloger flag Search shows, so the Books handoff keeps it.
   discoveryChips.withoutGenres = state.chips.withoutGenres
-  // Other cataloger chips (including withoutProperPlotOrDescription) stay off this handoff
-  // so Books page defaults to mostRecent intake when only those filters are active.
+  // Other cataloger chips (including withoutProperPlotOrDescription) stay off this handoff.
+  // Search does not show them. Recent Arrivals is copied only when Search already has it on.
   const params = bookFilterParamsForUrl(
     {
       chips: discoveryChips,

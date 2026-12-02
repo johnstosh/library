@@ -109,7 +109,7 @@ describe('SavingsPage', () => {
     renderSavings()
 
     expect(catalog.options).toEqual({ pageSize: CATALOG_PAGE_SIZE })
-    expect(catalog.filters?.chips?.mostRecent).toBe(true)
+    expect(catalog.filters?.chips?.mostRecent).toBe(false)
     expect(screen.getByTestId('savings-search-button')).toHaveTextContent('Search')
     expect(screen.getByTestId('filter-most-recent')).toBeInTheDocument()
     expect(screen.queryByTestId('filter-library-checked-older')).not.toBeInTheDocument()

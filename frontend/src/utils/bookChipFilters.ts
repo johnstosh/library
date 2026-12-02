@@ -104,8 +104,7 @@ export const defaultBookChipFilters: BookChipFilters = {
   withoutMsuEbook: false,
   freeText: false,
   audio: false,
-  // Shared default is off (Search). The Books page turns mostRecent on when
-  // the /books URL has no other filters (see bookFilterParams.ts).
+  // Off until a page URL has mostRecent=true.
   mostRecent: false,
   withoutGrokipedia: false,
   withGrokipedia: false,

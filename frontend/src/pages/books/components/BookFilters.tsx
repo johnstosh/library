@@ -295,8 +295,7 @@ export function BookFilters({
           tooltip="Only books with a free LibriVox audio recording"
           dataTest="filter-audio"
         />
-        {/* Recent Arrivals combines with the other filters on the server.
-            Defaults on for an empty Books URL. */}
+        {/* Recent Arrivals combines with the other filters on the server. */}
         <FilterChip
           label="Recent Arrivals"
           active={chips.mostRecent}

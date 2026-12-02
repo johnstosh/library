@@ -32,8 +32,7 @@ describe('defaultAuthorChipFilters', () => {
   })
 
   it('defaults every chip to off, including mostRecent', () => {
-    // Shared defaults stay off. The Authors page turns mostRecent on in
-    // uiStore so it can use the faster GET /authors/most-recent-day backend.
+    // Recent Arrivals stays off until the user turns the chip on.
     expect(defaultAuthorChipFilters.mostRecent).toBe(false)
   })
 })
