@@ -81,7 +81,7 @@ The build.gradle test configuration only shows detailed output for failed tests 
 
 ## Deployment
 
-The application deploys to Google Cloud Run with PostgreSQL on Cloud SQL. Deployment happens both automatically via CI/CD pipeline and manually using the `./deploy.sh` script.
+Production builds on the OCI VM from `main`. GitHub does not build or deploy this app. `./deploy.sh` can still deploy to Cloud Run by hand.
 
 ### Deployment Environments
 - **Production**: `main` only → https://library.muczynskifamily.com on the OCI VM. `https://library-dev.muczynskifamily.com` is an alias of that same app, not a second branch.
@@ -114,7 +114,7 @@ CLOUD_RUN_SERVICE_ACCOUNT # Optional service account name
 ```
 
 ### Automatic Deployment
-Pushing to `main` triggers the Cloud Run workflow. Production traffic is the OCI VM, deployed from `main` by `/opt/oci-work/weekly-redeploy.sh`. There is no `dev` branch.
+There is no GitHub Action and no Cloud Build trigger. The OCI VM rebuilds `main` on Wednesdays with `/opt/oci-work/weekly-redeploy.sh`. There is no `dev` branch.
 
 ## Architecture Overview
 

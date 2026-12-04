@@ -187,7 +187,7 @@ src/main/java/com/muczynski/library/
 ./gradlew test
 
 # All tests, including calls to live external services (Library of Congress,
-# AbeBooks, Vatican). The weekly deploy workflow sets OPEN_NETWORK=true.
+# AbeBooks, Vatican). Set OPEN_NETWORK=true to run those tests.
 OPEN_NETWORK=true ./gradlew test
 
 # Single test class
@@ -513,7 +513,7 @@ Optional:
 - `./gradlew build` - Build production JAR
 
 ### Deployment Scripts
-- `./deploy.sh` - Deploy to Google Cloud Run
+- `./deploy.sh` - Manual deploy to Google Cloud Run. Production builds on the OCI VM, not from GitHub.
 - `./docker-test.sh` - Run tests in Docker
 - `./docker-test-prod.sh` - Build and run the app locally against the production Cloud SQL database
 - `./docker-stop-testing.sh` - Stop Docker test containers
