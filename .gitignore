@@ -39,3 +39,9 @@ book-lookup-reference-backup/
 tmp/
 
 .claude
+
+# OCI deployment secrets
+.env
+.env.*
+!.env.example
+oci/.env

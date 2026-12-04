@@ -1,0 +1,48 @@
+# Library on the OCI VM. The database is Postgres in Docker on this VM.
+# The public name is library.muczynskifamily.com. library-dev is an alias.
+# Secrets come from oci/.env (never committed).
+name: library
+services:
+  db:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: library
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in oci/.env}
+    volumes:
+      - library-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d library"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  app:
+    build:
+      context: ..
+      dockerfile: oci/Dockerfile.oci
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8083:8080"
+    environment:
+      PORT: "8080"
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/library
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in oci/.env}
+      DB_NAME: library
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in oci/.env}
+      GCP_PROJECT_ID: acquired-rarity-388405
+      GCP_REGION: us-east1
+      APP_ENV: production
+      APP_EXTERNAL_BASE_URL: https://library.muczynskifamily.com
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-johnstosh@gmail.com}
+      MAIL_SMTP_USERNAME: ${MAIL_SMTP_USERNAME:-johnstosh@gmail.com}
+      GMAIL_TOKEN_FOR_SEND: ${GMAIL_TOKEN_FOR_SEND:-}
+      LOGGING_LEVEL_COM_MUCZYNSKI: INFO
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: "true"
+volumes:
+  library-pg:
