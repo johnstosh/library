@@ -2,6 +2,7 @@
 
 Since 2026-12-04 production library runs on the same Ampere A1 VM as wiki and freight
 (VM.Standard.A1.Flex, Ubuntu arm64) at https://library.muczynskifamily.com, deployed from `main`.
+Commits go to `main` only. There is no `dev` branch.
 https://library-dev.muczynskifamily.com is an alias to the same app. The old Google Cloud Run
 services (library, library-dev) are stopped (ingress internal), not deleted. Cloud SQL was not deleted.
 

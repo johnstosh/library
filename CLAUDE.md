@@ -84,8 +84,7 @@ The build.gradle test configuration only shows detailed output for failed tests 
 The application deploys to Google Cloud Run with PostgreSQL on Cloud SQL. Deployment happens both automatically via CI/CD pipeline and manually using the `./deploy.sh` script.
 
 ### Deployment Environments
-- **Production**: `main` branch → https://library.muczynskifamily.com
-- **Development**: `dev` branch → https://library-dev.muczynskifamily.com
+- **Production**: `main` only → https://library.muczynskifamily.com on the OCI VM. `https://library-dev.muczynskifamily.com` is an alias of that same app, not a second branch.
 
 ### Deployment Process
 There is a single unified `./deploy.sh` script with three modes: `standard` (JVM), `graalvm` (native image), and `redeploy` (skip build/push). Run `./deploy.sh` with no arguments to see usage help.
@@ -96,12 +95,12 @@ The `./deploy.sh standard` command handles the full deployment:
 3. Creates Docker image with version tag from `build.gradle`
 4. Pushes image to GCP Artifact Registry
 5. Deploys to Cloud Run with Cloud SQL connection
-6. Service name format: `{base-name}-{branch}` (e.g., `library-dev` for dev branch)
+6. Service name for the retired Cloud Run deploy was `library` on `main`. There is no `dev` branch.
 
 ### Required Environment Variables
 ```bash
 GCP_PROJECT_ID          # Google Cloud project ID
-BRANCH_NAME             # Git branch name (main or dev)
+BRANCH_NAME             # Git branch name. Use main.
 DB_PASSWORD             # PostgreSQL database password
 GCP_REGION              # Defaults to us-east1
 BINARY_REPO_NAME        # Artifact Registry repo, defaults to scrabble-game
@@ -115,7 +114,7 @@ CLOUD_RUN_SERVICE_ACCOUNT # Optional service account name
 ```
 
 ### Automatic Deployment
-Pushing to `main` or `dev` branches triggers automatic deployment via CI/CD pipeline, which sets the required environment variables and runs `./deploy.sh`.
+Pushing to `main` triggers the Cloud Run workflow. Production traffic is the OCI VM, deployed from `main` by `/opt/oci-work/weekly-redeploy.sh`. There is no `dev` branch.
 
 ## Architecture Overview
 
@@ -261,22 +260,22 @@ See `feature-design-checkout-card-transcription.md` for complete details.
 
 ## Git Workflow
 
-**This project uses direct commits to the `dev` branch - no feature branches.**
+**This project uses direct commits to `main`. There is no `dev` branch and no feature branches.**
 
 ```bash
 # Before starting work
-git checkout dev
+git checkout main
 git pull
 
 # After completing work
-git push origin dev
+git push origin main
 ```
 
 ## Definition of Done
 
 For any request to be considered complete, ALL of these steps must be accomplished:
 
-1. **Checkout dev branch**: `git checkout dev`
+1. **Checkout main**: `git checkout main`
 2. **Complete the requested work**: Implement the feature/fix
 3. **Update documentation**:
    - Update .md files in root directory if architecture or APIs changed
@@ -291,7 +290,7 @@ For any request to be considered complete, ALL of these steps must be accomplish
    - **Why all three?** Other programmers make errors that need to be caught
 5. **Run verifier**: Use the appropriate verifier to confirm the request was accomplished
    - **IMPORTANT**: If you don't know what verifier to use, don't start work
-6. **Push to dev**: `git push origin dev`
+6. **Push to main**: `git push origin main`
 
 ## Development Workflow
 

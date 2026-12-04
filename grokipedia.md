@@ -87,10 +87,10 @@ Add a `grokipediaUrl` field to both Author and Book entities to store links to g
   - [ ] Import JSON and verify `grokipediaUrl` is restored
 
 ## Git Workflow
-- [ ] Ensure on `dev` branch: `git checkout dev`
+- [ ] Ensure on `main`: `git checkout main`
 - [ ] Pull latest changes: `git pull`
 - [ ] Commit all changes with descriptive message
-- [ ] Push to dev: `git push origin dev`
+- [ ] Push to main: `git push origin main`
 
 ## Notes
 - Field is optional (nullable) - not all books/authors may have grokipedia entries

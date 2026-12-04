@@ -473,17 +473,17 @@ ls -la src/main/resources/static/
 
 ## Git Workflow
 
-This project uses direct commits to the `dev` branch:
+This project uses direct commits to `main`. There is no `dev` branch.
 
 ```bash
 # Before starting work
-git checkout dev
+git checkout main
 git pull
 
 # After completing work
 git add .
 git commit -m "Description of changes"
-git push origin dev
+git push origin main
 ```
 
 ## Environment Variables

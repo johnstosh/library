@@ -9,16 +9,14 @@ on:
   push:
     branches:
       - main
-      - dev
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # Cron only fires on the default branch (dev). On schedule, build and deploy
-    # both dev and main; push and workflow_dispatch still build only their own ref.
+    # Cron fires on the default branch, main. There is no dev branch.
     strategy:
       fail-fast: false
       matrix:
-        branch: ${{ github.event_name == 'schedule' && fromJSON('["dev", "main"]') || fromJSON(format('[{0}]', toJSON(github.ref_name))) }}
+        branch: ${{ github.event_name == 'schedule' && fromJSON('["main"]') || fromJSON(format('[{0}]', toJSON(github.ref_name))) }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
