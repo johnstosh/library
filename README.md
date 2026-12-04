@@ -327,6 +327,9 @@ docker run -p 8080:8080 \
 - **Library Cards**: Generate wallet-sized PDF cards
 - **Book Labels**: PDF spine labels with LOC numbers
 - **Data Management**: JSON import/export, photo backup
+
+Do not move this catalog with `pg_dump` and `pg_restore`. The photos are large objects, and a dump takes hours. Export the JSON and the images from Data Management, then restore them that way.
+
 - **Google OAuth SSO**: Login with Google account
 
 ### Access Control

@@ -1,0 +1,28 @@
+# Oracle Cloud (OCI) Ampere A1 (arm64) build of library production.
+# Builds the React frontend and the Spring Boot jar inside Docker.
+# Base images are multi-arch, so the same file also builds on x86.
+FROM node:22-bookworm-slim AS frontend
+WORKDIR /src/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+FROM eclipse-temurin:25-jdk AS backend
+WORKDIR /src
+COPY gradlew settings.gradle build.gradle ./
+COPY gradle/ gradle/
+RUN ./gradlew --no-daemon --version
+COPY src/ src/
+RUN rm -rf src/main/resources/static
+COPY --from=frontend /src/frontend/dist/ src/main/resources/static/
+RUN ./gradlew --no-daemon bootJar -x test && cp build/libs/*.jar /app.jar
+
+FROM eclipse-temurin:25-jre
+RUN apt-get update && apt-get install -y --no-install-recommends fontconfig fonts-dejavu-core curl \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=backend /app.jar /app/application.jar
+EXPOSE 8080
+# The VM has room for a larger heap than the 512Mi Cloud Run limit.
+CMD ["java", "-Xmx512m", "-XX:+UseSerialGC", "-jar", "/app/application.jar"]
