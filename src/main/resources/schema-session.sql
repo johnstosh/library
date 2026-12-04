@@ -19,6 +19,11 @@ ALTER TABLE IF EXISTS author ALTER COLUMN grokipedia_url TYPE text;
 ALTER TABLE IF EXISTS book_price DROP CONSTRAINT IF EXISTS book_price_cover_check;
 ALTER TABLE book_price ADD CONSTRAINT book_price_cover_check CHECK (cover IN ('HARDCOVER', 'SOFTCOVER', 'LIBRARY_BINDING', 'OTHER', 'UNKNOWN'));
 
+-- Hibernate ddl-auto=update does not widen CHECK constraints on enum columns.
+-- The table was created with the five original lists. LIVES_OF_MEN_SAINTS and LIVES_OF_WOMEN_SAINTS were added in 2.4.130.
+ALTER TABLE IF EXISTS mailing_list_subscription DROP CONSTRAINT IF EXISTS mailing_list_subscription_topic_check;
+ALTER TABLE mailing_list_subscription ADD CONSTRAINT mailing_list_subscription_topic_check CHECK (topic IN ('LIVES_OF_SAINTS', 'LIVES_OF_MEN_SAINTS', 'LIVES_OF_WOMEN_SAINTS', 'CHILDRENS_FICTION', 'READ_ALOUD_BOOKS', 'NEW_CATALOG_ENTRIES', 'ADULT_FICTION'));
+
 CREATE TABLE IF NOT EXISTS SPRING_SESSION (
     PRIMARY_ID CHAR(36) NOT NULL,
     SESSION_ID CHAR(36) NOT NULL,
