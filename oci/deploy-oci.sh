@@ -2,7 +2,7 @@
 # Deploy or redeploy the library production clone on the OCI VM from `main`.
 # Run on the VM:  cd /opt/apps/library && ./oci/deploy-oci.sh
 # The weekly cron (oci-work: vm/weekly-redeploy.sh) wraps this with tagging, a health check
-# and rollback. Postgres data lives in the library-pg volume and is kept across rebuilds.
+# and rollback. Postgres is the shared container (volume library_library-pg) and is not rebuilt here.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BRANCH=${BRANCH:-main}

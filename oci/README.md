@@ -7,12 +7,12 @@ https://library-dev.muczynskifamily.com is an alias to the same app. The old Goo
 services (library, library-dev) are stopped (ingress internal), not deleted. Cloud SQL was not deleted.
 
 - `oci/Dockerfile.oci`: multi-stage arm64 build (frontend + jar + JRE).
-- `oci/docker-compose.yml`: Postgres 15 in Docker (`library-db-1`, volume `library-pg`) and the app on 127.0.0.1:8083.
+- `oci/docker-compose.yml`: the app on 127.0.0.1:8083. Postgres is the shared container from `oci-work` (`postgres`, network `oci-pg`, volume `library_library-pg`), not a service in this file.
 - `oci/nginx-library.muczynskifamily.com.conf`: nginx vhost for both hostnames (HTTP to HTTPS, wildcard cert, proxy to 8083). The same file is copied in the private `oci-work` repo under `nginx/`.
 - `oci/deploy-oci.sh`: on the VM, fetch `main` and rebuild/restart the containers.
 - Weekly redeploy: Wednesdays 3:30 AM America/New_York, `/opt/oci-work/weekly-redeploy.sh` from the private `oci-work` repo (`vm/weekly-redeploy.sh`). It fetches `main`, rebuilds, health-checks, and rolls back to the previous image on failure. Log: `/var/log/oci-redeploy/redeploy.log`. Library is healthy when `http://127.0.0.1:8083/api/books/count` and `https://library.muczynskifamily.com/` both return 200.
 
-The database is Postgres in Docker on the VM, not Cloud SQL and not OCI MySQL. A weekly rebuild recreates the app container and keeps the `library-pg` volume. `SPRING_DATASOURCE_URL` points at `jdbc:postgresql://db:5432/library` so the production profile does not use the Cloud SQL socket. `APP_EXTERNAL_BASE_URL` is `https://library.muczynskifamily.com`.
+The database is the shared Postgres 15 container on the VM (`jdbc:postgresql://postgres:5432/library`), not Cloud SQL and not OCI MySQL. Bed-and-breakfast and scrabble use other databases in that same container. A weekly rebuild recreates the app container and does not restart Postgres. `APP_EXTERNAL_BASE_URL` is `https://library.muczynskifamily.com`.
 
 Do not move this catalog with `pg_dump` and `pg_restore`. The photos are large objects, and a dump takes hours. Export the JSON and the images from Data Management, then restore them that way. The 2026-12-04 copy used a dump because that work had already started. The `book` table had 4080 rows and `GET /api/books/count` returned 3693.
 
