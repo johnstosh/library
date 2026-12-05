@@ -44,9 +44,10 @@ public final class MailingListWindows {
 
     /**
      * Lives of Saints. Scheduled daily is tomorrow; signup daily is yesterday.
-     * Scheduled weekly is that Sunday through Saturday. Signup weekly is the
-     * most recently completed Sunday–Saturday week. Scheduled monthly is the
-     * run's calendar month. Signup monthly is the previous calendar month.
+     * Weekly, for both the Sunday send and signup, is the upcoming week: the
+     * day after the send through eight days later. An email sent for December 5
+     * lists December 6 through December 13. Scheduled monthly is the run's
+     * calendar month. Signup monthly is the previous calendar month.
      */
     public static DayWindow saintDays(MailingFrequency frequency, SendOrigin origin, LocalDate easternToday) {
         Objects.requireNonNull(frequency, "frequency");
@@ -59,14 +60,7 @@ public final class MailingListWindows {
                         : easternToday.minusDays(1);
                 yield new DayWindow(day, day);
             }
-            case WEEKLY -> {
-                if (origin == SendOrigin.SCHEDULED) {
-                    LocalDate sunday = easternToday.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
-                    yield new DayWindow(sunday, sunday.plusDays(6));
-                }
-                LocalDate saturday = easternToday.with(TemporalAdjusters.previous(DayOfWeek.SATURDAY));
-                yield new DayWindow(saturday.minusDays(6), saturday);
-            }
+            case WEEKLY -> new DayWindow(easternToday.plusDays(1), easternToday.plusDays(8));
             case MONTHLY -> {
                 LocalDate month = origin == SendOrigin.SCHEDULED
                         ? easternToday

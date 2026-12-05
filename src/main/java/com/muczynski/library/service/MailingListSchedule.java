@@ -5,7 +5,7 @@ package com.muczynski.library.service;
 
 /**
  * When scheduled mailing-list issues go out. The clock is America/New_York.
- * Signup does not wait for these times; it sends the previous period at once.
+ * Signup does not wait for these times. It sends an issue at once.
  */
 public final class MailingListSchedule {
 

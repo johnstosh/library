@@ -70,7 +70,7 @@ class MailingListIssuesTest {
 
     @Test
     void saintsIncludeEveryFeastInTheWindowWithTheDateAndExplanation() {
-        Book leap = feast(1L, "Leap Saint", MonthDay.of(2, 29), "kept in ordinary February");
+        Book leap = feast(1L, "Leap Saint", MonthDay.of(2, 29), "kept in\nordinary February");
         Book late = feast(2L, "February 28", MonthDay.of(2, 28), null);
         Book march = feast(3L, "March Saint", MonthDay.of(3, 1), "not February");
         Book blank = feast(4L, " ", MonthDay.of(2, 29), "no title");
@@ -82,20 +82,83 @@ class MailingListIssuesTest {
                 List.of(march, blank, leap, escaped, late), window, BASE);
 
         assertEquals(3, issue.bookCount());
+        assertTrue(issue.text().startsWith("Book | Saint | Feast day"));
         assertTrue(issue.text().indexOf("Tom & <Jerry>") < issue.text().indexOf("February 28"));
-        assertTrue(issue.text().indexOf("February 28") < issue.text().indexOf("Leap Saint"));
-        assertTrue(issue.text().contains("February 29 — kept in ordinary February"));
-        assertTrue(issue.text().contains("February 28"));
-        assertTrue(issue.text().contains(BASE + "/books/1"));
+        assertTrue(issue.text().indexOf("February 28 |  | February 28") < issue.text().indexOf("Leap Saint"));
+        assertTrue(issue.text().contains("Tom & <Jerry> | a <note> & more | February 2\n" + BASE + "/books/5"));
+        assertTrue(issue.text().contains("February 28 |  | February 28\n" + BASE + "/books/2"));
+        assertTrue(issue.text().contains("Leap Saint | kept in ordinary February | February 29\n" + BASE + "/books/1"));
         assertFalse(issue.text().contains("March Saint"));
         assertFalse(issue.text().contains("no title"));
+        assertFalse(issue.text().contains("kept in\nordinary"));
+        assertTrue(issue.html().contains(">Book<"));
+        assertTrue(issue.html().contains(">Saint<"));
+        assertTrue(issue.html().contains(">Feast day<"));
         assertTrue(issue.html().contains("Tom &amp; &lt;Jerry&gt;"));
         assertTrue(issue.html().contains("a &lt;note&gt; &amp; more"));
+        assertTrue(issue.html().contains("kept in ordinary February"));
         assertFalse(issue.html().contains("Tom & <Jerry>"));
+        assertFalse(issue.html().contains("kept in\nordinary"));
         assertTrue(issue.html().contains("href=\"" + BASE + "/books/5\""));
-        assertTrue(issue.html().contains("border:1px solid #DCC4C9"));
         assertTrue(issue.html().contains("color:#2F664B"));
-        assertEquals(3, count(issue.html(), "border:1px solid #DCC4C9"));
+        assertEquals(1, count(issue.html(), "<table"));
+        assertEquals(3, count(issue.html(), "<th "));
+        assertEquals(9, count(issue.html(), "<td "));
+    }
+
+    @Test
+    void weeklySaintTableNamesTheSaintFromTheTitle() {
+        Book ambrose = feast(1L, "Saint Ambrose", MonthDay.of(12, 7), null);
+        Book life = feast(2L, "The Life and Times of St. Ambrose", MonthDay.of(12, 7), null);
+        Book mary = feast(3L, "The Immaculate Conception of the Most Blessed Virgin Mary, Mother of God",
+                MonthDay.of(12, 8), null);
+        Book motherOfGod = feast(4L, "The Immaculate Conception of the Mother of God", MonthDay.of(12, 8), null);
+        Book guadalupe = feast(5L, "Our Lady of Guadalupe: Mother of the Civilization of Love",
+                MonthDay.of(12, 12), null);
+        Book conquest = feast(6L, "Our Lady of Guadalupe and the Conquest of Darkness", MonthDay.of(12, 12), null);
+        Book handbook = feast(7L, "A Handbook on Guadalupe", MonthDay.of(12, 12), null);
+        Book loreto = feast(8L, "The Miracle of the Holy House of Loreto", MonthDay.of(12, 10), null);
+        Book sheen = feast(9L, "Treasure in Clay: The Autobiography of Fulton J Sheen", MonthDay.of(12, 9),
+                "December 9 (dies natalis / designated memorial).");
+        var window = MailingListWindows.saintDays(
+                MailingFrequency.WEEKLY, SendOrigin.SIGNUP, LocalDate.of(2026, 12, 5));
+
+        MailingListIssues.Issue issue = MailingListIssues.saints(
+                List.of(sheen, loreto, handbook, conquest, guadalupe, motherOfGod, mary, life, ambrose),
+                window, BASE);
+
+        assertEquals(LocalDate.of(2026, 12, 6), window.startInclusive());
+        assertEquals(LocalDate.of(2026, 12, 13), window.endInclusive());
+        assertEquals(9, issue.bookCount());
+        assertTrue(issue.text().contains("Saint Ambrose | Saint Ambrose | December 7"));
+        assertTrue(issue.text().contains("The Life and Times of St. Ambrose | St. Ambrose | December 7"));
+        assertTrue(issue.text().contains(
+                "The Immaculate Conception of the Most Blessed Virgin Mary, Mother of God | Blessed Virgin Mary | December 8"));
+        assertTrue(issue.text().contains(
+                "The Immaculate Conception of the Mother of God | Mother of God | December 8"));
+        assertTrue(issue.text().contains(
+                "Our Lady of Guadalupe: Mother of the Civilization of Love | Our Lady of Guadalupe | December 12"));
+        assertTrue(issue.text().contains(
+                "Our Lady of Guadalupe and the Conquest of Darkness | Our Lady of Guadalupe | December 12"));
+        assertTrue(issue.text().contains("A Handbook on Guadalupe | Our Lady of Guadalupe | December 12"));
+        assertTrue(issue.text().contains(
+                "The Miracle of the Holy House of Loreto | Our Lady of Loreto | December 10"));
+        assertTrue(issue.text().contains(
+                "Treasure in Clay: The Autobiography of Fulton J Sheen | December 9 (dies natalis / designated memorial). | December 9"));
+        assertTrue(issue.html().contains(">Saint<"));
+        assertTrue(issue.html().contains("Our Lady of Guadalupe"));
+        assertEquals(1, count(issue.html(), "<table"));
+
+        Book heart = feast(10L, "Life of Blessed Margaret Mary Alacoque of the Sacred Heart", MonthDay.of(10, 16), null);
+        Book fursey = feast(11L, "St. Fursey's Life and Visions, and Other Essays", MonthDay.of(1, 16), null);
+        Book medal = feast(12L, "Saint Catherine Labouré of the Miraculous Medal", MonthDay.of(11, 28), null);
+        var year = new MailingListWindows.DayWindow(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
+        MailingListIssues.Issue names = MailingListIssues.saints(List.of(heart, fursey, medal), year, BASE);
+        assertTrue(names.text().contains(
+                "Life of Blessed Margaret Mary Alacoque of the Sacred Heart | Blessed Margaret Mary Alacoque of the Sacred Heart | October 16"));
+        assertTrue(names.text().contains("St. Fursey's Life and Visions, and Other Essays | St. Fursey | January 16"));
+        assertTrue(names.text().contains(
+                "Saint Catherine Labouré of the Miraculous Medal | Saint Catherine Labouré of the Miraculous Medal | November 28"));
     }
 
     @Test

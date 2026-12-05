@@ -36,16 +36,18 @@ class MailingListSaintsProdTest {
     private static final String BASE = "https://library.muczynskifamily.com";
 
     /**
-     * Eastern date of the weekly signup whose letters said there were no books.
-     * The send was 2026-12-05 00:02 UTC, which is still 2026-12-04 in New York.
+     * An email sent for this Eastern date lists the upcoming week,
+     * December 6 through December 13.
      */
-    private static final LocalDate EMPTY_WEEKLY_SIGNUP = LocalDate.of(2026, 12, 4);
+    private static final LocalDate WEEKLY_SEND = LocalDate.of(2026, 12, 5);
 
     @Test
     void weeklySignupListsMenAndWomenWhenTheWindowHasFeastBooks() throws Exception {
         List<Book> books = feastBooks();
         DayWindow window = MailingListWindows.saintDays(
-                MailingFrequency.WEEKLY, SendOrigin.SIGNUP, EMPTY_WEEKLY_SIGNUP);
+                MailingFrequency.WEEKLY, SendOrigin.SIGNUP, WEEKLY_SEND);
+        assertEquals(LocalDate.of(2026, 12, 6), window.startInclusive());
+        assertEquals(LocalDate.of(2026, 12, 13), window.endInclusive());
 
         MailingListIssues.Issue both = MailingListIssues.saints(books, window, BASE);
         MailingListIssues.Issue men = MailingListIssues.saints(books, window, BASE, MainCharacterSex.MALE);
@@ -79,7 +81,7 @@ class MailingListSaintsProdTest {
                 Men letter books: %d. Women letter books: %d.
                 A blank main character is left off both sex lists.
                 %s""".formatted(
-                EMPTY_WEEKLY_SIGNUP,
+                WEEKLY_SEND,
                 window.startInclusive(),
                 window.endInclusive(),
                 both.bookCount(),
@@ -93,6 +95,11 @@ class MailingListSaintsProdTest {
         assertEquals(male, men.bookCount(), diagnosis);
         assertEquals(female, women.bookCount(), diagnosis);
         assertTrue(both.bookCount() > 0, diagnosis);
+        assertTrue(both.text().contains("Book | Saint | Feast day"), diagnosis);
+        assertTrue(both.html().contains(">Book<") && both.html().contains(">Saint<")
+                && both.html().contains(">Feast day<"), diagnosis);
+        assertTrue(both.text().contains("December 7"), diagnosis);
+        assertTrue(both.html().contains("Saint Ambrose"), diagnosis);
         assertTrue(men.bookCount() > 0 && women.bookCount() > 0, diagnosis);
     }
 

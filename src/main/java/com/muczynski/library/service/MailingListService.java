@@ -40,8 +40,9 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Signs patrons up, sends the previous-period issue at once, and sends the
- * scheduled issue at most once per Eastern occurrence.
+ * Signs patrons up and sends one issue at once. Weekly saint lists send the
+ * upcoming week. The other lists send the previous period. Scheduled issues
+ * go out at most once per Eastern occurrence.
  */
 @Service
 public class MailingListService {

@@ -38,37 +38,33 @@ class MailingListWindowsTest {
     }
 
     @Test
-    void scheduledWeeklyOnSundayRunsThroughSaturday() {
-        LocalDate sunday = LocalDate.of(2026, 3, 1);
+    void weeklySaintsAreTheUpcomingWeekForSignupAndTheSundaySend() {
+        LocalDate sentOn = LocalDate.of(2026, 12, 5);
 
-        DayWindow week = MailingListWindows.saintDays(MailingFrequency.WEEKLY, SendOrigin.SCHEDULED, sunday);
+        DayWindow scheduled = MailingListWindows.saintDays(MailingFrequency.WEEKLY, SendOrigin.SCHEDULED, sentOn);
+        DayWindow signup = MailingListWindows.saintDays(MailingFrequency.WEEKLY, SendOrigin.SIGNUP, sentOn);
 
-        assertEquals(LocalDate.of(2026, 3, 1), week.startInclusive());
-        assertEquals(LocalDate.of(2026, 3, 7), week.endInclusive());
+        assertEquals(new DayWindow(LocalDate.of(2026, 12, 6), LocalDate.of(2026, 12, 13)), scheduled);
+        assertEquals(scheduled, signup);
+        assertTrue(MailingListWindows.feastInWindow(MonthDay.of(12, 6), scheduled));
+        assertTrue(MailingListWindows.feastInWindow(MonthDay.of(12, 13), scheduled));
+        assertFalse(MailingListWindows.feastInWindow(MonthDay.of(12, 5), scheduled));
+        assertFalse(MailingListWindows.feastInWindow(MonthDay.of(12, 14), scheduled));
     }
 
     @Test
-    void signupWeeklyOnSundayUsesTheCompletedWeekAcrossTheMonthBoundary() {
-        LocalDate sunday = LocalDate.of(2026, 3, 1);
+    void weeklyUpcomingWeekCrossesIntoTheNextMonthAndYear() {
+        DayWindow march = MailingListWindows.saintDays(
+                MailingFrequency.WEEKLY, SendOrigin.SCHEDULED, LocalDate.of(2026, 3, 1));
+        DayWindow newYear = MailingListWindows.saintDays(
+                MailingFrequency.WEEKLY, SendOrigin.SIGNUP, LocalDate.of(2026, 12, 28));
 
-        DayWindow completed = MailingListWindows.saintDays(MailingFrequency.WEEKLY, SendOrigin.SIGNUP, sunday);
-
-        assertEquals(LocalDate.of(2026, 2, 22), completed.startInclusive());
-        assertEquals(LocalDate.of(2026, 2, 28), completed.endInclusive());
-        assertFalse(MailingListWindows.feastInWindow(FEB_29, completed));
-        assertTrue(MailingListWindows.feastInWindow(FEB_28, completed));
-    }
-
-    @Test
-    void scheduledWeeklyCrossingIntoDecemberIncludesOnlyThatSundayThroughSaturday() {
-        LocalDate sunday = LocalDate.of(2026, 11, 29);
-
-        DayWindow week = MailingListWindows.saintDays(MailingFrequency.WEEKLY, SendOrigin.SCHEDULED, sunday);
-
-        assertEquals(LocalDate.of(2026, 11, 29), week.startInclusive());
-        assertEquals(LocalDate.of(2026, 12, 5), week.endInclusive());
-        assertTrue(MailingListWindows.feastInWindow(MonthDay.of(12, 1), week));
-        assertFalse(MailingListWindows.feastInWindow(MonthDay.of(11, 28), week));
+        assertEquals(new DayWindow(LocalDate.of(2026, 3, 2), LocalDate.of(2026, 3, 9)), march);
+        assertEquals(new DayWindow(LocalDate.of(2026, 12, 29), LocalDate.of(2027, 1, 5)), newYear);
+        assertTrue(MailingListWindows.feastInWindow(MonthDay.of(12, 31), newYear));
+        assertTrue(MailingListWindows.feastInWindow(MonthDay.of(1, 1), newYear));
+        assertFalse(MailingListWindows.feastInWindow(MonthDay.of(1, 6), newYear));
+        assertFalse(MailingListWindows.feastInWindow(FEB_28, march));
     }
 
     @Test
@@ -99,19 +95,20 @@ class MailingListWindowsTest {
     }
 
     @Test
-    void february29IsInTheLeapYearWeekThatContainsItAndNotInThePriorWeek() {
-        LocalDate leapSunday = LocalDate.of(2028, 2, 27);
+    void february29IsInTheUpcomingWeekOnlyWhenThatDayFallsInsideIt() {
+        DayWindow fromLeapSunday = MailingListWindows.saintDays(
+                MailingFrequency.WEEKLY, SendOrigin.SIGNUP, LocalDate.of(2028, 2, 27));
+        DayWindow later = MailingListWindows.saintDays(
+                MailingFrequency.WEEKLY, SendOrigin.SCHEDULED, LocalDate.of(2028, 3, 5));
+        DayWindow nonLeap = MailingListWindows.saintDays(
+                MailingFrequency.WEEKLY, SendOrigin.SIGNUP, LocalDate.of(2026, 2, 26));
 
-        DayWindow scheduled = MailingListWindows.saintDays(MailingFrequency.WEEKLY, SendOrigin.SCHEDULED, leapSunday);
-        DayWindow signupThatSunday = MailingListWindows.saintDays(MailingFrequency.WEEKLY, SendOrigin.SIGNUP, leapSunday);
-        DayWindow signupAfter = MailingListWindows.saintDays(
-                MailingFrequency.WEEKLY, SendOrigin.SIGNUP, LocalDate.of(2028, 3, 5));
-
-        assertEquals(new DayWindow(LocalDate.of(2028, 2, 27), LocalDate.of(2028, 3, 4)), scheduled);
-        assertTrue(MailingListWindows.feastInWindow(FEB_29, scheduled));
-        assertFalse(MailingListWindows.feastInWindow(FEB_29, signupThatSunday));
-        assertEquals(scheduled, signupAfter);
-        assertTrue(MailingListWindows.feastInWindow(FEB_29, signupAfter));
+        assertEquals(new DayWindow(LocalDate.of(2028, 2, 28), LocalDate.of(2028, 3, 6)), fromLeapSunday);
+        assertTrue(MailingListWindows.feastInWindow(FEB_29, fromLeapSunday));
+        assertFalse(MailingListWindows.feastInWindow(FEB_29, later));
+        assertEquals(new DayWindow(LocalDate.of(2026, 2, 27), LocalDate.of(2026, 3, 6)), nonLeap);
+        assertTrue(MailingListWindows.feastInWindow(FEB_28, nonLeap));
+        assertFalse(MailingListWindows.feastInWindow(FEB_29, nonLeap));
     }
 
     @Test

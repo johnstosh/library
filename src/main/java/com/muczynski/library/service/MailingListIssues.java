@@ -21,14 +21,31 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * Picks the books for one issue and renders each book as its own HTML block.
+ * Picks the books for one issue. Saint issues are one table of book, saint,
+ * and feast day. Other issues render each book as its own HTML block.
  * Book has no deleted or removed flag; blank titles are skipped.
  */
 public final class MailingListIssues {
 
     public static final String NO_BOOKS = "There are no books in this issue.";
+
+    private static final String CELL =
+            "padding:8px 10px;background-color:#FFFFFF;color:#3E3B36;font-size:14px;vertical-align:top;border:1px solid #DCC4C9;";
+
+    private static final Pattern OUR_LADY = Pattern.compile(
+            "Our Lady(?: of (?:the )?[A-Z][\\p{L}'’.-]+(?: [A-Z][\\p{L}'’.-]+)?)");
+    private static final Pattern BLESSED_VIRGIN = Pattern.compile(
+            "Most Blessed Virgin Mary|Blessed Virgin Mary");
+    private static final Pattern NAMED_SAINT = Pattern.compile(
+            "(?<![\\p{L}])(?:Saint|St\\.|Blessed|Venerable) (?:[A-Z][\\p{L}'’.-]+ ){0,3}[A-Z][\\p{L}'’.-]+(?: the [A-Z][\\p{L}'’.-]+)?(?: of (?:the )?[A-Z][\\p{L}'’.-]+(?: [A-Z][\\p{L}'’.-]+)?)?");
+    private static final Pattern RELIGIOUS_NAME = Pattern.compile(
+            "(?<![\\p{L}])(?:Pope|Mother|Father|Brother|Sister) (?:[A-Z][\\p{L}'’.-]+ ){0,3}[A-Z][\\p{L}'’.-]+(?: the [A-Z][\\p{L}'’.-]+)?");
+    private static final Set<String> NAME_STOP = Set.of(
+            "Surnamed", "Doctor", "Foundress", "Founder", "Life");
 
     public record Issue(String text, String html, int bookCount) {
         public static Issue none() {
@@ -148,6 +165,50 @@ public final class MailingListIssues {
         if (books.isEmpty()) {
             return Issue.none();
         }
+        if (includeFeast) {
+            return renderSaintTable(books, baseUrl);
+        }
+        return renderBlocks(books, baseUrl);
+    }
+
+    /**
+     * One table. The catalog has no saint-name column. The Saint cell is a name
+     * taken from the title when the title names one, and otherwise the feast-day
+     * explanation. Both blank leaves the cell blank.
+     */
+    private static Issue renderSaintTable(List<Book> books, String baseUrl) {
+        String base = baseUrl == null ? "" : baseUrl;
+        StringBuilder text = new StringBuilder("Book | Saint | Feast day");
+        StringBuilder html = new StringBuilder();
+        html.append("<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;margin:0;\">");
+        html.append("<tr>");
+        headerCell(html, "Book");
+        headerCell(html, "Saint");
+        headerCell(html, "Feast day");
+        html.append("</tr>");
+        for (Book book : books) {
+            String title = book.getTitle().trim();
+            String url = base + "/books/" + book.getId();
+            String saint = saintLabel(book);
+            String date = book.getRelatedFeastDay() == null ? "" : feastDate(book.getRelatedFeastDay());
+            text.append("\n\n").append(title).append(" | ").append(saint).append(" | ").append(date);
+            text.append('\n').append(url);
+            html.append("<tr>");
+            html.append("<td style=\"").append(CELL).append("\">");
+            html.append("<a href=\"").append(HtmlText.escape(url))
+                    .append("\" style=\"color:#6B2D3C;font-weight:bold;text-decoration:none;\">");
+            html.append(HtmlText.escape(title)).append("</a></td>");
+            html.append("<td style=\"").append(CELL).append("\">")
+                    .append(saint.isEmpty() ? "" : HtmlText.escape(saint)).append("</td>");
+            html.append("<td style=\"").append(CELL).append("color:#2F664B;\">")
+                    .append(HtmlText.escape(date)).append("</td>");
+            html.append("</tr>");
+        }
+        html.append("</table>");
+        return new Issue(text.toString(), html.toString(), books.size());
+    }
+
+    private static Issue renderBlocks(List<Book> books, String baseUrl) {
         String base = baseUrl == null ? "" : baseUrl;
         StringBuilder text = new StringBuilder();
         StringBuilder html = new StringBuilder();
@@ -168,22 +229,90 @@ public final class MailingListIssues {
                 html.append("<br><span style=\"color:#3E3B36;\">")
                         .append(HtmlText.escape(author)).append("</span>");
             }
-            if (includeFeast && book.getRelatedFeastDay() != null) {
-                String date = feastDate(book.getRelatedFeastDay());
-                text.append('\n').append(date);
-                html.append("<br><span style=\"color:#2F664B;\">")
-                        .append(HtmlText.escape(date)).append("</span>");
-                String explanation = book.getRelatedFeastDayExplanation();
-                if (explanation != null && !explanation.isBlank()) {
-                    String note = explanation.trim();
-                    text.append(" — ").append(note);
-                    html.append("<br><span style=\"color:#6B665E;\">")
-                            .append(HtmlText.escape(note)).append("</span>");
-                }
-            }
             html.append("</td></tr></table>");
         }
         return new Issue(text.toString(), html.toString(), books.size());
+    }
+
+    private static void headerCell(StringBuilder html, String label) {
+        html.append("<th align=\"left\" style=\"padding:8px 10px;background-color:#6B2D3C;color:#F4EBDA;")
+                .append("font-weight:bold;font-size:13px;border:1px solid #DCC4C9;\">")
+                .append(label)
+                .append("</th>");
+    }
+
+    /**
+     * A name from the title, such as "St. Ambrose" or "Our Lady of Guadalupe".
+     * A title that only names the Guadalupe or Loreto shrine still uses that
+     * title of Mary. Otherwise the feast-day explanation, as one line.
+     */
+    private static String saintLabel(Book book) {
+        String named = saintFromTitle(book.getTitle());
+        if (!named.isEmpty()) {
+            return named;
+        }
+        return saintNote(book);
+    }
+
+    private static String saintFromTitle(String title) {
+        if (title == null || title.isBlank()) {
+            return "";
+        }
+        String named = firstMatch(OUR_LADY, title);
+        if (!named.isEmpty()) {
+            return named;
+        }
+        named = firstMatch(BLESSED_VIRGIN, title);
+        if (!named.isEmpty()) {
+            return named.equals("Most Blessed Virgin Mary") ? "Blessed Virgin Mary" : named;
+        }
+        named = firstMatch(NAMED_SAINT, title);
+        if (!named.isEmpty()) {
+            return named;
+        }
+        named = firstMatch(RELIGIOUS_NAME, title);
+        if (!named.isEmpty()) {
+            return named;
+        }
+        if (title.contains("Mother of God")) {
+            return "Mother of God";
+        }
+        if (title.contains("Guadalupe")) {
+            return "Our Lady of Guadalupe";
+        }
+        if (title.contains("Loreto")) {
+            return "Our Lady of Loreto";
+        }
+        return "";
+    }
+
+    private static String firstMatch(Pattern pattern, String title) {
+        Matcher matcher = pattern.matcher(title);
+        if (!matcher.find()) {
+            return "";
+        }
+        String[] words = matcher.group().trim().split(" ");
+        StringBuilder kept = new StringBuilder();
+        for (int i = 0; i < words.length; i++) {
+            boolean afterThe = i > 0 && "the".equals(words[i - 1]);
+            if (!afterThe && NAME_STOP.contains(words[i])) {
+                break;
+            }
+            if (kept.length() > 0) {
+                kept.append(' ');
+            }
+            kept.append(words[i]);
+        }
+        return kept.toString().replaceAll("['’]s$", "");
+    }
+
+    /** The feast-day explanation, as one line. Blank when the librarian left it empty. */
+    private static String saintNote(Book book) {
+        String explanation = book.getRelatedFeastDayExplanation();
+        if (explanation == null || explanation.isBlank()) {
+            return "";
+        }
+        return explanation.trim().replaceAll("\\s+", " ");
     }
 
     private static String authorName(Book book) {

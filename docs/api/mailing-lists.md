@@ -26,7 +26,7 @@ Ordering: Results follow the distinct lists in the request.
 
 Notes:
 
-Creates one subscription per selected list for the logged-in user's account email. A new or reactivated subscription is sent the previous-period issue immediately. An active subscription is left unchanged, including its frequency, and `message` says to unsubscribe first to change frequency. Changing the account email in user settings moves that address's subscriptions onto the new email. Email is disabled by default, so `sent` is false until outbound mail is configured.
+Creates one subscription per selected list for the logged-in user's account email. A new or reactivated subscription is sent an issue immediately. Weekly Lives of Saints, Lives of Men Saints, and Lives of Women Saints, for both that signup letter and the Sunday send, list feast days from the day after the send through eight days later. An email sent for December 5 lists December 6 through December 13. Those books are one table with columns Book, Saint, and Feast day. The Saint cell is a name taken from the title when the title names one, and otherwise the related feast-day explanation. It is blank when both are blank. Daily saint mail stays tomorrow for the scheduled send and yesterday for signup. Monthly saint mail stays the run's month for the scheduled send and the previous month for signup. The other lists still send the previous period. An active subscription is left unchanged, including its frequency, and `message` says to unsubscribe first to change frequency. Changing the account email in user settings moves that address's subscriptions onto the new email. Email is disabled by default, so `sent` is false until outbound mail is configured.
 
 ## GET /mailing-lists/unsubscribe/{token}
 
