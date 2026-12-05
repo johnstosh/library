@@ -10,7 +10,6 @@ import com.muczynski.library.dto.ErrorResponse;
 import com.muczynski.library.dto.MailingListSignupRequest;
 import com.muczynski.library.dto.MailingListSignupResponse;
 import com.muczynski.library.email.EmailAddresses;
-import com.muczynski.library.email.HtmlText;
 import com.muczynski.library.repository.UserRepository;
 import com.muczynski.library.service.MailingListService;
 import com.muczynski.library.service.MailingListUnsubscribe;
@@ -103,11 +102,7 @@ public class MailingListController {
             case ALREADY -> "Already unsubscribed";
             case UNKNOWN -> "Unsubscribe link";
         };
-        String page = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>"
-                + HtmlText.escape(title) + "</title></head><body style=\"font-family: Century Schoolbook L, "
-                + "Century Schoolbook, Times New Roman, Times, serif;\"><p>"
-                + HtmlText.escape(message) + "</p></body></html>";
-        return ResponseEntity.status(status(result)).contentType(HTML).body(page);
+        return ResponseEntity.status(status(result)).contentType(HTML).body(UnsubscribePage.html(title, message));
     }
 
     private ResponseEntity<String> text(MailingListUnsubscribe result) {

@@ -135,7 +135,8 @@ class MailingListAccessTest {
 
         mockMvc.perform(get("/mailing-lists/unsubscribe/" + token))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("You have been unsubscribed from Adult Fiction.")));
+                .andExpect(content().string(containsString("You have been unsubscribed from Adult Fiction.")))
+                .andExpect(content().string(containsString("width=device-width")));
         mockMvc.perform(get("/mailing-lists/unsubscribe/" + token))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("You are already unsubscribed from Adult Fiction.")));

@@ -162,7 +162,7 @@ class MailingListIssuesTest {
     }
 
     @Test
-    void menAndWomenSaintListsKeepOnlyThatMainCharacter() {
+    void menAndWomenSaintListsKeepThatSexAndABlankMainCharacter() {
         Book man = feast(1L, "A Man", MonthDay.of(8, 11), null);
         man.setMainCharacterSex(MainCharacterSex.MALE);
         Book woman = feast(2L, "A Woman", MonthDay.of(8, 11), null);
@@ -178,14 +178,14 @@ class MailingListIssuesTest {
 
         assertEquals(3, both.bookCount());
         assertTrue(both.text().contains("Unknown Saint"));
-        assertEquals(1, men.bookCount());
+        assertEquals(2, men.bookCount());
         assertTrue(men.text().contains("A Man"));
+        assertTrue(men.text().contains("Unknown Saint"));
         assertFalse(men.text().contains("A Woman"));
-        assertFalse(men.text().contains("Unknown Saint"));
-        assertEquals(1, women.bookCount());
+        assertEquals(2, women.bookCount());
         assertTrue(women.text().contains("A Woman"));
+        assertTrue(women.text().contains("Unknown Saint"));
         assertFalse(women.text().contains("A Man"));
-        assertFalse(women.text().contains("Unknown Saint"));
     }
 
     @Test

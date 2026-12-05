@@ -63,7 +63,7 @@ public final class MailingListIssues {
 
     /**
      * Saints in the window. A null sex keeps every book. Male or female keeps
-     * only books whose main character is that sex.
+     * that sex and every book whose main character is blank.
      */
     public static Issue saints(List<Book> books, DayWindow window, String baseUrl, MainCharacterSex sex) {
         List<Book> matches = new ArrayList<>();
@@ -72,7 +72,7 @@ public final class MailingListIssues {
                 if (!eligible(book) || !MailingListWindows.feastInWindow(book.getRelatedFeastDay(), window)) {
                     continue;
                 }
-                if (sex != null && book.getMainCharacterSex() != sex) {
+                if (sex != null && book.getMainCharacterSex() != null && book.getMainCharacterSex() != sex) {
                     continue;
                 }
                 matches.add(book);

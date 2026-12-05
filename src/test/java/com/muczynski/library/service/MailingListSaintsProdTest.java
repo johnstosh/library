@@ -79,7 +79,7 @@ class MailingListSaintsProdTest {
                 Men and women letters for weekly signup on %s (window %s through %s).
                 Feast books in that window: %d. Male %d, female %d, blank main character %d.
                 Men letter books: %d. Women letter books: %d.
-                A blank main character is left off both sex lists.
+                A blank main character is included on both sex lists.
                 %s""".formatted(
                 WEEKLY_SEND,
                 window.startInclusive(),
@@ -92,8 +92,8 @@ class MailingListSaintsProdTest {
                 women.bookCount(),
                 String.join("\n", sample));
 
-        assertEquals(male, men.bookCount(), diagnosis);
-        assertEquals(female, women.bookCount(), diagnosis);
+        assertEquals(male + blank, men.bookCount(), diagnosis);
+        assertEquals(female + blank, women.bookCount(), diagnosis);
         assertTrue(both.bookCount() > 0, diagnosis);
         assertTrue(both.text().contains("Book | Saint | Feast day"), diagnosis);
         assertTrue(both.html().contains(">Book<") && both.html().contains(">Saint<")

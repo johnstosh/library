@@ -68,7 +68,7 @@ Parameters:
 
 - Path `token` (`String`, required). The user's unguessable notification-unsubscribe secret. It is not a mailing-list token.
 
-Response: `200 OK` `text/html`. The page says email notifications are turned off, or were already off. `404 Not Found` `text/html` when the token matches no user.
+Response: `200 OK` `text/html`. The page says email notifications are turned off, or were already off. The page sets the viewport to the phone width and uses a readable type size. `404 Not Found` `text/html` when the token matches no user.
 
 Paging: None.
 
