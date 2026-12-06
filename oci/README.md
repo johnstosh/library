@@ -17,3 +17,13 @@ The database is the shared Postgres 15 container on the VM (`jdbc:postgresql://p
 Do not move this catalog with `pg_dump` and `pg_restore`. The photos are large objects, and a dump takes hours. Export the JSON and the images from Data Management, then restore them that way. The 2026-12-04 copy used a dump because that work had already started. The `book` table had 4080 rows and `GET /api/books/count` returned 3693.
 
 Secrets live only in `oci/.env` on the VM (git-ignored; template `oci/env.example`): the local Postgres password, `MAIL_FROM_ADDRESS`, `MAIL_SMTP_USERNAME`, and `GMAIL_TOKEN_FOR_SEND`. Containers restart on boot (`restart: unless-stopped`).
+
+## Checkout on the VM
+
+`/opt/apps/library` is owned by `ubuntu` and deploys from `main` only. There is no `dev` branch. The remote is public HTTPS `https://github.com/johnstosh/library.git`, and the fetch refspec is `main` only. There is no deploy key. Run git in this directory as `ubuntu`. A root git command leaves `.git` root-owned and the Wednesday fetch fails.
+
+Run `./gradlew test` in this repo before pushing. Nginx proxies `library.muczynskifamily.com` and `library-dev.muczynskifamily.com` to `127.0.0.1:8083`. The weekly job's health check is `http://127.0.0.1:8083/api/books/count` and `https://library.muczynskifamily.com/`. The machine layout, cron, and SSH are in the private `oci-work` repo (`README.md`, `repos.md`, `cron.md`, `ssh.md`). Rebuild this app with:
+
+```bash
+sudo -u ubuntu /opt/oci-work/weekly-redeploy.sh --force library
+```
