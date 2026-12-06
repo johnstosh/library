@@ -6,8 +6,10 @@ package com.muczynski.library.domain;
 /**
  * Enum representing the available library card design options.
  * To add a new design: add an entry here and drop the image in
- * src/main/resources/static/images/library-cards/{name().toLowerCase()}.jpg
- * No other code changes are required.
+ * frontend/public/images/library-cards/{name().toLowerCase()}.jpg.
+ * processResources copies that directory to classpath
+ * static/images/library-cards/. src/main/resources/static/ is gitignored
+ * frontend build output, so an image placed only there is missing in CI.
  */
 public enum LibraryCardDesign {
     COUNTRYSIDE_YOUTH("Countryside Youth", "Cartoon child St. Martin in Dominican habit holding a broom, with a mouse, sunny countryside in the background"),

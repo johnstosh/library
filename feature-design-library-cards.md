@@ -180,6 +180,8 @@ Enum defining the 5 predefined library card design options.
 
 **Usage**: Stored on `User` entity as `libraryCardDesign` field. Each user can select their preferred design, which is applied when generating their library card PDF.
 
+**Card images**: Each design's JPEG is `frontend/public/images/library-cards/{enum_name_lower}.jpg`. `processResources` copies that directory to classpath `static/images/library-cards/` for PDF generation. `src/main/resources/static/` is gitignored frontend build output, so an image placed only there is absent on a clean test run.
+
 **Frontend Mapping**: TypeScript enum defined in `frontend/src/types/dtos.ts` with matching values for type safety.
 
 ## API Endpoints

@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'com.muczynski'
-version = '2.4.135'
+version = '2.4.136'
 
 ext['tomcat.version'] = '10.+'
 // 2.21.6 is CVE-2026-91776 and CVE-2026-91777 (HIGH). Trivy fails the deploy on HIGH.
@@ -87,6 +87,16 @@ jar {
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+// Card art is tracked in frontend/public. src/main/resources/static/ is gitignored
+// frontend build output, so a clean test run does not have the newer designs.
+// Copy them onto the classpath where LibraryCardPdfService loads them.
+tasks.named('processResources') {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    from('frontend/public/images/library-cards') {
+        into 'static/images/library-cards'
+    }
 }
 
 // CI used to install Chromium via `find ~/.gradle/caches -name 'playwright-*.jar'`,
