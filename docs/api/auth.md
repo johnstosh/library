@@ -14,7 +14,7 @@ Parameters:
 
 - Body `LoginRequestDto` (required).
 
-Response: `200 OK` body `CurrentUserDto` fields: `id`, `username`, `authority`, `ssoSubjectId`, `createdAt`.
+Response: `200 OK` body `CurrentUserDto` fields: `id`, `username`, `authority`, `ssoSubjectId`, `createdAt`, `receiveEmails`.
 
 Paging: None.
 
@@ -24,7 +24,7 @@ Notes:
 
 Login endpoint for React frontend. Accepts username and SHA-256 hashed password.
 
-Public. JSON body is `LoginRequestDto`: `username`, and `password` as the hex SHA-256 of the plaintext password. The database stores BCrypt of that hash. Success sets the HTTP session and returns `CurrentUserDto` (`id`, `username`, `authority`, `ssoSubjectId`, `createdAt`). The session principal name is the user id, not the username. Unknown user or a bad password fails the request. Duplicate usernames use the lowest id.
+Public. JSON body is `LoginRequestDto`: `username`, and `password` as the hex SHA-256 of the plaintext password. The database stores BCrypt of that hash. Success sets the HTTP session and returns `CurrentUserDto` (`id`, `username`, `authority`, `ssoSubjectId`, `createdAt`, `receiveEmails`). The session principal name is the user id, not the username. Unknown user or a bad password fails the request. Duplicate usernames use the lowest id.
 
 ## POST /api/auth/logout
 
@@ -54,7 +54,7 @@ Parameters:
 
 None.
 
-Response: `200 OK` body `CurrentUserDto` fields: `id`, `username`, `authority`, `ssoSubjectId`, `createdAt`.
+Response: `200 OK` body `CurrentUserDto` fields: `id`, `username`, `authority`, `ssoSubjectId`, `createdAt`, `receiveEmails`.
 
 Paging: None.
 

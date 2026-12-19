@@ -432,6 +432,7 @@ Enum constants are the Java names. Several filters also accept a lowercase key; 
 - `authority` (`String`)
 - `ssoSubjectId` (`String`)
 - `createdAt` (`LocalDateTime`)
+- `receiveEmails` (`boolean`)
 
 ## DatabaseStatsDto
 

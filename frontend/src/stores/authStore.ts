@@ -10,6 +10,7 @@ export interface CurrentUser {
   authority: UserAuthority
   ssoSubjectId?: string
   createdAt?: string
+  receiveEmails?: boolean
 }
 
 interface AuthState {

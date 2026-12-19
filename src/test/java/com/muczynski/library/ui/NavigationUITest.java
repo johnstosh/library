@@ -284,10 +284,12 @@ public class NavigationUITest {
     }
 
     private static void assertAccountMenuOrder(String menuText, boolean librarian) {
+        int receiveEmails = lineOf(menuText, "Receive emails");
         int settings = lineOf(menuText, "Settings");
         int myCard = lineOf(menuText, "My Card");
         int logout = lineOf(menuText, "Logout");
-        assertTrue(settings >= 0 && settings < myCard && myCard < logout, menuText);
+        assertTrue(receiveEmails >= 0 && receiveEmails < settings
+                && settings < myCard && myCard < logout, menuText);
         if (!librarian) {
             assertTrue(lineOf(menuText, "Branches") < 0, menuText);
             assertTrue(lineOf(menuText, "Users") < 0, menuText);

@@ -1,7 +1,9 @@
 // (c) Copyright 2025 by Muczynski
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuthStore, useIsLibrarian } from '@/stores/authStore'
+import { api } from '@/api/client'
+import type { UserDto } from '@/types/dtos'
 import { clsx } from 'clsx'
 import { useFirstBranch } from '@/api/branches'
 import {
@@ -37,6 +39,38 @@ function mobileNavCls({ isActive }: { isActive: boolean }): string {
   return clsx(
     'block px-3 py-2.5 rounded-md text-sm font-medium transition-colors',
     isActive ? 'bg-primary-100 text-primary-700' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900',
+  )
+}
+
+function ReceiveEmailsToggle() {
+  const user = useAuthStore((state) => state.user)
+  const setUser = useAuthStore((state) => state.setUser)
+  const [pending, setPending] = useState(false)
+  if (!user) return null
+  const checked = user.receiveEmails !== false
+  return (
+    <label className="mt-2 flex items-center gap-2 text-xs text-gray-700">
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={pending}
+        data-test="receive-emails"
+        onChange={async (e) => {
+          const next = e.target.checked
+          setPending(true)
+          try {
+            const updated = await api.put<UserDto>('/user-settings', { receiveEmails: next })
+            const current = useAuthStore.getState().user
+            if (current) {
+              setUser({ ...current, receiveEmails: updated.receiveEmails !== false })
+            }
+          } finally {
+            setPending(false)
+          }
+        }}
+      />
+      Receive emails
+    </label>
   )
 }
 
@@ -141,6 +175,7 @@ export function Navigation() {
                             <StatusBadge tone="emphasis" shape="rounded">Librarian</StatusBadge>
                           )}
                         </div>
+                        <ReceiveEmailsToggle />
                       </div>
                       <div className="py-1">
                         <MenuItem>

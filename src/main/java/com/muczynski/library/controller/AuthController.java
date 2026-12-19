@@ -126,6 +126,7 @@ public class AuthController {
         currentUser.setAuthority(user.getHighestAuthority());
         currentUser.setSsoSubjectId(user.getSsoSubjectId());
         currentUser.setCreatedAt(user.getCreatedAt());
+        currentUser.setReceiveEmails(user.isReceiveEmails());
         return currentUser;
     }
 }

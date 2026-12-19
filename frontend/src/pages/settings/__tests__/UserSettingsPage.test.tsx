@@ -15,6 +15,7 @@ const harness = vi.hoisted(() => ({
   authority: 'USER',
   ssoSubjectId: undefined as string | undefined,
   ssoProvider: undefined as string | undefined,
+  setUser: vi.fn(),
 }))
 
 vi.mock('@/api/settings', () => {
@@ -28,14 +29,28 @@ vi.mock('@/api/settings', () => {
 })
 
 vi.mock('@/stores/authStore', () => ({
-  useAuthStore: () => ({
-    user: {
-      username: 'pat',
-      authority: harness.authority,
-      ssoSubjectId: harness.ssoSubjectId,
-      ssoProvider: harness.ssoProvider,
+  useAuthStore: Object.assign(
+    () => ({
+      user: {
+        username: 'pat',
+        authority: harness.authority,
+        ssoSubjectId: harness.ssoSubjectId,
+        ssoProvider: harness.ssoProvider,
+      },
+      setUser: harness.setUser,
+    }),
+    {
+      getState: () => ({
+        user: {
+          username: 'pat',
+          authority: harness.authority,
+          ssoSubjectId: harness.ssoSubjectId,
+          ssoProvider: harness.ssoProvider,
+        },
+        setUser: harness.setUser,
+      }),
     },
-  }),
+  ),
 }))
 
 vi.mock('@/utils/auth', () => ({

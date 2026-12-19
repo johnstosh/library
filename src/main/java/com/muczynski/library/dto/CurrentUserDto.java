@@ -16,4 +16,6 @@ public class CurrentUserDto {
     private String authority; // "LIBRARIAN" or "USER"
     private String ssoSubjectId;
     private LocalDateTime createdAt;
+    /** True unless the user has turned notices off. */
+    private boolean receiveEmails = true;
 }

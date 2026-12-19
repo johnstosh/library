@@ -1,5 +1,5 @@
 // (c) Copyright 2025 by Muczynski
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -24,7 +24,7 @@ interface PasswordChangeForm {
 }
 
 export function UserSettingsPage() {
-  const { user } = useAuthStore()
+  const { user, setUser } = useAuthStore()
   const [successMessage, setSuccessMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
   const [showTryAgainDialog, setShowTryAgainDialog] = useState(false)
@@ -215,11 +215,14 @@ export function UserSettingsPage() {
     }
 
     try {
-      await updateUserSettings.mutateAsync({
+      const saved = await updateUserSettings.mutateAsync({
         ...(isSsoUser ? {} : { email: email.trim() }),
         phone: phone.trim(),
         receiveEmails,
       })
+      if (user && setUser) {
+        setUser({ ...user, receiveEmails: saved.receiveEmails !== false })
+      }
       setSuccessMessage('Contact information updated successfully')
     } catch (error) {
       setPendingError(error)
@@ -232,17 +235,31 @@ export function UserSettingsPage() {
     }
   }
 
+  const menuReceiveEmails = user?.receiveEmails
+  const seenReceiveEmails = useRef(menuReceiveEmails)
+
+  useEffect(() => {
+    if (menuReceiveEmails === undefined) return
+    if (seenReceiveEmails.current === menuReceiveEmails) return
+    seenReceiveEmails.current = menuReceiveEmails
+    setReceiveEmails(menuReceiveEmails !== false)
+  }, [menuReceiveEmails])
+
   // Initialize form fields from userSettings
   useEffect(() => {
-    if (userSettings) {
-      setXaiApiKey(userSettings.xaiApiKey || '')
-      setGoogleApiKey(userSettings.googleApiKey || '')
-      setUseXaiApiKey(userSettings.useXaiApiKey ?? true)
-      setUseGoogleApiKey(userSettings.useGoogleApiKey ?? false)
-      setGooglePhotosAlbumId(userSettings.googlePhotosAlbumId || '')
-      setEmail(userSettings.email || '')
-      setPhone(userSettings.phone || '')
-      setReceiveEmails(userSettings.receiveEmails ?? true)
+    if (!userSettings) return
+    const next = userSettings.receiveEmails !== false
+    setXaiApiKey(userSettings.xaiApiKey || '')
+    setGoogleApiKey(userSettings.googleApiKey || '')
+    setUseXaiApiKey(userSettings.useXaiApiKey ?? true)
+    setUseGoogleApiKey(userSettings.useGoogleApiKey ?? false)
+    setGooglePhotosAlbumId(userSettings.googlePhotosAlbumId || '')
+    setEmail(userSettings.email || '')
+    setPhone(userSettings.phone || '')
+    setReceiveEmails(next)
+    const current = useAuthStore.getState().user
+    if (current && current.receiveEmails !== next) {
+      useAuthStore.getState().setUser({ ...current, receiveEmails: next })
     }
   }, [userSettings])
 
