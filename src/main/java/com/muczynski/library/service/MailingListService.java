@@ -44,7 +44,8 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Signs patrons up and sends one issue at once. Weekly saint lists send the
  * upcoming week. The other lists send the previous period. Scheduled issues
- * go out at most once per Eastern occurrence.
+ * go out at most once per Eastern occurrence. A scheduled issue with no books
+ * is not sent. The signup issue is still sent in that case.
  */
 @Service
 public class MailingListService {
@@ -101,6 +102,7 @@ public class MailingListService {
         List<MailingListSubscription> due = subscriptions.findByActiveTrueAndFrequency(frequency);
         int sent = 0;
         int skipped = 0;
+        int empty = 0;
         int failed = 0;
         for (MailingListSubscription subscription : due) {
             if (key.equals(subscription.getLastOccurrenceKey())) {
@@ -108,12 +110,18 @@ public class MailingListService {
                 continue;
             }
             try {
-                if (deliver(subscription, eastern, ThreadLocalRandom.current(), SendOrigin.SCHEDULED)) {
-                    subscription.setLastOccurrenceKey(key);
-                    subscriptions.save(subscription);
-                    sent++;
-                } else {
-                    failed++;
+                switch (deliver(subscription, eastern, ThreadLocalRandom.current(), SendOrigin.SCHEDULED)) {
+                    case SENT -> {
+                        subscription.setLastOccurrenceKey(key);
+                        subscriptions.save(subscription);
+                        sent++;
+                    }
+                    case EMPTY -> {
+                        subscription.setLastOccurrenceKey(key);
+                        subscriptions.save(subscription);
+                        empty++;
+                    }
+                    case NOT_SENT -> failed++;
                 }
             } catch (RuntimeException ex) {
                 failed++;
@@ -121,8 +129,8 @@ public class MailingListService {
                         subscription.getEmail(), subscription.getTopic(), safeError(ex));
             }
         }
-        logger.info("Scheduled {} mailing list for {}: sent {}, already sent {}, not sent {}",
-                frequency.word(), today, sent, skipped, failed);
+        logger.info("Scheduled {} mailing list for {}: sent {}, already sent {}, no books {}, not sent {}",
+                frequency.word(), today, sent, skipped, empty, failed);
     }
 
     /**
@@ -312,7 +320,7 @@ public class MailingListService {
         line.setStatus(reactivated ? MailingListSignupResponse.RESUBSCRIBED : MailingListSignupResponse.CREATED);
         ZonedDateTime eastern = now.withZoneSameInstant(MailingListWindows.ZONE);
         try {
-            boolean sent = deliver(subscription, eastern, random, SendOrigin.SIGNUP);
+            boolean sent = deliver(subscription, eastern, random, SendOrigin.SIGNUP) == Delivery.SENT;
             line.setSent(sent);
             if (sent) {
                 subscription.setLastOccurrenceKey(
@@ -329,7 +337,13 @@ public class MailingListService {
         return line;
     }
 
-    private boolean deliver(MailingListSubscription subscription,
+    private enum Delivery {
+        SENT,
+        EMPTY,
+        NOT_SENT
+    }
+
+    private Delivery deliver(MailingListSubscription subscription,
                             ZonedDateTime easternNow,
                             Random random,
                             SendOrigin origin) {
@@ -337,27 +351,30 @@ public class MailingListService {
         EmailMethod method = settings.getEmailMethod() != null ? settings.getEmailMethod() : EmailMethod.DISABLED;
         if (method == EmailMethod.DISABLED) {
             logger.info("Mailing list issue not sent; email method is disabled");
-            return false;
+            return Delivery.NOT_SENT;
         }
         EmailSender sender = senders.get(method);
         if (sender == null || !sender.isConfigured(settings)) {
             logger.info("Mailing list issue not sent; {}",
                     sender == null ? "no sender" : sender.describeStatus(settings));
-            return false;
+            return Delivery.NOT_SENT;
         }
-        EmailMessage message = messageFor(subscription, easternNow, random, origin, settings);
-        sender.send(message, settings);
-        return true;
-    }
-
-    private EmailMessage messageFor(MailingListSubscription subscription,
-                                   ZonedDateTime easternNow,
-                                   Random random,
-                                   SendOrigin origin,
-                                   GlobalSettings settings) {
         LocalDate today = easternNow.toLocalDate();
         String site = outgoingEmail.website();
         MailingListIssues.Issue issue = issueFor(subscription, origin, today, site, random);
+        if (origin == SendOrigin.SCHEDULED && issue.bookCount() == 0) {
+            logger.info("Mailing list issue not sent; no books for {}", subscription.getTopic());
+            return Delivery.EMPTY;
+        }
+        EmailMessage message = messageFor(subscription, issue, site, settings);
+        sender.send(message, settings);
+        return Delivery.SENT;
+    }
+
+    private EmailMessage messageFor(MailingListSubscription subscription,
+                                   MailingListIssues.Issue issue,
+                                   String site,
+                                   GlobalSettings settings) {
         String unsubscribeUrl = site + "/mailing-lists/unsubscribe/" + subscription.getUnsubscribeToken();
 
         EmailMessage message = new EmailMessage();

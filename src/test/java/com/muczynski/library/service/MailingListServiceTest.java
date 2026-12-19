@@ -162,8 +162,40 @@ class MailingListServiceTest {
         service.sendScheduled(MailingFrequency.DAILY, now.plusHours(6));
         assertEquals(2, sender.sent.size());
 
+        InstantWindow nextDay = MailingListWindows.catalogAdded(
+                MailingFrequency.DAILY, SendOrigin.SCHEDULED, now.plusDays(1).toLocalDate());
+        book.setDateAddedToLibrary(nextDay.startUtcInclusive());
         service.sendScheduled(MailingFrequency.DAILY, now.plusDays(1));
-        assertEquals(4, sender.sent.size());
+        assertEquals(3, sender.sent.size());
+        assertTrue(sender.sent.get(2).getHtmlBody().contains("Tom &amp; Jerry"));
+        assertEquals(1, sender.sent.stream()
+                .filter(message -> message.getHtmlBody().contains(MailingListIssues.NO_BOOKS))
+                .count());
+    }
+
+    @Test
+    void scheduledIssueIsSkippedWhenItHasNoBooksAndTheSignupIssueIsStillSent() {
+        ZonedDateTime now = ZonedDateTime.of(2026, 11, 25, 10, 0, 0, 0, MailingListWindows.ZONE);
+        service.subscribe("patron@example.com", List.of(MailingListTopic.CHILDRENS_FICTION),
+                MailingFrequency.WEEKLY, now, new Random(1));
+
+        assertEquals(1, sender.sent.size());
+        assertTrue(sender.sent.get(0).getHtmlBody().contains(MailingListIssues.NO_BOOKS));
+
+        service.sendScheduled(MailingFrequency.WEEKLY, now.plusDays(7));
+        assertEquals(1, sender.sent.size());
+        assertEquals("WEEKLY:2026-11-29", rows.get(0).getLastOccurrenceKey());
+
+        Book book = new Book();
+        book.setId(4L);
+        book.setTitle("The Boxcar Children");
+        book.setTagsList(List.of("childrens", "fiction"));
+        when(catalog.tagged(any())).thenReturn(List.of(book));
+
+        service.sendScheduled(MailingFrequency.WEEKLY, now.plusDays(14));
+        assertEquals(2, sender.sent.size());
+        assertTrue(sender.sent.get(1).getHtmlBody().contains("The Boxcar Children"));
+        assertEquals("WEEKLY:2026-12-06", rows.get(0).getLastOccurrenceKey());
     }
 
     @Test
