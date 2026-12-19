@@ -86,7 +86,9 @@ public class GlobalSettings {
     private String emailFromName = "";
 
     /**
-     * Email librarians when a card application is saved as PENDING.
+     * Email librarians when a card application needs a decision.
+     * That covers the notice when it is saved and the morning reminder
+     * while it is still pending or a question.
      */
     @Column(columnDefinition = "boolean default true")
     private boolean emailNotifyLibrariansOnPending = true;

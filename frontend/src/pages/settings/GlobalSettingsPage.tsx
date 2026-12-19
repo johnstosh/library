@@ -424,7 +424,7 @@ export function GlobalSettingsPage() {
               </div>
 
               <Checkbox
-                label="Email librarians when a card application is pending"
+                label="Email librarians when a card application needs approval, and each morning until it is decided"
                 {...register('emailNotifyLibrariansOnPending')}
                 data-test="email-notify-librarians"
               />

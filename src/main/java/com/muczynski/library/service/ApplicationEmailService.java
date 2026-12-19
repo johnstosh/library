@@ -5,6 +5,7 @@ package com.muczynski.library.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.muczynski.library.domain.Applied;
 import com.muczynski.library.domain.EmailMethod;
 import com.muczynski.library.domain.GlobalSettings;
 import com.muczynski.library.dto.TestEmailResultDto;
@@ -20,6 +21,7 @@ import com.muczynski.library.email.HtmlText;
 import com.muczynski.library.email.LogEmailSender;
 import com.muczynski.library.email.OutgoingEmail;
 import com.muczynski.library.email.PendingApplicationNotice;
+import com.muczynski.library.repository.AppliedRepository;
 import com.muczynski.library.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,20 +38,27 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Dispatches emails for pending library-card applications using the transport
- * selected in global settings. Delivery failures are logged and never thrown
- * to the application-registration path.
+ * Dispatches emails for library-card applications using the transport selected
+ * in global settings. A change notice goes out after the quiet period. While
+ * an application still needs a decision, approvers also get one reminder each
+ * morning. Delivery failures on the registration path are logged and never thrown.
  */
 @Service
 public class ApplicationEmailService implements EmailChangeHandler {
 
     static final String EVENT_PENDING = "library.application.pending";
+    static final String EVENT_NEEDS_APPROVAL = "library.application.needs-approval";
     static final String EVENT_TEST = "library.email.test";
+
+    private static final List<Applied.ApplicationStatus> NEEDS_APPROVAL = List.of(
+            Applied.ApplicationStatus.PENDING,
+            Applied.ApplicationStatus.QUESTION);
 
     private static final Logger logger = LoggerFactory.getLogger(ApplicationEmailService.class);
 
     private final GlobalSettingsService globalSettingsService;
     private final UserRepository userRepository;
+    private final AppliedRepository appliedRepository;
     private final ObjectMapper objectMapper;
     private final OutgoingEmail outgoingEmail;
     private final AccountNoticeMail accountNoticeMail;
@@ -60,12 +69,14 @@ public class ApplicationEmailService implements EmailChangeHandler {
 
     public ApplicationEmailService(GlobalSettingsService globalSettingsService,
                                    UserRepository userRepository,
+                                   AppliedRepository appliedRepository,
                                    ObjectMapper objectMapper,
                                    OutgoingEmail outgoingEmail,
                                    AccountNoticeMail accountNoticeMail,
                                    List<EmailSender> senderList) {
         this.globalSettingsService = globalSettingsService;
         this.userRepository = userRepository;
+        this.appliedRepository = appliedRepository;
         this.objectMapper = objectMapper;
         this.outgoingEmail = outgoingEmail;
         this.accountNoticeMail = accountNoticeMail;
@@ -196,6 +207,67 @@ public class ApplicationEmailService implements EmailChangeHandler {
                 trim(settings.getEmailFromAddress()),
                 trim(settings.getEmailFromName()),
                 event,
+                subject,
+                payload,
+                ChangeDescription.text(intro, lines, reviewUrl),
+                ChangeDescription.html(intro, lines, reviewUrl)));
+    }
+
+    /**
+     * One message to the librarians while any application still needs a decision.
+     * Nothing is sent when the queue is empty, email is off, or librarian notices are off.
+     * Applicants are not reminded.
+     */
+    public void remindApprovers() {
+        List<Applied> pending = appliedRepository.findNeedingApproval(NEEDS_APPROVAL);
+        if (pending == null || pending.isEmpty()) {
+            return;
+        }
+        GlobalSettings settings = globalSettingsService.settingsForEmail();
+        EmailMethod method = effectiveMethod(settings);
+        if (method == EmailMethod.DISABLED) {
+            logger.debug("Application approval reminder skipped: email method is DISABLED");
+            return;
+        }
+        if (!settings.isEmailNotifyLibrariansOnPending()) {
+            logger.info("Application approval reminder skipped: librarian notices are off");
+            return;
+        }
+        EmailSender sender = requireSender(method);
+        if (!sender.isConfigured(settings)) {
+            logger.warn("Application approval reminder skipped: {}", sender.describeStatus(settings));
+            return;
+        }
+        List<String> recipients = withoutOptedOutUsers(resolveLibrarianRecipients(settings));
+        if (recipients.isEmpty()) {
+            logger.info("Application approval reminder skipped: no recipients");
+            return;
+        }
+
+        int count = pending.size();
+        String intro = count == 1
+                ? "A library card application still needs approval."
+                : "These library card applications still need approval.";
+        String subject = count == 1
+                ? "1 library card application needs approval"
+                : count + " library card applications need approval";
+        List<String> lines = new ArrayList<>();
+        List<Long> ids = new ArrayList<>();
+        for (Applied applied : pending) {
+            if (applied.getId() != null) {
+                ids.add(applied.getId());
+            }
+            lines.add(applicantLine(applied.getName(), applied.getEmail(), applied.getPhone(),
+                    applied.getStatus() != null ? applied.getStatus().name() : "PENDING"));
+        }
+        String reviewUrl = reviewApplicationsUrl();
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("count", count);
+        payload.put("applicationIds", ids);
+        accountNoticeMail.send(sender, settings, recipients, new AccountNoticeMail.Draft(
+                trim(settings.getEmailFromAddress()),
+                trim(settings.getEmailFromName()),
+                EVENT_NEEDS_APPROVAL,
                 subject,
                 payload,
                 ChangeDescription.text(intro, lines, reviewUrl),
@@ -374,6 +446,19 @@ public class ApplicationEmailService implements EmailChangeHandler {
             message.setFromName(settings.getEmailFromName().trim());
         }
         return message;
+    }
+
+    private static String applicantLine(String name, String email, String phone, String status) {
+        StringBuilder line = new StringBuilder();
+        line.append(HtmlText.blankToEmDash(name));
+        line.append(" — ").append(HtmlText.blankToEmDash(email));
+        if (phone != null && !phone.isBlank()) {
+            line.append(" — ").append(phone.trim());
+        }
+        if (status != null && !status.isBlank()) {
+            line.append(" — ").append(status.trim());
+        }
+        return line.toString();
     }
 
     private String reviewApplicationsUrl() {

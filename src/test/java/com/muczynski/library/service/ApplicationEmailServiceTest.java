@@ -5,6 +5,7 @@ package com.muczynski.library.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.muczynski.library.domain.Applied;
 import com.muczynski.library.domain.EmailMethod;
 import com.muczynski.library.domain.GlobalSettings;
 import com.muczynski.library.domain.Library;
@@ -14,6 +15,7 @@ import com.muczynski.library.email.EmailSendException;
 import com.muczynski.library.email.EmailSender;
 import com.muczynski.library.email.OutgoingEmail;
 import com.muczynski.library.email.PendingApplicationNotice;
+import com.muczynski.library.repository.AppliedRepository;
 import com.muczynski.library.repository.BranchRepository;
 import com.muczynski.library.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,6 +42,9 @@ class ApplicationEmailServiceTest {
     private UserRepository userRepository;
 
     @Mock
+    private AppliedRepository appliedRepository;
+
+    @Mock
     private BranchRepository branchRepository;
 
     @Mock
@@ -63,7 +68,7 @@ class ApplicationEmailServiceTest {
         branch.setLibrarySystemName("Sacred Heart Library System");
         lenient().when(branchRepository.findAll()).thenReturn(List.of(branch));
         service = new ApplicationEmailService(
-                globalSettingsService, userRepository, objectMapper, outgoingEmail,
+                globalSettingsService, userRepository, appliedRepository, objectMapper, outgoingEmail,
                 new AccountNoticeMail(outgoingEmail, unsubscribes), List.of(logSender));
         ReflectionTestUtils.setField(service, "externalBaseUrl", "https://library.example.com");
         settings = new GlobalSettings();
@@ -223,6 +228,69 @@ class ApplicationEmailServiceTest {
         TestEmailResultDto result = service.sendTestEmail("me@example.com");
         assertFalse(result.isSent());
         assertEquals("SMTP down", result.getMessage());
+    }
+
+    @Test
+    void reminder_listsOpenApplicationsForLibrariansOnly() {
+        settings.setEmailNotifyApplicantOnPending(true);
+        when(appliedRepository.findNeedingApproval(List.of(
+                Applied.ApplicationStatus.PENDING, Applied.ApplicationStatus.QUESTION)))
+                .thenReturn(List.of(
+                        application(7L, "Jane Doe", "jane@example.com", "555-0100", Applied.ApplicationStatus.PENDING),
+                        application(8L, "Quinn", "quinn@example.com", null, Applied.ApplicationStatus.QUESTION)));
+
+        service.remindApprovers();
+
+        ArgumentCaptor<EmailMessage> captor = ArgumentCaptor.forClass(EmailMessage.class);
+        verify(logSender).send(captor.capture(), eq(settings));
+        EmailMessage message = captor.getValue();
+        assertEquals(List.of("librarian@example.com"), message.getTo());
+        assertEquals("2 library card applications need approval", message.getSubject());
+        assertEquals("library.application.needs-approval", message.getEvent());
+        assertTrue(message.getTextBody().contains("Jane Doe — jane@example.com — 555-0100 — PENDING"));
+        assertTrue(message.getTextBody().contains("Quinn — quinn@example.com — QUESTION"));
+        assertTrue(message.getTextBody().contains("https://library.example.com/applications"));
+        assertFalse(message.getTextBody().contains("APPROVED"));
+        assertEquals(2, message.getEventPayload().get("count"));
+    }
+
+    @Test
+    void reminder_sendsNothingWhenNoApplicationNeedsApproval() {
+        service.remindApprovers();
+        verify(logSender, never()).send(any(), any());
+    }
+
+    @Test
+    void reminder_sendsNothingWhenLibrarianNoticesAreOff() {
+        settings.setEmailNotifyLibrariansOnPending(false);
+        when(appliedRepository.findNeedingApproval(any())).thenReturn(List.of(
+                application(7L, "Jane Doe", "jane@example.com", null, Applied.ApplicationStatus.PENDING)));
+
+        service.remindApprovers();
+
+        verify(logSender, never()).send(any(), any());
+    }
+
+    @Test
+    void reminder_sendsNothingWhenEmailIsDisabled() {
+        settings.setEmailMethod(EmailMethod.DISABLED);
+        when(appliedRepository.findNeedingApproval(any())).thenReturn(List.of(
+                application(7L, "Jane Doe", "jane@example.com", null, Applied.ApplicationStatus.PENDING)));
+
+        service.remindApprovers();
+
+        verify(logSender, never()).send(any(), any());
+    }
+
+    private static Applied application(Long id, String name, String email, String phone,
+                                       Applied.ApplicationStatus status) {
+        Applied applied = new Applied();
+        applied.setId(id);
+        applied.setName(name);
+        applied.setEmail(email);
+        applied.setPhone(phone);
+        applied.setStatus(status);
+        return applied;
     }
 
     private static PendingApplicationNotice notice() {
