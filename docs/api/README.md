@@ -48,7 +48,7 @@ The heading line is the method, a space, and the full path, for example `## GET 
 | [library-card.md](library-card.md) | `LibraryCardController` | `/api/library-card` | 3 |
 | [loans.md](loans.md) | `LoanController` | `/api/loans` | 10 |
 | [loc-bulk-lookup.md](loc-bulk-lookup.md) | `LocBulkLookupController` | `/api/loc-bulk-lookup` | 4 |
-| [mailing-lists.md](mailing-lists.md) | `MailingListController` | `(none)` | 3 |
+| [mailing-lists.md](mailing-lists.md) | `MailingListController` | `(none)` | 5 |
 | [user-settings.md](user-settings.md) | `NotificationUnsubscribeController` | `(none)` | 2 |
 | [maintenance.md](maintenance.md) | `MaintenanceController` | `/api/maintenance` | 13 |
 | [msu-lookup.md](msu-lookup.md) | `MsuLookupController` | `/api/msu-lookup` | 1 |

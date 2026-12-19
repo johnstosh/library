@@ -346,7 +346,7 @@ Ordering: Not specified by this endpoint.
 
 Notes:
 
-The signup page for a logged-in user. Unsubscribe stays on `MailingListController` and is not forwarded here.
+The mailing-lists page for a logged-in user. It loads active subscriptions and unsubscribes through `MailingListController`. The public token unsubscribe is not forwarded here.
 
 ## GET /my-card
 

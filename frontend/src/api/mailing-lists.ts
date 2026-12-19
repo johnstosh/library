@@ -1,6 +1,7 @@
 // (c) Copyright 2026 by Muczynski
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
+import { queryKeys } from '@/config/queryClient'
 
 export type MailingListId =
   | 'LIVES_OF_SAINTS'
@@ -31,9 +32,53 @@ export interface MailingListSignupResponse {
   results: MailingListSignupLine[]
 }
 
+export interface MailingListSubscription {
+  list: MailingListId
+  displayName: string
+  frequency: MailingFrequency
+}
+
+export interface MailingListSubscriptionsResponse {
+  subscriptions: MailingListSubscription[]
+}
+
+export interface MailingListUnsubscribeResponse {
+  list: MailingListId
+  displayName: string
+  status: 'unsubscribed' | 'already_unsubscribed'
+}
+
+export function useMailingListSubscriptions() {
+  return useQuery({
+    queryKey: queryKeys.mailingLists.subscriptions(),
+    queryFn: () => api.get<MailingListSubscriptionsResponse>('/mailing-lists/subscriptions'),
+  })
+}
+
 export function useJoinMailingLists() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (data: MailingListSignupRequest) =>
       api.post<MailingListSignupResponse>('/mailing-lists/subscriptions', data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.mailingLists.subscriptions() })
+    },
+  })
+}
+
+export function useUnsubscribeMailingList() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (list: MailingListId) =>
+      api.delete<MailingListUnsubscribeResponse>(`/mailing-lists/subscriptions/${list}`),
+    onSuccess: (_response, list) => {
+      queryClient.setQueryData<MailingListSubscriptionsResponse>(
+        queryKeys.mailingLists.subscriptions(),
+        (current) =>
+          current
+            ? { subscriptions: current.subscriptions.filter((row) => row.list !== list) }
+            : current,
+      )
+    },
   })
 }

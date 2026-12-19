@@ -1,6 +1,7 @@
 // (c) Copyright 2025 by Muczynski
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
+import { queryKeys } from '@/config/queryClient'
 import type { GlobalSettingsDto, TestEmailResultDto, UserDto, LibraryCardDesign } from '@/types/dtos'
 
 export interface UserSettingsDto {
@@ -76,6 +77,7 @@ export function useUpdateUserSettings() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user-settings'] })
       queryClient.invalidateQueries({ queryKey: ['users', 'me'] })
+      queryClient.invalidateQueries({ queryKey: queryKeys.mailingLists.subscriptions() })
     },
   })
 }

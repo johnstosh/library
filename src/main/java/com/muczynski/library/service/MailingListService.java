@@ -10,6 +10,7 @@ import com.muczynski.library.domain.MailingListSubscription;
 import com.muczynski.library.domain.MailingListTopic;
 import com.muczynski.library.domain.MainCharacterSex;
 import com.muczynski.library.dto.MailingListSignupResponse;
+import com.muczynski.library.dto.MailingListSubscriptionsResponse;
 import com.muczynski.library.email.EmailMessage;
 import com.muczynski.library.email.EmailSender;
 import com.muczynski.library.email.OutgoingEmail;
@@ -28,6 +29,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HexFormat;
 import java.util.LinkedHashSet;
@@ -124,6 +126,30 @@ public class MailingListService {
     }
 
     /**
+     * Active lists for this address, in list order. Inactive rows stay hidden.
+     * The address is matched the same way signup stores it.
+     */
+    public List<MailingListSubscriptionsResponse.Line> activeSubscriptions(String email) {
+        String normalized = normalizeEmail(email);
+        if (normalized.isBlank()) {
+            return List.of();
+        }
+        List<MailingListSubscriptionsResponse.Line> lines = new ArrayList<>();
+        for (MailingListSubscription row : subscriptions.findByEmail(normalized)) {
+            if (!row.isActive() || row.getTopic() == null) {
+                continue;
+            }
+            MailingListSubscriptionsResponse.Line line = new MailingListSubscriptionsResponse.Line();
+            line.setList(row.getTopic());
+            line.setDisplayName(row.getTopic().getDisplayName());
+            line.setFrequency(row.getFrequency());
+            lines.add(line);
+        }
+        lines.sort(Comparator.comparingInt(line -> line.getList().ordinal()));
+        return lines;
+    }
+
+    /**
      * Unsubscribes immediately. A second call with the same token reports that
      * the patron is already unsubscribed. The token is not logged.
      */
@@ -137,7 +163,30 @@ public class MailingListService {
             logger.info("Unsubscribe link did not match a subscription");
             return new MailingListUnsubscribe(MailingListUnsubscribe.Kind.UNKNOWN, "");
         }
-        MailingListSubscription subscription = found.get();
+        return deactivate(found.get());
+    }
+
+    /**
+     * Leaves one list for the account email. A missing row is unknown.
+     * An inactive row is already unsubscribed. The token is not used or logged.
+     */
+    @Transactional
+    public MailingListUnsubscribe unsubscribeAccount(String email, MailingListTopic topic) {
+        if (topic == null) {
+            return new MailingListUnsubscribe(MailingListUnsubscribe.Kind.UNKNOWN, "");
+        }
+        String normalized = normalizeEmail(email);
+        if (normalized.isBlank()) {
+            return new MailingListUnsubscribe(MailingListUnsubscribe.Kind.UNKNOWN, topic.getDisplayName());
+        }
+        Optional<MailingListSubscription> found = subscriptions.findByEmailAndTopic(normalized, topic);
+        if (found.isEmpty()) {
+            return new MailingListUnsubscribe(MailingListUnsubscribe.Kind.UNKNOWN, topic.getDisplayName());
+        }
+        return deactivate(found.get());
+    }
+
+    private MailingListUnsubscribe deactivate(MailingListSubscription subscription) {
         String listName = subscription.getTopic().getDisplayName();
         if (!subscription.isActive()) {
             return new MailingListUnsubscribe(MailingListUnsubscribe.Kind.ALREADY, listName);

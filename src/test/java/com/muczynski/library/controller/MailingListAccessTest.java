@@ -20,11 +20,15 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -146,12 +150,78 @@ class MailingListAccessTest {
     }
 
     @Test
+    void accountSeesActiveListsAndCanUnsubscribeFromThePage() throws Exception {
+        String account = "lists-" + UUID.randomUUID() + "@example.com";
+        User patron = savePatron("lists", account, "local", null);
+
+        mockMvc.perform(get("/api/mailing-lists/subscriptions"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/mailing-lists/subscriptions/ADULT_FICTION"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/mailing-lists/subscriptions").with(asUser(patron)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.subscriptions", hasSize(0)));
+
+        mockMvc.perform(post("/api/mailing-lists/subscriptions")
+                        .with(asUser(patron))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"lists":["ADULT_FICTION","READ_ALOUD_BOOKS"],"frequency":"MONTHLY"}
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/mailing-lists/subscriptions").with(asUser(patron)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.subscriptions", hasSize(2)))
+                .andExpect(jsonPath("$.subscriptions[*].list",
+                        containsInAnyOrder("READ_ALOUD_BOOKS", "ADULT_FICTION")))
+                .andExpect(jsonPath("$.subscriptions[?(@.list == 'ADULT_FICTION')].frequency")
+                        .value(org.hamcrest.Matchers.contains("MONTHLY")))
+                .andExpect(jsonPath("$.subscriptions[?(@.list == 'ADULT_FICTION')].displayName")
+                        .value(org.hamcrest.Matchers.contains("Adult Fiction")))
+                .andExpect(jsonPath("$.subscriptions[0].unsubscribeToken").doesNotExist());
+
+        mockMvc.perform(delete("/api/mailing-lists/subscriptions/not-a-list").with(asUser(patron)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString("Choose a mailing list")));
+
+        mockMvc.perform(delete("/api/mailing-lists/subscriptions/ADULT_FICTION").with(asUser(patron)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("unsubscribed"))
+                .andExpect(jsonPath("$.list").value("ADULT_FICTION"))
+                .andExpect(jsonPath("$.displayName").value("Adult Fiction"));
+
+        var adult = subscriptions.findByEmailAndTopic(account, MailingListTopic.ADULT_FICTION).orElseThrow();
+        assertFalse(adult.isActive());
+        assertTrue(subscriptions.findByEmailAndTopic(account, MailingListTopic.READ_ALOUD_BOOKS).orElseThrow().isActive());
+
+        mockMvc.perform(get("/api/mailing-lists/subscriptions").with(asUser(patron)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.subscriptions", hasSize(1)))
+                .andExpect(jsonPath("$.subscriptions[0].list").value("READ_ALOUD_BOOKS"));
+
+        mockMvc.perform(delete("/api/mailing-lists/subscriptions/ADULT_FICTION").with(asUser(patron)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("already_unsubscribed"));
+        mockMvc.perform(delete("/api/mailing-lists/subscriptions/CHILDRENS_FICTION").with(asUser(patron)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message", containsString("not subscribed to Childrens Fiction")));
+    }
+
+    @Test
     void signupWithoutAnAccountEmailIsRejected() throws Exception {
         User local = savePatron("noemail", null, "local", null);
         User sso = savePatron("sso-noemail", null, "google", "subject-no-email");
         String body = """
                 {"email":"typed@example.com","lists":["ADULT_FICTION"],"frequency":"WEEKLY"}
                 """;
+        mockMvc.perform(get("/api/mailing-lists/subscriptions").with(asUser(local)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.subscriptions", hasSize(0)));
+        mockMvc.perform(delete("/api/mailing-lists/subscriptions/ADULT_FICTION").with(asUser(local)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString("Save an email address")));
         mockMvc.perform(post("/api/mailing-lists/subscriptions")
                         .with(asUser(local))
                         .contentType(MediaType.APPLICATION_JSON)

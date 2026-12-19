@@ -13,6 +13,7 @@ import com.muczynski.library.domain.MailingFrequency;
 import com.muczynski.library.domain.MailingListSubscription;
 import com.muczynski.library.domain.MailingListTopic;
 import com.muczynski.library.dto.MailingListSignupResponse;
+import com.muczynski.library.dto.MailingListSubscriptionsResponse;
 import com.muczynski.library.email.EmailMessage;
 import com.muczynski.library.email.EmailSender;
 import com.muczynski.library.email.OutgoingEmail;
@@ -186,6 +187,31 @@ class MailingListServiceTest {
         assertEquals(MailingFrequency.WEEKLY, rows.get(0).getFrequency());
         assertEquals(MailingListSignupResponse.CREATED, again.getResults().get(1).getStatus());
         assertEquals(MailingFrequency.DAILY, rows.get(1).getFrequency());
+    }
+
+    @Test
+    void activeSubscriptionsHideInactiveRowsAndMatchTheStoredAddress() {
+        ZonedDateTime now = ZonedDateTime.of(2026, 11, 25, 10, 0, 0, 0, MailingListWindows.ZONE);
+        service.subscribe("Patron@Example.com",
+                List.of(MailingListTopic.ADULT_FICTION, MailingListTopic.READ_ALOUD_BOOKS),
+                MailingFrequency.WEEKLY, now, new Random(1));
+
+        MailingListUnsubscribe left = service.unsubscribeAccount("  patron@example.com ", MailingListTopic.ADULT_FICTION);
+        assertEquals(MailingListUnsubscribe.Kind.UNSUBSCRIBED, left.kind());
+        assertEquals("Adult Fiction", left.listName());
+
+        List<MailingListSubscriptionsResponse.Line> active = service.activeSubscriptions(" Patron@Example.com ");
+        assertEquals(1, active.size());
+        assertEquals(MailingListTopic.READ_ALOUD_BOOKS, active.get(0).getList());
+        assertEquals(MailingFrequency.WEEKLY, active.get(0).getFrequency());
+        assertEquals("Read-aloud Books", active.get(0).getDisplayName());
+
+        MailingListUnsubscribe again = service.unsubscribeAccount("patron@example.com", MailingListTopic.ADULT_FICTION);
+        assertEquals(MailingListUnsubscribe.Kind.ALREADY, again.kind());
+        MailingListUnsubscribe missing = service.unsubscribeAccount("patron@example.com", MailingListTopic.CHILDRENS_FICTION);
+        assertEquals(MailingListUnsubscribe.Kind.UNKNOWN, missing.kind());
+        assertTrue(rows.stream().filter(row -> row.getTopic() == MailingListTopic.READ_ALOUD_BOOKS)
+                .allMatch(MailingListSubscription::isActive));
     }
 
     @Test

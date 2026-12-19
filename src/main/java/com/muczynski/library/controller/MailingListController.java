@@ -7,8 +7,10 @@ import com.muczynski.library.domain.MailingListTopic;
 import com.muczynski.library.domain.SsoAccounts;
 import com.muczynski.library.domain.User;
 import com.muczynski.library.dto.ErrorResponse;
+import com.muczynski.library.dto.MailingListAccountUnsubscribeResponse;
 import com.muczynski.library.dto.MailingListSignupRequest;
 import com.muczynski.library.dto.MailingListSignupResponse;
+import com.muczynski.library.dto.MailingListSubscriptionsResponse;
 import com.muczynski.library.email.EmailAddresses;
 import com.muczynski.library.repository.UserRepository;
 import com.muczynski.library.service.MailingListService;
@@ -17,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -30,8 +33,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Logged-in signup and public one-click unsubscribe.
- * Signup uses the account email and ignores any address in the body.
+ * Logged-in signup, the account's current lists, and public one-click unsubscribe.
+ * Signup and account unsubscribe use the account email and ignore any address in a body.
  * The unsubscribe token is a path secret and is not logged.
  */
 @RestController
@@ -48,6 +51,17 @@ public class MailingListController {
         this.userRepository = userRepository;
     }
 
+    @GetMapping("/api/mailing-lists/subscriptions")
+    @PreAuthorize("isAuthenticated()")
+    public MailingListSubscriptionsResponse subscriptions(Principal principal) {
+        User user = currentUser(principal);
+        MailingListSubscriptionsResponse response = new MailingListSubscriptionsResponse();
+        if (EmailAddresses.isValid(user.getEmail())) {
+            response.setSubscriptions(mailingListService.activeSubscriptions(user.getEmail()));
+        }
+        return response;
+    }
+
     @PostMapping("/api/mailing-lists/subscriptions")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> subscribe(@RequestBody MailingListSignupRequest request, Principal principal) {
@@ -61,8 +75,7 @@ public class MailingListController {
         if (lists.isEmpty()) {
             return bad("INVALID_LIST", "Choose at least one mailing list.");
         }
-        User user = userRepository.findById(extractUserId(principal))
-                .orElseThrow(() -> new IllegalStateException("No authenticated user"));
+        User user = currentUser(principal);
         if (!EmailAddresses.isValid(user.getEmail())) {
             if (SsoAccounts.isSso(user)) {
                 return bad("SSO_EMAIL_REQUIRED", "An email address cannot be added here.");
@@ -72,6 +85,48 @@ public class MailingListController {
         MailingListSignupResponse response = mailingListService.subscribe(
                 user.getEmail(), lists, request.getFrequency());
         return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/api/mailing-lists/subscriptions/{topic}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<?> unsubscribeAccount(@PathVariable("topic") String topicName, Principal principal) {
+        MailingListTopic topic = parseTopic(topicName);
+        if (topic == null) {
+            return bad("INVALID_LIST", "Choose a mailing list.");
+        }
+        User user = currentUser(principal);
+        if (!EmailAddresses.isValid(user.getEmail())) {
+            return bad("INVALID_EMAIL", "Save an email address before changing a list.");
+        }
+        MailingListUnsubscribe result = mailingListService.unsubscribeAccount(user.getEmail(), topic);
+        if (result.kind() == MailingListUnsubscribe.Kind.UNKNOWN) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ErrorResponse("NOT_SUBSCRIBED",
+                            "You are not subscribed to " + topic.getDisplayName() + "."));
+        }
+        MailingListAccountUnsubscribeResponse body = new MailingListAccountUnsubscribeResponse();
+        body.setList(topic);
+        body.setDisplayName(topic.getDisplayName());
+        body.setStatus(result.kind() == MailingListUnsubscribe.Kind.UNSUBSCRIBED
+                ? MailingListAccountUnsubscribeResponse.UNSUBSCRIBED
+                : MailingListAccountUnsubscribeResponse.ALREADY_UNSUBSCRIBED);
+        return ResponseEntity.ok(body);
+    }
+
+    private User currentUser(Principal principal) {
+        return userRepository.findById(extractUserId(principal))
+                .orElseThrow(() -> new IllegalStateException("No authenticated user"));
+    }
+
+    private static MailingListTopic parseTopic(String topicName) {
+        if (topicName == null || topicName.isBlank()) {
+            return null;
+        }
+        try {
+            return MailingListTopic.valueOf(topicName.trim());
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
     }
 
     private Long extractUserId(Principal principal) {

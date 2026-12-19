@@ -98,4 +98,8 @@ export const queryKeys = {
     list: () => [...queryKeys.sellers.all, 'list'] as const,
     detail: (id: number) => [...queryKeys.sellers.all, 'detail', id] as const,
   },
+  mailingLists: {
+    all: ['mailingLists'] as const,
+    subscriptions: () => [...queryKeys.mailingLists.all, 'subscriptions'] as const,
+  },
 }
