@@ -40,6 +40,7 @@ const { catalog, librarianState, filterCatalog, favoriteState, lastBookFilters }
     q?: string
     readingDifficulties?: readonly string[]
     bindings?: readonly string[]
+    itemTypes?: readonly string[]
     favoriteLists?: readonly string[]
   }) {
     lastBookFilters.current = filters ?? null
@@ -47,6 +48,7 @@ const { catalog, librarianState, filterCatalog, favoriteState, lastBookFilters }
     const q = (filters.q ?? '').trim().toLowerCase()
     const difficulties = filters.readingDifficulties ?? []
     const bindings = filters.bindings ?? []
+    const itemTypes = filters.itemTypes ?? []
     return catalog.filter((book) => {
       if (q) {
         const title = (book.title ?? '').toLowerCase()
@@ -62,6 +64,10 @@ const { catalog, librarianState, filterCatalog, favoriteState, lastBookFilters }
       if (bindings.length > 0) {
         const value = book.binding?.trim() ? book.binding.trim().toUpperCase() : 'UNKNOWN'
         if (!bindings.includes(value)) return false
+      }
+      if (itemTypes.length > 0) {
+        const value = book.itemType?.trim() ? book.itemType.trim().toLowerCase() : 'literature'
+        if (!itemTypes.includes(value)) return false
       }
       return true
     })
@@ -142,6 +148,7 @@ function UrlQuery() {
       </button>
       <div data-test="url-reading-difficulty">{params.get('readingDifficulty') ?? ''}</div>
       <div data-test="url-binding">{params.get('binding') ?? ''}</div>
+      <div data-test="url-item-type">{params.get('itemType') ?? ''}</div>
       <div data-test="url-status">{params.get('status') ?? ''}</div>
       <div data-test="location">{`${location.pathname}${location.search}`}</div>
     </>
@@ -367,6 +374,24 @@ describe('BooksPage binding filter', () => {
     renderBooksPage('/books?mostRecent=false')
     fireEvent.click(screen.getByTestId('binding-filter-library-binding'))
     expect(screen.getByTestId('url-binding')).toHaveTextContent('LIBRARY_BINDING')
+  })
+})
+
+describe('BooksPage item type filter', () => {
+  it('treats a missing item type as literature', () => {
+    renderBooksPage('/books?itemType=music')
+    expect(screen.queryByTestId('book-row-1')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('book-row-2')).not.toBeInTheDocument()
+
+    renderBooksPage('/books?itemType=literature')
+    expect(screen.getByTestId('book-row-1')).toBeInTheDocument()
+    expect(screen.getByTestId('book-row-2')).toBeInTheDocument()
+  })
+
+  it('writes the selected chip into the URL', () => {
+    renderBooksPage('/books?mostRecent=false')
+    fireEvent.click(screen.getByTestId('item-type-filter-music'))
+    expect(screen.getByTestId('url-item-type')).toHaveTextContent('music')
   })
 })
 

@@ -162,6 +162,18 @@ public class BookController {
                 .collect(Collectors.toList());
     }
 
+    private static List<com.muczynski.library.domain.ItemType> parseItemTypes(String raw) {
+        List<com.muczynski.library.domain.ItemType> selected = new ArrayList<>();
+        for (String part : splitCsv(raw)) {
+            com.muczynski.library.domain.ItemType value =
+                    com.muczynski.library.domain.ItemType.tryParseFilter(part);
+            if (value != null && !selected.contains(value)) {
+                selected.add(value);
+            }
+        }
+        return selected;
+    }
+
     private static List<BookCoverType> parseBindings(String raw) {
         List<BookCoverType> selected = new ArrayList<>();
         for (String part : splitCsv(raw)) {
@@ -534,6 +546,7 @@ public class BookController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String readingDifficulty,
             @RequestParam(required = false) String binding,
+            @RequestParam(required = false) String itemType,
             @RequestParam(required = false) String favoriteLists,
             @RequestParam(required = false) String desireToPurchase,
             @RequestParam(defaultValue = "90") int priceOlderDays,
@@ -599,6 +612,7 @@ public class BookController {
             filter.statuses = BookStatusFilter.parseFilterValues(status);
             filter.readingDifficulties = ReadingDifficulty.parseFilterValues(readingDifficulty);
             filter.bindings = parseBindings(binding);
+            filter.itemTypes = parseItemTypes(itemType);
             filter.favoriteLists = FavoriteListParams.split(favoriteLists);
             applyDesire(filter, desireToPurchase);
             filter.priceOlderDays = priceOlderDays;

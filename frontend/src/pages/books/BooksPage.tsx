@@ -14,6 +14,7 @@ import { BookFilters } from './components/BookFilters'
 import { BookPriceFilters } from './components/BookPriceFilters'
 import { BookLabelFilters } from './components/BookLabelFilters'
 import { BindingFilters } from './components/BindingFilters'
+import { ItemTypeFilters } from './components/ItemTypeFilters'
 import { ReadingDifficultyFilters } from './components/ReadingDifficultyFilters'
 import { StatusFilters } from './components/StatusFilters'
 import { FavoriteListFilters } from './components/FavoriteListFilters'
@@ -37,12 +38,13 @@ import {
   pricesPathFromFilters,
 } from '@/utils/bookFilterParams'
 import { bindingsFromSearchParams } from '@/utils/bookBinding'
+import { itemTypesFromSearchParams } from '@/utils/itemType'
 import { readingDifficultiesFromSearchParams } from '@/utils/readingDifficulty'
 import {
   bookStatusesFromSearchParams,
   type BookStatusFilter,
 } from '@/utils/bookStatus'
-import type { BookCoverType, ReadingDifficulty } from '@/types/enums'
+import type { BookCoverType, ItemType, ReadingDifficulty } from '@/types/enums'
 import { useIsLibrarian } from '@/stores/authStore'
 import { favoriteListChips, useFavoriteSummary } from '@/api/favorites'
 import {
@@ -71,6 +73,7 @@ export function BooksPage() {
   const selectedLabels = labelsFromSearchParams(searchParams)
   const selectedDifficulties = readingDifficultiesFromSearchParams(searchParams)
   const selectedBindings = bindingsFromSearchParams(searchParams)
+  const selectedItemTypes = itemTypesFromSearchParams(searchParams)
   const selectedStatuses = bookStatusesFromSearchParams(searchParams)
   const selectedFavoriteLists = favoriteListsFromSearchParams(searchParams)
   const { data: favoriteSummary } = useFavoriteSummary()
@@ -97,6 +100,7 @@ export function BooksPage() {
     labels?: string[]
     readingDifficulties?: string[]
     bindings?: string[]
+    itemTypes?: string[]
     statuses?: string[]
     favoriteLists?: string[]
     q?: string
@@ -115,6 +119,7 @@ export function BooksPage() {
           labels: next.labels ?? selectedLabels,
           readingDifficulties: next.readingDifficulties ?? selectedDifficulties,
           bindings: next.bindings ?? selectedBindings,
+          itemTypes: next.itemTypes ?? selectedItemTypes,
           statuses: next.statuses ?? selectedStatuses,
           favoriteLists: next.favoriteLists ?? selectedFavoriteLists,
           q,
@@ -141,6 +146,7 @@ export function BooksPage() {
     statuses: bookStatusesFromSearchParams(searchParams),
     readingDifficulties: readingDifficultiesFromSearchParams(searchParams),
     bindings: bindingsFromSearchParams(searchParams),
+    itemTypes: itemTypesFromSearchParams(searchParams),
     favoriteLists: favoriteListsFromSearchParams(searchParams),
     priceOlderDays: priceOlderDaysFromSearchParams(searchParams),
     libraryCheckedOlder: libraryCheckedOlderFromSearchParams(searchParams),
@@ -211,6 +217,13 @@ export function BooksPage() {
       ? selectedBindings.filter((item) => item !== value)
       : [...selectedBindings, value]
     writeUrl({ bindings: next })
+  }
+
+  const handleToggleItemType = (value: ItemType) => {
+    const next = selectedItemTypes.includes(value)
+      ? selectedItemTypes.filter((item) => item !== value)
+      : [...selectedItemTypes, value]
+    writeUrl({ itemTypes: next })
   }
 
   const handleToggleStatus = (value: BookStatusFilter) => {
@@ -358,6 +371,11 @@ export function BooksPage() {
             selected={selectedBindings}
             onToggle={handleToggleBinding}
             onClear={() => writeUrl({ bindings: [] })}
+          />
+          <ItemTypeFilters
+            selected={selectedItemTypes}
+            onToggle={handleToggleItemType}
+            onClear={() => writeUrl({ itemTypes: [] })}
           />
           <ReadingDifficultyFilters
             selected={selectedDifficulties}

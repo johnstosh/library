@@ -340,6 +340,8 @@ public class CatalogFilterService {
         public List<BookStatusFilter> statuses = List.of();
         public List<ReadingDifficulty> readingDifficulties = List.of();
         public List<BookCoverType> bindings = List.of();
+        /** Empty means every item type. A null stored value counts as literature. */
+        public List<com.muczynski.library.domain.ItemType> itemTypes = List.of();
         public List<Integer> desireValues = List.of();
         public boolean desireUnset;
         public List<String> favoriteLists = List.of();

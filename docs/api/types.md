@@ -177,7 +177,18 @@ Enum constants are the Java names. Several filters also accept a lowercase key; 
 
 - `id` (`Long`)
 - `title` (`String`)
+- `itemType` (`ItemType`) — `music`, `literature`, or `art`. Null on input means literature.
 - `alternateTitles` (`List<String>`)
+- `additionalAuthors` (`List<String>`)
+- `liturgicalSeason` (`List<String>`)
+- `feastDay` (`List<String>`)
+- `massPart` (`List<String>`)
+- `chantModeMeter` (`List<String>`)
+- `metricalIndex` (`List<String>`)
+- `tuneCopyrightStatus` (`List<String>`)
+- `lyricsCopyrightStatus` (`List<String>`)
+- `scoreFormatsAndNotation` (`List<String>`)
+- `satb` (`List<String>`)
 - `publicationYear` (`Integer`)
 - `publisher` (`String`)
 - `plotSummary` (`String`)
@@ -729,7 +740,18 @@ Enum constants are the Java names. Several filters also accept a lowercase key; 
 ## ImportBookDto
 
 - `title` (`String`)
+- `itemType` (`ItemType`) — `music`, `literature`, or `art`. Missing on import leaves the stored value.
 - `alternateTitles` (`List<String>`)
+- `additionalAuthors` (`List<String>`)
+- `liturgicalSeason` (`List<String>`)
+- `feastDay` (`List<String>`)
+- `massPart` (`List<String>`)
+- `chantModeMeter` (`List<String>`)
+- `metricalIndex` (`List<String>`)
+- `tuneCopyrightStatus` (`List<String>`)
+- `lyricsCopyrightStatus` (`List<String>`)
+- `scoreFormatsAndNotation` (`List<String>`)
+- `satb` (`List<String>`)
 - `alternateTitle` (`String`)
 - `publicationYear` (`Integer`)
 - `publisher` (`String`)

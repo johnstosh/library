@@ -332,6 +332,35 @@ describe('BookFormPage availability checkboxes', () => {
   })
 })
 
+describe('BookFormPage music fields', () => {
+  it('sends literature by default and shows music lines after Music is chosen', async () => {
+    mocks.updateBook.mockResolvedValue(editedBook)
+    renderForm({ book: editedBook })
+
+    expect(screen.getByTestId('book-item-type')).toHaveValue('literature')
+    expect(screen.queryByTestId('book-feast-day')).not.toBeInTheDocument()
+    expect(screen.getByTestId('book-additional-authors')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByTestId('book-item-type'), { target: { value: 'music' } })
+    fireEvent.change(screen.getByTestId('book-feast-day'), { target: { value: 'Corpus Christi' } })
+    fireEvent.change(screen.getByTestId('book-additional-authors'), { target: { value: 'Thomas Aquinas' } })
+    fireEvent.click(screen.getByTestId('book-form-submit'))
+
+    await waitFor(() => {
+      expect(mocks.updateBook).toHaveBeenCalledWith(
+        expect.objectContaining({
+          book: expect.objectContaining({
+            itemType: 'music',
+            feastDay: ['Corpus Christi'],
+            additionalAuthors: ['Thomas Aquinas'],
+            liturgicalSeason: [],
+          }),
+        }),
+      )
+    })
+  })
+})
+
 describe('BookFormPage catalog links', () => {
   it('labels the YDL and EMU catalog links as Go to, not Check', () => {
     renderForm({ book: editedBook })

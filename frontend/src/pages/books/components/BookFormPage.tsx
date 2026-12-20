@@ -35,7 +35,7 @@ import { formatDateTime, parseISODateSafe } from '@/utils/formatters'
 import { feastDayToWire, formatFeastDay } from '@/utils/feastDay'
 import { aclaCatalogSearchUrl, emuCatalogSearchUrl, msuCatalogSearchUrl, wccCatalogSearchUrl, ydlCatalogSearchUrl } from '@/utils/bookTitle'
 import type { BookDto, CatalogMatchRef, GenreLookupResultDto, PublicLibrary, RejectedHolding, RejectedUrl } from '@/types/dtos'
-import { BookCoverType, BookStatus, MainCharacterSex, ReadingDifficulty } from '@/types/enums'
+import { BookCoverType, BookStatus, ItemType, MainCharacterSex, ReadingDifficulty } from '@/types/enums'
 import { BOOK_BINDING_FILTER_LABELS, BOOK_BINDING_FILTER_VALUES } from '@/utils/bookBinding'
 import { DESIRE_TO_PURCHASE_LABELS } from '@/utils/desireToPurchase'
 import { PiCopy, PiFilePdf, PiBookOpen, PiCamera, PiTrash, PiHeadphones, PiGraduationCap } from 'react-icons/pi'
@@ -54,6 +54,63 @@ function linesToTitles(text: string): string[] {
 
 function titlesToLines(titles?: string[] | null): string {
   return (titles ?? []).filter((title) => title && title.trim()).join('\n')
+}
+
+const MUSIC_TEXT_FIELDS = [
+  { key: 'liturgicalSeason', label: 'Liturgical season', help: 'One per line. Advent, Christmas, Lent, Easter, Ordinary Time.', test: 'book-liturgical-season' },
+  { key: 'feastDay', label: 'Feast day', help: 'Feast days, solemnities, or observances, one per line.', test: 'book-feast-day' },
+  { key: 'massPart', label: 'Mass part', help: 'One per line. Kyrie, Gloria, Entrance, Offertory, Communion, and so on.', test: 'book-mass-part' },
+  { key: 'chantModeMeter', label: 'Chant mode or meter', help: 'Gregorian or plainchant mode, and poetic hymn meter, one per line.', test: 'book-chant-mode-meter' },
+  { key: 'metricalIndex', label: 'Metrical index', help: 'Metrical index codes for tune matching, one per line.', test: 'book-metrical-index' },
+  { key: 'tuneCopyrightStatus', label: 'Tune copyright', help: 'Copyright, license, or public-domain notes for the melody, one per line.', test: 'book-tune-copyright' },
+  { key: 'lyricsCopyrightStatus', label: 'Lyrics copyright', help: 'Copyright, license, or public-domain notes for the text, one per line.', test: 'book-lyrics-copyright' },
+  { key: 'scoreFormatsAndNotation', label: 'Score formats', help: 'One per line. Gregorian neumes, modern notation, SATB, melody-only, lead sheet.', test: 'book-score-formats' },
+  { key: 'satb', label: 'Vocal parts', help: 'One per line: Soprano, Alto, Tenor, Bass.', test: 'book-satb' },
+] as const
+
+type MusicTextKey = (typeof MUSIC_TEXT_FIELDS)[number]['key']
+
+function emptyMusicForm() {
+  return {
+    itemType: ItemType.LITERATURE as ItemType,
+    additionalAuthors: '',
+    liturgicalSeason: '',
+    feastDay: '',
+    massPart: '',
+    chantModeMeter: '',
+    metricalIndex: '',
+    tuneCopyrightStatus: '',
+    lyricsCopyrightStatus: '',
+    scoreFormatsAndNotation: '',
+    satb: '',
+  }
+}
+
+function musicFormFrom(book?: BookDto) {
+  return {
+    itemType: book?.itemType ?? ItemType.LITERATURE,
+    additionalAuthors: titlesToLines(book?.additionalAuthors),
+    liturgicalSeason: titlesToLines(book?.liturgicalSeason),
+    feastDay: titlesToLines(book?.feastDay),
+    massPart: titlesToLines(book?.massPart),
+    chantModeMeter: titlesToLines(book?.chantModeMeter),
+    metricalIndex: titlesToLines(book?.metricalIndex),
+    tuneCopyrightStatus: titlesToLines(book?.tuneCopyrightStatus),
+    lyricsCopyrightStatus: titlesToLines(book?.lyricsCopyrightStatus),
+    scoreFormatsAndNotation: titlesToLines(book?.scoreFormatsAndNotation),
+    satb: titlesToLines(book?.satb),
+  }
+}
+
+function musicPayload(form: ReturnType<typeof emptyMusicForm>) {
+  const lists = Object.fromEntries(
+    MUSIC_TEXT_FIELDS.map((field) => [field.key, linesToTitles(form[field.key])]),
+  ) as Record<MusicTextKey, string[]>
+  return {
+    itemType: form.itemType,
+    additionalAuthors: linesToTitles(form.additionalAuthors),
+    ...lists,
+  }
 }
 
 function feastFields(day: string, explanation: string) {
@@ -83,6 +140,12 @@ const bindingOptions = BOOK_BINDING_FILTER_VALUES.map((value) => ({
   value,
   label: BOOK_BINDING_FILTER_LABELS[value],
 }))
+
+const itemTypeOptions = [
+  { value: ItemType.LITERATURE, label: 'Literature' },
+  { value: ItemType.MUSIC, label: 'Music' },
+  { value: ItemType.ART, label: 'Art' },
+]
 
 const mainCharacterOptions = [
   { value: '', label: 'Blank' },
@@ -137,6 +200,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
     readingDifficulty: ReadingDifficulty.UNSET as ReadingDifficulty,
     binding: BookCoverType.UNKNOWN as BookCoverType,
     desireToPurchase: null as number | null,
+    ...emptyMusicForm(),
   })
   const [invalidGrokipediaUrls, setInvalidGrokipediaUrls] = useState<RejectedUrl[]>([])
   const [invalidFreeTextUrls, setInvalidFreeTextUrls] = useState<RejectedUrl[]>([])
@@ -231,6 +295,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
         readingDifficulty: book.readingDifficulty ?? ReadingDifficulty.UNSET,
         binding: book.binding ?? BookCoverType.UNKNOWN,
         desireToPurchase: book.desireToPurchase ?? null,
+        ...musicFormFrom(book),
       })
       setInvalidGrokipediaUrls(book.invalidGrokipediaUrls ?? [])
       setInvalidFreeTextUrls(book.invalidFreeTextUrls ?? [])
@@ -280,6 +345,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
         readingDifficulty: ReadingDifficulty.UNSET as ReadingDifficulty,
         binding: BookCoverType.UNKNOWN as BookCoverType,
         desireToPurchase: null as number | null,
+        ...emptyMusicForm(),
       }))
       setInvalidGrokipediaUrls([])
       setInvalidFreeTextUrls([])
@@ -941,6 +1007,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
       binding: formData.binding,
       mainCharacterSex: formData.mainCharacterSex || undefined,
       desireToPurchase: formData.desireToPurchase,
+      ...musicPayload(formData),
       authorId: parseInt(formData.authorId),
       libraryId: parseInt(formData.branchId),
       tagsList: standardGenresFrom(formData.tagsList),
@@ -1224,6 +1291,15 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
         {error && <ErrorMessage message={error} />}
         {successMessage && <SuccessMessage message={successMessage} />}
 
+        <Select
+          label="Item type"
+          value={formData.itemType}
+          onChange={(e) => handleFieldChange('itemType', e.target.value)}
+          options={itemTypeOptions}
+          helpText="Literature is the default. Use Music for a hymn or other piece. Score PDFs, images, and recordings go in Free text URLs. Other language titles go in Alternate titles. Lyrics and history go in Detailed description. Related pieces go in Related works."
+          data-test="book-item-type"
+        />
+
         <Input
           label="Title"
           value={formData.title}
@@ -1240,6 +1316,16 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
           placeholder={'On Loving God\nDe diligendo Deo'}
           helpText="Other titles of this same work, one per line (original language, another English title, a cover or spine title). Search, checkout, and online lookups try every line."
           data-test="book-alternate-titles"
+        />
+
+        <Textarea
+          label="Additional authors"
+          value={formData.additionalAuthors}
+          onChange={(e) => handleFieldChange('additionalAuthors', e.target.value)}
+          rows={2}
+          placeholder={'Thomas Aquinas\nAnonymous'}
+          helpText="Other names for this work, one per line. The Author field stays the representative name and is not replaced by this list."
+          data-test="book-additional-authors"
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1376,6 +1462,23 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
           rows={4}
           data-test="book-detailed-description"
         />
+
+        {(formData.itemType === ItemType.MUSIC || MUSIC_TEXT_FIELDS.some((field) => formData[field.key].trim())) && (
+          <div className="space-y-4 rounded-md border border-gray-200 p-4" data-test="book-music-fields">
+            <h2 className="text-sm font-semibold text-gray-700">Music</h2>
+            {MUSIC_TEXT_FIELDS.map((field) => (
+              <Textarea
+                key={field.key}
+                label={field.label}
+                value={formData[field.key]}
+                onChange={(e) => handleFieldChange(field.key, e.target.value)}
+                rows={2}
+                helpText={field.help}
+                data-test={field.test}
+              />
+            ))}
+          </div>
+        )}
 
         <div className="flex flex-wrap items-end gap-2">
           <div className="flex-1 min-w-[12rem]">
@@ -2199,6 +2302,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
                 binding: formData.binding,
                 mainCharacterSex: formData.mainCharacterSex || undefined,
                 desireToPurchase: formData.desireToPurchase,
+                ...musicPayload(formData),
                 authorId: parseInt(formData.authorId),
                 libraryId: parseInt(formData.branchId),
                 tagsList: standardGenresFrom(formData.tagsList),

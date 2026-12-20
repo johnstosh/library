@@ -10,6 +10,7 @@ import com.muczynski.library.domain.Book;
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.BookPrice;
 import com.muczynski.library.domain.BookStatus;
+import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.ReadingDifficulty;
 import com.muczynski.library.dto.AuthorSummaryDto;
 import com.muczynski.library.dto.BookSummaryDto;
@@ -484,6 +485,45 @@ class CatalogFilterServiceIntegrationTest {
         assertTrue(narrowedIds.contains(byAlternate.getId()));
         assertFalse(narrowedIds.contains(byName.getId()));
         assertFalse(narrowedIds.contains(other.getId()));
+    }
+
+    @Test
+    void musicFieldsRoundTripSearchAndItemTypeFilter() throws Exception {
+        String token = "Music" + UUID.randomUUID().toString().replace("-", "");
+        Author author = authorRepository.save(authorNamed("Author " + token));
+
+        Book hymn = book(token + " Adoro", author, "plot", "desc");
+        hymn.setItemType(ItemType.MUSIC);
+        hymn.setAdditionalAuthors(List.of("Thomas Aquinas"));
+        hymn.setFeastDay(List.of("Corpus " + token));
+        hymn.setSatb(List.of("Soprano", "Alto"));
+        hymn = bookRepository.saveAndFlush(hymn);
+
+        Book novel = bookRepository.saveAndFlush(book(token + " Novel", author, "plot", "desc"));
+
+        Book reloaded = bookRepository.findById(hymn.getId()).orElseThrow();
+        assertEquals(ItemType.MUSIC, reloaded.getItemType());
+        assertEquals(List.of("Corpus " + token), reloaded.getFeastDay());
+        assertEquals(ItemType.LITERATURE, bookRepository.findById(novel.getId()).orElseThrow().getItemType());
+
+        CatalogFilterService.BookCatalogFilter music = query(token);
+        music.itemTypes = List.of(ItemType.MUSIC);
+        assertEquals(List.of(hymn.getId()), ids(catalogFilterService.bookSummaries(music, null, true)));
+
+        CatalogFilterService.BookCatalogFilter literature = query(token);
+        literature.itemTypes = List.of(ItemType.LITERATURE);
+        assertEquals(List.of(novel.getId()), ids(catalogFilterService.bookSummaries(literature, null, true)));
+
+        assertTrue(ids(catalogFilterService.bookSummaries(query("corpus " + token), null, true)).contains(hymn.getId()));
+        assertTrue(ids(catalogFilterService.bookSummaries(query("thomas aquinas"), null, true)).contains(hymn.getId()));
+
+        String body = mockMvc.perform(get("/api/books/filtered-summaries")
+                        .param("q", token)
+                        .param("itemType", "music,bogus"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        List<BookSummaryDto> rows = objectMapper.readValue(body, new TypeReference<>() {});
+        assertEquals(List.of(hymn.getId()), ids(rows));
     }
 
     private static CatalogFilterService.BookCatalogFilter query(String text) {

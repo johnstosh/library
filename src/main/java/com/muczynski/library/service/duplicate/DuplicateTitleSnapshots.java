@@ -146,6 +146,17 @@ public final class DuplicateTitleSnapshots {
         private String msuLookupError;
         private String readingDifficulty;
         private String binding;
+        private String itemType;
+        private List<String> additionalAuthors;
+        private List<String> liturgicalSeason;
+        private List<String> feastDay;
+        private List<String> massPart;
+        private List<String> chantModeMeter;
+        private List<String> metricalIndex;
+        private List<String> tuneCopyrightStatus;
+        private List<String> lyricsCopyrightStatus;
+        private List<String> scoreFormatsAndNotation;
+        private List<String> satb;
         private Integer desireToPurchase;
         private Long authorId;
         private Long libraryId;
@@ -211,11 +222,28 @@ public final class DuplicateTitleSnapshots {
             state.readingDifficulty = book.getReadingDifficulty() == null
                     ? null : book.getReadingDifficulty().getKey();
             state.binding = book.getBinding() == null ? null : book.getBinding().name();
+            state.itemType = book.getItemType() == null
+                    ? com.muczynski.library.domain.ItemType.LITERATURE.getKey()
+                    : book.getItemType().getKey();
+            state.additionalAuthors = copyList(book.getAdditionalAuthors());
+            state.liturgicalSeason = copyList(book.getLiturgicalSeason());
+            state.feastDay = copyList(book.getFeastDay());
+            state.massPart = copyList(book.getMassPart());
+            state.chantModeMeter = copyList(book.getChantModeMeter());
+            state.metricalIndex = copyList(book.getMetricalIndex());
+            state.tuneCopyrightStatus = copyList(book.getTuneCopyrightStatus());
+            state.lyricsCopyrightStatus = copyList(book.getLyricsCopyrightStatus());
+            state.scoreFormatsAndNotation = copyList(book.getScoreFormatsAndNotation());
+            state.satb = copyList(book.getSatb());
             state.desireToPurchase = book.getDesireToPurchase();
             state.authorId = book.getAuthor() == null ? null : book.getAuthor().getId();
             state.libraryId = book.getLibrary() == null ? null : book.getLibrary().getId();
             state.tags = book.getTagsList() == null ? new ArrayList<>() : new ArrayList<>(book.getTagsList());
             return state;
+        }
+
+        private static List<String> copyList(List<String> values) {
+            return values == null ? null : new ArrayList<>(values);
         }
     }
 

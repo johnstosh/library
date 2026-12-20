@@ -43,3 +43,11 @@ export const MainCharacterSex = {
 } as const
 
 export type MainCharacterSex = (typeof MainCharacterSex)[keyof typeof MainCharacterSex]
+
+export const ItemType = {
+  MUSIC: 'music',
+  LITERATURE: 'literature',
+  ART: 'art',
+} as const
+
+export type ItemType = (typeof ItemType)[keyof typeof ItemType]

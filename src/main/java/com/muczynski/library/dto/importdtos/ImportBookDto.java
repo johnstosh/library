@@ -6,6 +6,7 @@ package com.muczynski.library.dto.importdtos;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.BookStatus;
+import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.MainCharacterSex;
 import com.muczynski.library.domain.ReadingDifficulty;
 import com.muczynski.library.domain.RejectedHolding;
@@ -21,9 +22,29 @@ import java.util.List;
 public class ImportBookDto {
     private String title;
     /**
+     * {@code music}, {@code literature}, or {@code art}. Omitted on a legacy dump.
+     * Import then leaves the stored value, or literature when the row has none.
+     */
+    private ItemType itemType;
+    /**
      * Other wordings of this same work. Omitted when empty.
      */
     private List<String> alternateTitles;
+    /**
+     * Names besides {@link #authorName}. Omitted when empty.
+     * A missing field leaves the stored list. An empty list clears it.
+     */
+    private List<String> additionalAuthors;
+    /** Omitted when empty. A missing field leaves the stored list. An empty list clears it. */
+    private List<String> liturgicalSeason;
+    private List<String> feastDay;
+    private List<String> massPart;
+    private List<String> chantModeMeter;
+    private List<String> metricalIndex;
+    private List<String> tuneCopyrightStatus;
+    private List<String> lyricsCopyrightStatus;
+    private List<String> scoreFormatsAndNotation;
+    private List<String> satb;
     /**
      * Legacy dumps stored one alternate title under this name.
      * Import combines it with {@link #alternateTitles}. Export leaves it unset.

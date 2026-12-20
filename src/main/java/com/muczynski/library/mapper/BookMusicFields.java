@@ -1,0 +1,113 @@
+/*
+ * (c) Copyright 2025 by Muczynski
+ */
+package com.muczynski.library.mapper;
+
+import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.CatalogTextLists;
+import com.muczynski.library.domain.ItemType;
+import com.muczynski.library.dto.BookDto;
+import com.muczynski.library.dto.importdtos.ImportBookDto;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+/** Item type, additional authors, and the music string lists on a catalog entry. */
+public final class BookMusicFields {
+
+    private BookMusicFields() {
+    }
+
+    public static void apply(Book book, BookDto dto) {
+        book.setItemType(ItemType.orLiterature(dto.getItemType()));
+        book.setAdditionalAuthors(CatalogTextLists.normalize(dto.getAdditionalAuthors()));
+        applyLists(book, dto.getLiturgicalSeason(), dto.getFeastDay(), dto.getMassPart(),
+                dto.getChantModeMeter(), dto.getMetricalIndex(), dto.getTuneCopyrightStatus(),
+                dto.getLyricsCopyrightStatus(), dto.getScoreFormatsAndNotation(), dto.getSatb());
+    }
+
+    public static void copyToDto(Book book, BookDto dto) {
+        dto.setItemType(ItemType.orLiterature(book.getItemType()));
+        dto.setAdditionalAuthors(CatalogTextLists.copy(book.getAdditionalAuthors()));
+        dto.setLiturgicalSeason(CatalogTextLists.copy(book.getLiturgicalSeason()));
+        dto.setFeastDay(CatalogTextLists.copy(book.getFeastDay()));
+        dto.setMassPart(CatalogTextLists.copy(book.getMassPart()));
+        dto.setChantModeMeter(CatalogTextLists.copy(book.getChantModeMeter()));
+        dto.setMetricalIndex(CatalogTextLists.copy(book.getMetricalIndex()));
+        dto.setTuneCopyrightStatus(CatalogTextLists.copy(book.getTuneCopyrightStatus()));
+        dto.setLyricsCopyrightStatus(CatalogTextLists.copy(book.getLyricsCopyrightStatus()));
+        dto.setScoreFormatsAndNotation(CatalogTextLists.copy(book.getScoreFormatsAndNotation()));
+        dto.setSatb(CatalogTextLists.copy(book.getSatb()));
+    }
+
+    public static void copyEntity(Book from, Book to) {
+        to.setItemType(ItemType.orLiterature(from.getItemType()));
+        to.setAdditionalAuthors(CatalogTextLists.copy(from.getAdditionalAuthors()));
+        to.setLiturgicalSeason(CatalogTextLists.copy(from.getLiturgicalSeason()));
+        to.setFeastDay(CatalogTextLists.copy(from.getFeastDay()));
+        to.setMassPart(CatalogTextLists.copy(from.getMassPart()));
+        to.setChantModeMeter(CatalogTextLists.copy(from.getChantModeMeter()));
+        to.setMetricalIndex(CatalogTextLists.copy(from.getMetricalIndex()));
+        to.setTuneCopyrightStatus(CatalogTextLists.copy(from.getTuneCopyrightStatus()));
+        to.setLyricsCopyrightStatus(CatalogTextLists.copy(from.getLyricsCopyrightStatus()));
+        to.setScoreFormatsAndNotation(CatalogTextLists.copy(from.getScoreFormatsAndNotation()));
+        to.setSatb(CatalogTextLists.copy(from.getSatb()));
+    }
+
+    /**
+     * A missing item type leaves the stored value, or literature when the row has none.
+     * A missing list leaves the stored list. An empty list clears it.
+     */
+    public static void applyImport(Book book, ImportBookDto dto) {
+        if (dto.getItemType() != null) {
+            book.setItemType(dto.getItemType());
+        } else if (book.getItemType() == null) {
+            book.setItemType(ItemType.LITERATURE);
+        }
+        applyImportedList(dto.getAdditionalAuthors(), book::setAdditionalAuthors);
+        applyImportedList(dto.getLiturgicalSeason(), book::setLiturgicalSeason);
+        applyImportedList(dto.getFeastDay(), book::setFeastDay);
+        applyImportedList(dto.getMassPart(), book::setMassPart);
+        applyImportedList(dto.getChantModeMeter(), book::setChantModeMeter);
+        applyImportedList(dto.getMetricalIndex(), book::setMetricalIndex);
+        applyImportedList(dto.getTuneCopyrightStatus(), book::setTuneCopyrightStatus);
+        applyImportedList(dto.getLyricsCopyrightStatus(), book::setLyricsCopyrightStatus);
+        applyImportedList(dto.getScoreFormatsAndNotation(), book::setScoreFormatsAndNotation);
+        applyImportedList(dto.getSatb(), book::setSatb);
+    }
+
+    public static void copyToImport(Book book, ImportBookDto dto) {
+        dto.setItemType(ItemType.orLiterature(book.getItemType()));
+        dto.setAdditionalAuthors(CatalogTextLists.copy(book.getAdditionalAuthors()));
+        dto.setLiturgicalSeason(CatalogTextLists.copy(book.getLiturgicalSeason()));
+        dto.setFeastDay(CatalogTextLists.copy(book.getFeastDay()));
+        dto.setMassPart(CatalogTextLists.copy(book.getMassPart()));
+        dto.setChantModeMeter(CatalogTextLists.copy(book.getChantModeMeter()));
+        dto.setMetricalIndex(CatalogTextLists.copy(book.getMetricalIndex()));
+        dto.setTuneCopyrightStatus(CatalogTextLists.copy(book.getTuneCopyrightStatus()));
+        dto.setLyricsCopyrightStatus(CatalogTextLists.copy(book.getLyricsCopyrightStatus()));
+        dto.setScoreFormatsAndNotation(CatalogTextLists.copy(book.getScoreFormatsAndNotation()));
+        dto.setSatb(CatalogTextLists.copy(book.getSatb()));
+    }
+
+    private static void applyLists(Book book, List<String> liturgicalSeason, List<String> feastDay,
+            List<String> massPart, List<String> chantModeMeter, List<String> metricalIndex,
+            List<String> tuneCopyrightStatus, List<String> lyricsCopyrightStatus,
+            List<String> scoreFormatsAndNotation, List<String> satb) {
+        book.setLiturgicalSeason(CatalogTextLists.normalize(liturgicalSeason));
+        book.setFeastDay(CatalogTextLists.normalize(feastDay));
+        book.setMassPart(CatalogTextLists.normalize(massPart));
+        book.setChantModeMeter(CatalogTextLists.normalize(chantModeMeter));
+        book.setMetricalIndex(CatalogTextLists.normalize(metricalIndex));
+        book.setTuneCopyrightStatus(CatalogTextLists.normalize(tuneCopyrightStatus));
+        book.setLyricsCopyrightStatus(CatalogTextLists.normalize(lyricsCopyrightStatus));
+        book.setScoreFormatsAndNotation(CatalogTextLists.normalize(scoreFormatsAndNotation));
+        book.setSatb(CatalogTextLists.normalize(satb));
+    }
+
+    private static void applyImportedList(List<String> incoming, Consumer<List<String>> setter) {
+        if (incoming != null) {
+            setter.accept(CatalogTextLists.normalize(incoming));
+        }
+    }
+}

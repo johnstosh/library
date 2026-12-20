@@ -187,6 +187,7 @@ export interface BookFilterUrlState {
   labels: string[]
   readingDifficulties?: string[]
   bindings?: string[]
+  itemTypes?: string[]
   statuses?: string[]
   favoriteLists?: string[]
   q: string
@@ -230,6 +231,12 @@ export function bookFilterParamsForUrl(
   const bindings = state.bindings ?? []
   if (bindings.length > 0) {
     params.binding = bindings.join(',')
+  }
+  if (mode === 'books') {
+    const itemTypes = state.itemTypes ?? []
+    if (itemTypes.length > 0) {
+      params.itemType = itemTypes.join(',')
+    }
   }
   const statuses = state.statuses ?? []
   if (statuses.length > 0) {
@@ -296,6 +303,7 @@ export function booksPathFromFilters(state: {
   labels: string[]
   readingDifficulties?: string[]
   bindings?: string[]
+  itemTypes?: string[]
   statuses?: string[]
   favoriteLists?: string[]
   q: string
@@ -323,6 +331,7 @@ export function booksPathFromFilters(state: {
       labels: state.labels,
       readingDifficulties: state.readingDifficulties ?? [],
       bindings: state.bindings ?? [],
+      itemTypes: state.itemTypes,
       statuses: state.statuses ?? [],
       favoriteLists: state.favoriteLists ?? [],
       q: state.q,
@@ -342,6 +351,7 @@ export function pricesPathFromFilters(state: {
   labels: string[]
   readingDifficulties?: string[]
   bindings?: string[]
+  itemTypes?: string[]
   statuses?: string[]
   favoriteLists?: string[]
   q: string
@@ -357,6 +367,7 @@ export function pricesPathFromFilters(state: {
       labels: state.labels,
       readingDifficulties: state.readingDifficulties ?? [],
       bindings: state.bindings ?? [],
+      itemTypes: state.itemTypes,
       statuses: state.statuses ?? [],
       favoriteLists: state.favoriteLists ?? [],
       q: state.q,
@@ -378,6 +389,7 @@ export function booksPathFromPriceFilters(state: {
   labels: string[]
   readingDifficulties?: string[]
   bindings?: string[]
+  itemTypes?: string[]
   statuses?: string[]
   favoriteLists?: string[]
   q: string
@@ -392,6 +404,7 @@ export function booksPathFromPriceFilters(state: {
       labels: state.labels,
       readingDifficulties: state.readingDifficulties ?? [],
       bindings: state.bindings ?? [],
+      itemTypes: state.itemTypes,
       statuses: state.statuses ?? [],
       favoriteLists: state.favoriteLists ?? [],
       q: state.q,

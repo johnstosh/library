@@ -1,5 +1,5 @@
 // (c) Copyright 2025 by Muczynski
-import type { BookCoverType, BookStatus, MainCharacterSex, ReadingDifficulty } from './enums'
+import type { BookCoverType, BookStatus, ItemType, MainCharacterSex, ReadingDifficulty } from './enums'
 
 // API Error Response
 export interface ErrorResponse {
@@ -132,7 +132,19 @@ export interface AuthorEnrichmentResultDto {
 export interface BookDto {
   id: number
   title: string
+  /** music, literature, or art. Absent on a legacy row means literature. */
+  itemType?: ItemType
   alternateTitles?: string[]
+  additionalAuthors?: string[]
+  liturgicalSeason?: string[]
+  feastDay?: string[]
+  massPart?: string[]
+  chantModeMeter?: string[]
+  metricalIndex?: string[]
+  tuneCopyrightStatus?: string[]
+  lyricsCopyrightStatus?: string[]
+  scoreFormatsAndNotation?: string[]
+  satb?: string[]
   publicationYear?: number
   publisher?: string
   plotSummary?: string

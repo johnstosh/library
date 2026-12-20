@@ -5,6 +5,7 @@ package com.muczynski.library.dto;
 
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.BookStatus;
+import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.MainCharacterSex;
 import com.muczynski.library.domain.ReadingDifficulty;
 import com.muczynski.library.domain.RejectedHolding;
@@ -26,7 +27,24 @@ public class BookDto {
     @NotBlank(message = "Book title is required")
     private String title;
 
+    /** {@code music}, {@code literature}, or {@code art}. Null on input means literature. */
+    private ItemType itemType;
+
     private List<String> alternateTitles;
+
+    /** Names besides the representative author. Not foreign keys. */
+    private List<String> additionalAuthors;
+
+    private List<String> liturgicalSeason;
+    private List<String> feastDay;
+    private List<String> massPart;
+    private List<String> chantModeMeter;
+    private List<String> metricalIndex;
+    private List<String> tuneCopyrightStatus;
+    private List<String> lyricsCopyrightStatus;
+    private List<String> scoreFormatsAndNotation;
+    /** Vocal parts: Soprano, Alto, Tenor, Bass. */
+    private List<String> satb;
 
     private Integer publicationYear;
     private String publisher;

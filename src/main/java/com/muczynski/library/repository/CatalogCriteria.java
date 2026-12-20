@@ -505,6 +505,13 @@ public class CatalogCriteria {
             }
             parts.add(bindings);
         }
+        if (filter.itemTypes != null && !filter.itemTypes.isEmpty()) {
+            Predicate itemTypes = book.get("itemType").in(filter.itemTypes);
+            if (filter.itemTypes.contains(com.muczynski.library.domain.ItemType.LITERATURE)) {
+                itemTypes = cb.or(itemTypes, cb.isNull(book.get("itemType")));
+            }
+            parts.add(itemTypes);
+        }
         boolean hasDesire = filter.desireValues != null && !filter.desireValues.isEmpty();
         if (hasDesire || filter.desireUnset) {
             List<Predicate> desire = new ArrayList<>();
@@ -766,6 +773,19 @@ public class CatalogCriteria {
         List<Predicate> parts = new ArrayList<>();
         parts.add(contains(cb, book.get("title"), text));
         parts.add(contains(cb, cb.coalesce(joinedArray(cb, book, "alternateTitles"), ""), text));
+        for (String attribute : List.of(
+                "additionalAuthors",
+                "liturgicalSeason",
+                "feastDay",
+                "massPart",
+                "chantModeMeter",
+                "metricalIndex",
+                "tuneCopyrightStatus",
+                "lyricsCopyrightStatus",
+                "scoreFormatsAndNotation",
+                "satb")) {
+            parts.add(contains(cb, cb.coalesce(joinedArray(cb, book, attribute), ""), text));
+        }
         if (matchAuthorName && author != null) {
             parts.add(contains(cb, cb.coalesce(author.get("name"), ""), text));
             parts.add(contains(cb, cb.coalesce(joinedArray(cb, author, "alternateNames"), ""), text));

@@ -22,6 +22,7 @@ import com.muczynski.library.dto.GenreLookupResultDto;
 import com.muczynski.library.dto.ReadingDifficultyLookupResultDto;
 import com.muczynski.library.dto.SavedBookDto;
 import com.muczynski.library.mapper.BookMapper;
+import com.muczynski.library.mapper.BookMusicFields;
 import com.muczynski.library.repository.AuthorRepository;
 import com.muczynski.library.repository.BookRepository;
 import com.muczynski.library.repository.BranchRepository;
@@ -372,6 +373,7 @@ public class BookService {
         copyAvailability(bookDto.getMsuEbookAvailable(), book::setMsuEbookAvailable);
         book.setReadingDifficulty(bookDto.getReadingDifficulty() != null ? bookDto.getReadingDifficulty() : ReadingDifficulty.UNSET);
         book.setBinding(bookDto.getBinding() != null ? bookDto.getBinding() : BookCoverType.UNKNOWN);
+        BookMusicFields.apply(book, bookDto);
         book.setDesireToPurchase(bookDto.getDesireToPurchase());
         if (bookDto.getAuthorId() != null) {
             book.setAuthor(authorRepository.findById(bookDto.getAuthorId()).orElseThrow(() -> new LibraryException("Author not found: " + bookDto.getAuthorId())));
@@ -475,6 +477,7 @@ public class BookService {
         clone.setStatusReason(original.getStatusReason());
         clone.setReadingDifficulty(original.getReadingDifficulty());
         clone.setBinding(original.getBinding());
+        BookMusicFields.copyEntity(original, clone);
         clone.setDesireToPurchase(original.getDesireToPurchase());
         clone.setAuthor(original.getAuthor());
         clone.setLibrary(original.getLibrary());

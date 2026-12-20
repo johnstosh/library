@@ -144,7 +144,8 @@ Returns the same `BookSummaryDto` rows as `/summaries`, after every Books and Pr
 **Authentication:** Public (permitAll)
 
 **Query Parameters:** All optional. Boolean chips default to `false`. Send `true` only for chips that are on. Chips AND together, except `hasYdlAudio` / `hasYdlBook` / `hasYdlEbook` (and the EMU, ACLA, WCC, and MSU sets), which OR within that library. `withoutYdlAudio` and the other Without chips match when that flag is false or unset, and AND with the rest.
-- `q` — title, any alternate title, or author name
+- `q` — title, any alternate title, additional authors, the music string lists, or author name
+- `itemType` — comma-separated OR group (`music`, `literature`, `art`). A missing stored value counts as `literature`. Unknown tokens are ignored. The Books page sends this. Search and Prices do not.
 - `labels` — comma-separated; the book must have every label
 - `status` — comma-separated OR group (`in-library`, `electronic-resource`, `without-loc`, `lost`, `withdrawn`, `on-order`, `requested`). Empty hides WITHDRAWN and REQUESTED
 - `readingDifficulty` — comma-separated OR group; `unset` also matches a null difficulty

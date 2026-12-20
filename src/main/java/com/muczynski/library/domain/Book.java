@@ -222,6 +222,64 @@ public class Book {
     @Column(length = 20)
     private BookCoverType binding = BookCoverType.UNKNOWN;
 
+    /**
+     * Primary media category. Existing rows are literature. The column default
+     * fills rows that already exist when the column is added.
+     */
+    @Convert(converter = ItemTypeConverter.class)
+    @Column(name = "item_type", nullable = false, length = 16, columnDefinition = "varchar(16) default 'literature'")
+    private ItemType itemType = ItemType.LITERATURE;
+
+    /** Names besides the representative author. Not foreign keys. */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "additional_authors", columnDefinition = "text[]")
+    private List<String> additionalAuthors;
+
+    /** Liturgical seasons, for example Advent or Ordinary Time. */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "liturgical_season", columnDefinition = "text[]")
+    private List<String> liturgicalSeason;
+
+    /** Feast names. Separate from {@link #relatedFeastDay}, which is one month and day. */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "feast_day", columnDefinition = "text[]")
+    private List<String> feastDay;
+
+    /** Parts of the Mass or liturgy, for example Kyrie or Communion. */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "mass_part", columnDefinition = "text[]")
+    private List<String> massPart;
+
+    /** Gregorian mode and poetic hymn meter. */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "chant_mode_meter", columnDefinition = "text[]")
+    private List<String> chantModeMeter;
+
+    /** Metrical index codes used to match tunes. */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "metrical_index", columnDefinition = "text[]")
+    private List<String> metricalIndex;
+
+    /** Copyright or public-domain notes for the melody. */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "tune_copyright_status", columnDefinition = "text[]")
+    private List<String> tuneCopyrightStatus;
+
+    /** Copyright or public-domain notes for the text. */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "lyrics_copyright_status", columnDefinition = "text[]")
+    private List<String> lyricsCopyrightStatus;
+
+    /** Notation and arrangement formats, for example SATB or melody-only. */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "score_formats_and_notation", columnDefinition = "text[]")
+    private List<String> scoreFormatsAndNotation;
+
+    /** Vocal parts present: Soprano, Alto, Tenor, Bass. */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "satb", columnDefinition = "text[]")
+    private List<String> satb;
+
     /** Purchase priority, from 0 (already own enough) through 10 (first priority). */
     @Min(0)
     @Max(10)

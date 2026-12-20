@@ -652,6 +652,7 @@ public class ImportService {
         // Optional on older dumps. A missing value leaves the stored book unchanged.
         if (bDto.getReadingDifficulty() != null) book.setReadingDifficulty(bDto.getReadingDifficulty());
         if (bDto.getDesireToPurchase() != null) book.setDesireToPurchase(bDto.getDesireToPurchase());
+        com.muczynski.library.mapper.BookMusicFields.applyImport(book, bDto);
 
         book = bookRepository.save(book);
     }
@@ -1304,6 +1305,7 @@ public class ImportService {
         bDto.setReadingDifficulty(book.getReadingDifficulty());
         bDto.setBinding(book.getBinding());
         bDto.setDesireToPurchase(book.getDesireToPurchase());
+        com.muczynski.library.mapper.BookMusicFields.copyToImport(book, bDto);
         return bDto;
     }
 

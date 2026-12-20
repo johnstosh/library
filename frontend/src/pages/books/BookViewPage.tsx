@@ -54,7 +54,23 @@ function holdingStatus(available: boolean | null | undefined) {
 }
 
 const readingDifficultyLabels: Record<string, string> = { children: 'Children', accessible: 'Accessible', moderate: 'Moderate', demanding: 'Demanding', advanced: 'Advanced', unset: 'Unset' }
+const itemTypeLabels: Record<string, string> = { music: 'Music', literature: 'Literature', art: 'Art' }
 const desirePurchaseLabels = DESIRE_TO_PURCHASE_LABELS
+
+function itemTypeLabel(value?: string | null) {
+  if (!value) return 'Literature'
+  return itemTypeLabels[value] ?? value
+}
+
+function CatalogLines({ label, values, testId }: { label: string; values?: string[]; testId: string }) {
+  if (!values || values.length === 0) return null
+  return (
+    <div className="mt-4 pt-4 border-t border-gray-200">
+      <p className="text-sm font-medium text-gray-500">{label}</p>
+      <p className="text-gray-900 whitespace-pre-wrap" data-test={testId}>{values.join('\n')}</p>
+    </div>
+  )
+}
 
 export function BookViewPage() {
   const navigate = useNavigate()
@@ -284,6 +300,16 @@ export function BookViewPage() {
                 <p className="text-sm font-medium text-gray-500">Binding</p>
                 <p className="text-gray-900">{bookBindingDisplay(book)}</p>
               </div>
+              <div data-test="book-item-type">
+                <p className="text-sm font-medium text-gray-500">Item type</p>
+                <p className="text-gray-900">{itemTypeLabel(book.itemType)}</p>
+              </div>
+              {book.additionalAuthors && book.additionalAuthors.length > 0 && (
+                <div className="sm:col-span-2" data-test="book-additional-authors">
+                  <p className="text-sm font-medium text-gray-500">Additional authors</p>
+                  <p className="text-gray-900 whitespace-pre-wrap">{book.additionalAuthors.join('\n')}</p>
+                </div>
+              )}
               {book.readingDifficulty && (
                 <div data-test="book-reading-difficulty">
                   <p className="text-sm font-medium text-gray-500">Reading Difficulty</p>
@@ -470,6 +496,15 @@ export function BookViewPage() {
                 <MarkdownText markdown={book.detailedDescription} dataTest="book-detailed-description" />
               </div>
             )}
+            <CatalogLines label="Liturgical season" values={book.liturgicalSeason} testId="book-liturgical-season" />
+            <CatalogLines label="Feast day" values={book.feastDay} testId="book-feast-day" />
+            <CatalogLines label="Mass part" values={book.massPart} testId="book-mass-part" />
+            <CatalogLines label="Chant mode or meter" values={book.chantModeMeter} testId="book-chant-mode-meter" />
+            <CatalogLines label="Metrical index" values={book.metricalIndex} testId="book-metrical-index" />
+            <CatalogLines label="Tune copyright" values={book.tuneCopyrightStatus} testId="book-tune-copyright" />
+            <CatalogLines label="Lyrics copyright" values={book.lyricsCopyrightStatus} testId="book-lyrics-copyright" />
+            <CatalogLines label="Score formats" values={book.scoreFormatsAndNotation} testId="book-score-formats" />
+            <CatalogLines label="Vocal parts" values={book.satb} testId="book-satb" />
           </div>
 
           {/* YDL Availability */}

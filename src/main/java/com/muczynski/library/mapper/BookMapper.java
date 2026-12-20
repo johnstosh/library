@@ -142,6 +142,7 @@ public class BookMapper {
         book.setMsuLookupError(bookDto.getMsuLookupError());
         book.setReadingDifficulty(bookDto.getReadingDifficulty() != null ? bookDto.getReadingDifficulty() : ReadingDifficulty.UNSET);
         book.setBinding(BookCoverType.orUnknown(bookDto.getBinding()));
+        BookMusicFields.apply(book, bookDto);
         book.setDesireToPurchase(bookDto.getDesireToPurchase());
 
         if (bookDto.getAuthorId() != null) {
@@ -236,6 +237,7 @@ public class BookMapper {
         bookDto.setMsuLookupError(book.getMsuLookupError());
         bookDto.setReadingDifficulty(book.getReadingDifficulty());
         bookDto.setBinding(BookCoverType.orUnknown(book.getBinding()));
+        BookMusicFields.copyToDto(book, bookDto);
         bookDto.setDesireToPurchase(book.getDesireToPurchase());
     }
 
