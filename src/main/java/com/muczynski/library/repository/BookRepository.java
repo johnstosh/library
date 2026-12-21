@@ -298,7 +298,11 @@ public interface BookRepository extends JpaRepository<Title, Long> {
     @Query("SELECT DISTINCT b.language FROM Title b WHERE b.language IS NOT NULL AND TRIM(b.language) <> ''")
     java.util.List<String> findDistinctLanguages();
 
-    /** Item type, stored language, and how many titles share that pair. */
+    /**
+     * Item type, stored language string, and how many titles share that pair.
+     * A combined value such as {@code Latin, English} is still one row here.
+     * Callers split it into individual languages.
+     */
     @Query("SELECT b.itemType, b.language, COUNT(b) FROM Title b GROUP BY b.itemType, b.language")
     java.util.List<Object[]> countGroupedByTypeAndLanguage();
 

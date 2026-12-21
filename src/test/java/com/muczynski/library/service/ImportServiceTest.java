@@ -4,6 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.BookStatus;
+import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.dto.BookAvailabilityStatsDto;
 import com.muczynski.library.dto.DatabaseStatsDto;
 import com.muczynski.library.repository.AuthorRepository;
@@ -15,6 +16,8 @@ import com.muczynski.library.repository.LoanRepository;
 import com.muczynski.library.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
+import java.util.List;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -83,6 +86,38 @@ class ImportServiceTest {
         verify(bookPriceRepository).countDistinctBooksWithValidPrices();
         verify(bookPriceRepository, never()).count();
         verify(favoriteRepository).count();
+    }
+
+    @Test
+    void getDatabaseStats_CountsEachLanguageAndSortsAlphabetically() {
+        when(bookRepository.countGroupedByTypeAndLanguage()).thenReturn(List.of(
+                new Object[]{ItemType.LITERATURE, "Latin, English", 2L},
+                new Object[]{ItemType.LITERATURE, "english", 1L},
+                new Object[]{ItemType.LITERATURE, "Latin, latin", 5L},
+                new Object[]{null, "  ", 4L},
+                new Object[]{ItemType.LITERATURE, "Church Slavonic", 1L},
+                new Object[]{ItemType.MUSIC, "", 1L},
+                new Object[]{ItemType.MUSIC, "German, Latin", 3L},
+                new Object[]{ItemType.MUSIC, "latin", 1L},
+                new Object[]{ItemType.ART, "French, English", 9L}));
+
+        DatabaseStatsDto stats = importService.getDatabaseStats();
+
+        assertLanguage(stats.getLiteratureByLanguage(), 0, "Church Slavonic", 1L);
+        assertLanguage(stats.getLiteratureByLanguage(), 1, "English", 3L);
+        assertLanguage(stats.getLiteratureByLanguage(), 2, "Latin", 7L);
+        assertLanguage(stats.getLiteratureByLanguage(), 3, "", 4L);
+        assertEquals(4, stats.getLiteratureByLanguage().size());
+        assertLanguage(stats.getMusicByLanguage(), 0, "German", 3L);
+        assertLanguage(stats.getMusicByLanguage(), 1, "Latin", 4L);
+        assertLanguage(stats.getMusicByLanguage(), 2, "", 1L);
+        assertEquals(3, stats.getMusicByLanguage().size());
+    }
+
+    private static void assertLanguage(List<DatabaseStatsDto.LanguageCount> rows, int index,
+                                       String language, long count) {
+        assertEquals(language, rows.get(index).getLanguage());
+        assertEquals(count, rows.get(index).getCount());
     }
 
     @Test

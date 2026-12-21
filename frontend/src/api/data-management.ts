@@ -60,9 +60,9 @@ export interface DatabaseStatsDto {
   musicCount?: number
   /** Titles whose type is art. */
   artCount?: number
-  /** Literature grouped by the stored language. A blank language is unset. */
+  /** Literature counted once per language, A–Z. A combined value counts toward each language. Blank is unset. */
   literatureByLanguage?: LanguageCount[]
-  /** Music grouped by the stored language. A blank language is unset. */
+  /** Music counted once per language, A–Z. A combined value counts toward each language. Blank is unset. */
   musicByLanguage?: LanguageCount[]
 }
 

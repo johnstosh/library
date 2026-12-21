@@ -451,6 +451,46 @@ class ImportControllerIntegrationTest {
 
     @Test
     @WithMockUser(authorities = "LIBRARIAN")
+    void testGetDatabaseStats_CountsEachLanguageAndSortsAlphabetically() throws Exception {
+        JsonNode before = databaseStats();
+
+        saveLanguageTitle("Stats Language Latin English", ItemType.LITERATURE, "Latin, English");
+        saveLanguageTitle("Stats Language english", ItemType.LITERATURE, "english");
+        saveLanguageTitle("Stats Language unset", ItemType.LITERATURE, "  ");
+        saveLanguageTitle("Stats Language music", ItemType.MUSIC, "German, Latin");
+        saveLanguageTitle("Stats Language art", ItemType.ART, "French, English");
+
+        JsonNode after = databaseStats();
+        assertLanguagesAreSplitAndAlphabetical(after.get("literatureByLanguage"));
+        assertLanguagesAreSplitAndAlphabetical(after.get("musicByLanguage"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                languageCount(before, "literatureByLanguage", "English") + 2,
+                languageCount(after, "literatureByLanguage", "English"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                languageCount(before, "literatureByLanguage", "Latin") + 1,
+                languageCount(after, "literatureByLanguage", "Latin"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                languageCount(before, "literatureByLanguage", "") + 1,
+                languageCount(after, "literatureByLanguage", ""));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                languageCount(before, "literatureByLanguage", "French"),
+                languageCount(after, "literatureByLanguage", "French"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                languageCount(before, "musicByLanguage", "German") + 1,
+                languageCount(after, "musicByLanguage", "German"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                languageCount(before, "musicByLanguage", "Latin") + 1,
+                languageCount(after, "musicByLanguage", "Latin"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                languageCount(before, "musicByLanguage", "English"),
+                languageCount(after, "musicByLanguage", "English"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                languageCount(before, "musicByLanguage", "French"),
+                languageCount(after, "musicByLanguage", "French"));
+    }
+
+    @Test
+    @WithMockUser(authorities = "LIBRARIAN")
     void testGetDatabaseStats_FavoriteCountIsRawRowCount() throws Exception {
         long initialFavorites = favoriteRepository.count();
 
@@ -503,6 +543,52 @@ class ImportControllerIntegrationTest {
         mockMvc.perform(get("/api/import/stats"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.priceCount", equalTo(1)));
+    }
+
+    private JsonNode databaseStats() throws Exception {
+        String body = mockMvc.perform(get("/api/import/stats"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        return new ObjectMapper().readTree(body);
+    }
+
+    private void saveLanguageTitle(String title, ItemType itemType, String language) {
+        Title book = new Title();
+        book.setTitle(title);
+        book.setDateAddedToLibrary(LocalDateTime.now());
+        book.setStatus(BookStatus.ACTIVE);
+        book.setLibrary(testLibrary);
+        book.setAuthor(testAuthor);
+        book.setItemType(itemType);
+        book.setLanguage(language);
+        bookRepository.save(book);
+    }
+
+    private static long languageCount(JsonNode stats, String field, String language) {
+        long total = 0;
+        for (JsonNode row : stats.get(field)) {
+            if (row.get("language").asText().equalsIgnoreCase(language)) {
+                total += row.get("count").asLong();
+            }
+        }
+        return total;
+    }
+
+    private static void assertLanguagesAreSplitAndAlphabetical(JsonNode rows) {
+        String previous = null;
+        for (JsonNode row : rows) {
+            String stored = row.get("language").asText();
+            org.junit.jupiter.api.Assertions.assertFalse(stored.contains(","), stored);
+            String sortName = stored.isBlank() ? "Unset" : stored;
+            if (previous != null) {
+                org.junit.jupiter.api.Assertions.assertTrue(
+                        previous.compareToIgnoreCase(sortName) <= 0,
+                        previous + " should come before " + sortName);
+            }
+            previous = sortName;
+        }
     }
 
     private void savePrice(Title book, BookCoverType cover, java.math.BigDecimal priceDollars, String lookupError) {

@@ -104,6 +104,7 @@ public class ImportController {
      * Database statistics for the Data Management page.
      * {@code favoriteCount} is the raw favorites row count.
      * {@code priceCount} is unique books with a usable AbeBooks listing.
+     * Language lists count each language in a combined value, sorted A–Z.
      */
     @GetMapping("/stats")
     @PreAuthorize("hasAuthority('LIBRARIAN')")

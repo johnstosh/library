@@ -60,6 +60,8 @@ The Data Management page displays real-time database statistics showing:
 
 These statistics are fetched from the `/api/import/stats` endpoint which returns actual database counts (not cached/paginated data from the frontend). The statistics are displayed in a grid format below the "Database Export/Import" header, providing a quick overview of the database contents before export. The same counts are used in the export filename.
 
+Literature and music each have a language breakdown under those totals. A title stored as `Latin, English` counts once toward Latin and once toward English. The chips are alphabetical. A blank language is shown as Unset and sorts with that word.
+
 ### Titles Availability (Data Management)
 
 The Data Management page (`/data-management`) includes a **Titles Availability** section with named counts from `GET /api/import/availability-stats`.
@@ -80,8 +82,8 @@ The Data Management page (`/data-management`) includes a **Titles Availability**
   "literatureCount": 280,
   "musicCount": 15,
   "artCount": 5,
-  "literatureByLanguage": [{ "language": "English", "count": 280 }],
-  "musicByLanguage": [{ "language": "Latin", "count": 12 }, { "language": "", "count": 3 }]
+  "literatureByLanguage": [{ "language": "English", "count": 278 }, { "language": "Latin", "count": 4 }],
+  "musicByLanguage": [{ "language": "English", "count": 2 }, { "language": "Latin", "count": 12 }, { "language": "", "count": 3 }]
 }
 ```
 

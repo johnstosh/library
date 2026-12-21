@@ -179,8 +179,15 @@ vi.mock('@/api/data-management', () => ({
       literatureCount: 6,
       musicCount: 3,
       artCount: 1,
-      literatureByLanguage: [{ language: 'English', count: 6 }],
-      musicByLanguage: [{ language: 'Latin', count: 2 }, { language: '', count: 1 }],
+      literatureByLanguage: [
+        { language: 'English', count: 6 },
+        { language: 'Latin', count: 2 },
+      ],
+      musicByLanguage: [
+        { language: 'German', count: 4 },
+        { language: 'Latin', count: 2 },
+        { language: '', count: 1 },
+      ],
     },
   }),
   usePhotoExportStats: () => ({
@@ -399,8 +406,16 @@ describe('DataManagementPage database statistics', () => {
     expect(screen.getByTestId('stat-literature')).toHaveTextContent('Literature')
     expect(screen.getByTestId('literature-by-language')).toHaveTextContent('English')
     expect(screen.getByTestId('literature-by-language')).toHaveTextContent('6')
+    expect(
+      screen.getAllByTestId('literature-by-language-row').map((row) => row.textContent),
+    ).toEqual(['English 6', 'Latin 2'])
     expect(screen.getByTestId('music-by-language')).toHaveTextContent('Latin')
     expect(screen.getByTestId('music-by-language')).toHaveTextContent('Unset')
+    expect(screen.getAllByTestId('music-by-language-row').map((row) => row.textContent)).toEqual([
+      'German 4',
+      'Latin 2',
+      'Unset 1',
+    ])
     expect(screen.getByTestId('stat-music')).toHaveTextContent('3')
     expect(screen.getByTestId('stat-music')).toHaveTextContent('Music')
     expect(screen.getByTestId('stat-art')).toHaveTextContent('1')

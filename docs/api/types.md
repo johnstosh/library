@@ -458,8 +458,8 @@ Enum constants are the Java names. Several filters also accept a lowercase key; 
 - `literatureCount` (`Long`) — Literature, including a null item type.
 - `musicCount` (`Long`)
 - `artCount` (`Long`)
-- `literatureByLanguage` (`List<LanguageCount>`) — Grouped by the stored language string. A blank `language` is unset.
-- `musicByLanguage` (`List<LanguageCount>`) — Grouped by the stored language string. A blank `language` is unset.
+- `literatureByLanguage` (`List<LanguageCount>`) — One row per language. `Latin, English` counts toward Latin and English. A blank `language` is unset. Sorted A–Z, with a blank language sorting as Unset.
+- `musicByLanguage` (`List<LanguageCount>`) — Same rules as `literatureByLanguage`.
 
 ## Date
 

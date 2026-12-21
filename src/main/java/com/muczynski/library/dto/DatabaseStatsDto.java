@@ -33,12 +33,20 @@ public class DatabaseStatsDto {
     private Long musicCount;
     /** Catalog titles whose item type is art. */
     private Long artCount;
-    /** Literature titles grouped by the stored language. Blank language is {@code ""}. */
+    /**
+     * Literature titles counted once for each language.
+     * {@code Latin, English} adds one to Latin and one to English.
+     * Names that differ only by case are one row. A blank language is {@code ""}.
+     * Sorted A–Z. A blank language sorts as Unset.
+     */
     private java.util.List<LanguageCount> literatureByLanguage = new java.util.ArrayList<>();
-    /** Music titles grouped by the stored language. Blank language is {@code ""}. */
+    /**
+     * Music titles counted once for each language, with the same rules as
+     * {@link #literatureByLanguage}.
+     */
     private java.util.List<LanguageCount> musicByLanguage = new java.util.ArrayList<>();
 
-    /** One language and how many titles use that exact stored value. */
+    /** One language and how many titles include it. A blank language is unset. */
     @Data
     @NoArgsConstructor
     @AllArgsConstructor

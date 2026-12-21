@@ -1785,8 +1785,10 @@ public class ImportService {
      * {@code priceCount} is unique books with at least one usable listing,
      * not the raw number of {@code book_price} rows.
      * Literature, music, and art counts split {@code bookCount}. A null item
-     * type counts as literature. Language breakdowns group by the stored
-     * string, so a combined value such as {@code Latin, English} is one row.
+     * type counts as literature. Language breakdowns count each language in a
+     * stored value, so {@code Latin, English} adds one to Latin and one to
+     * English. Names that differ only by case are one row. Rows are A–Z, and
+     * a blank language sorts as Unset.
      */
     @Transactional(readOnly = true)
     public DatabaseStatsDto getDatabaseStats() {
@@ -1808,7 +1810,7 @@ public class ImportService {
     }
 
     private static List<DatabaseStatsDto.LanguageCount> languageCounts(List<Object[]> rows, boolean literature) {
-        Map<String, Long> totals = new LinkedHashMap<>();
+        Map<String, LanguageTally> totals = new LinkedHashMap<>();
         if (rows != null) {
             for (Object[] row : rows) {
                 ItemType type = (ItemType) row[0];
@@ -1817,16 +1819,77 @@ public class ImportService {
                 if (literature ? !isLiterature : !isMusic) {
                     continue;
                 }
-                String language = row[1] == null ? "" : row[1].toString().trim();
                 long count = ((Number) row[2]).longValue();
-                totals.merge(language, count, Long::sum);
+                String stored = row[1] == null ? null : row[1].toString();
+                List<String> tokens = MusicLanguage.tokens(stored);
+                if (tokens.isEmpty()) {
+                    addLanguage(totals, "", count);
+                } else {
+                    for (String token : tokens) {
+                        addLanguage(totals, token, count);
+                    }
+                }
             }
         }
-        return totals.entrySet().stream()
-                .sorted(Comparator.<Map.Entry<String, Long>>comparingLong(Map.Entry::getValue).reversed()
-                        .thenComparing(Map.Entry::getKey, String.CASE_INSENSITIVE_ORDER))
-                .map(entry -> new DatabaseStatsDto.LanguageCount(entry.getKey(), entry.getValue()))
+        return totals.values().stream()
+                .sorted(Comparator.comparing(LanguageTally::sortKey, String.CASE_INSENSITIVE_ORDER))
+                .map(tally -> new DatabaseStatsDto.LanguageCount(tally.language(), tally.count()))
                 .toList();
+    }
+
+    private static void addLanguage(Map<String, LanguageTally> totals, String spelling, long count) {
+        String key = spelling.toLowerCase(Locale.ROOT);
+        totals.computeIfAbsent(key, ignored -> new LanguageTally()).add(spelling, count);
+    }
+
+    /** One language, merging spellings that differ only by case. */
+    private static final class LanguageTally {
+        private final Map<String, Long> spellings = new HashMap<>();
+        private long count;
+
+        private void add(String spelling, long amount) {
+            count += amount;
+            spellings.merge(spelling, amount, Long::sum);
+        }
+
+        private long count() {
+            return count;
+        }
+
+        /** Spelling used most often. Ties prefer mixed case, then an earlier capital. */
+        private String language() {
+            return spellings.entrySet().stream()
+                    .max(Comparator
+                            .comparingLong((Map.Entry<String, Long> entry) -> entry.getValue())
+                            .thenComparingInt(entry -> capitalizationRank(entry.getKey()))
+                            .thenComparing(Map.Entry::getKey, Comparator.reverseOrder()))
+                    .map(Map.Entry::getKey)
+                    .orElse("");
+        }
+
+        /** Blank sorts with the label the page shows for an unset language. */
+        private String sortKey() {
+            String name = language();
+            return name.isBlank() ? "Unset" : name;
+        }
+
+        private static int capitalizationRank(String spelling) {
+            boolean upper = false;
+            boolean lower = false;
+            for (int i = 0; i < spelling.length(); ) {
+                int codePoint = spelling.codePointAt(i);
+                if (Character.isUpperCase(codePoint)) {
+                    upper = true;
+                } else if (Character.isLowerCase(codePoint)) {
+                    lower = true;
+                }
+                i += Character.charCount(codePoint);
+            }
+            if (upper && lower) {
+                return 2;
+            }
+            return upper ? 1 : 0;
+        }
     }
 
     /**
