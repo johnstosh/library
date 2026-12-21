@@ -4,6 +4,7 @@
 package com.muczynski.library.dto;
 
 import com.muczynski.library.domain.BookCoverType;
+import com.muczynski.library.domain.ItemType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,6 +12,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -21,6 +23,10 @@ public class BookPriceDto {
     private Long bookId;
     private String bookTitle;
     private String author;
+    /** Catalog item type of the priced title. Null when the price has no book. */
+    private ItemType itemType;
+    private List<String> massPart;
+    private List<String> liturgicalSeason;
     private Long sellerId;
     private String sellerName;
     private BookCoverType cover;

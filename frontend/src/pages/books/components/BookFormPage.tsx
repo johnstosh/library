@@ -103,6 +103,11 @@ function musicFormFrom(book?: BookDto) {
   }
 }
 
+function authorIdForSave(authorId: string): number | undefined {
+  const parsed = Number.parseInt(authorId, 10)
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined
+}
+
 function musicPayload(form: ReturnType<typeof emptyMusicForm>) {
   const lists = Object.fromEntries(
     MUSIC_TEXT_FIELDS.map((field) => [field.key, linesToTitles(form[field.key])]),
@@ -959,8 +964,9 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
     setSuccessMessage('')
     setPendingError(null)
 
-    if (!formData.title || !formData.authorId || !formData.branchId) {
-      setError('Title, Author, and Library are required')
+    const authorOptional = formData.itemType === ItemType.MUSIC
+    if (!formData.title || !formData.branchId || (!authorOptional && !formData.authorId)) {
+      setError(authorOptional ? 'Title and Library are required' : 'Title, Author, and Library are required')
       return
     }
 
@@ -1009,7 +1015,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
       desireToPurchase: formData.desireToPurchase,
       language: formData.language.trim(),
       ...musicPayload(formData),
-      authorId: parseInt(formData.authorId),
+      authorId: authorIdForSave(formData.authorId),
       libraryId: parseInt(formData.branchId),
       tagsList: standardGenresFrom(formData.tagsList),
       dateAddedToLibrary: formData.dateAddedToLibrary || undefined,
@@ -1343,7 +1349,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
               <AuthorCombobox
                 value={formData.authorId}
                 onChange={(value) => handleFieldChange('authorId', value)}
-                required
+                required={formData.itemType !== ItemType.MUSIC}
                 data-test="book-author"
               />
             </div>
@@ -2312,7 +2318,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
                 mainCharacterSex: formData.mainCharacterSex || undefined,
                 desireToPurchase: formData.desireToPurchase,
                 ...musicPayload(formData),
-                authorId: parseInt(formData.authorId),
+                authorId: authorIdForSave(formData.authorId),
                 libraryId: parseInt(formData.branchId),
                 tagsList: standardGenresFrom(formData.tagsList),
                 dateAddedToLibrary: formData.dateAddedToLibrary || undefined,

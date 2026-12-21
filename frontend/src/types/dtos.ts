@@ -222,6 +222,9 @@ export interface BookPriceDto {
   bookId: number
   bookTitle?: string
   author?: string
+  itemType?: ItemType
+  massPart?: string[]
+  liturgicalSeason?: string[]
   sellerId?: number | null
   sellerName?: string | null
   cover: BookCoverType

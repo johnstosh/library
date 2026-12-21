@@ -44,6 +44,24 @@ const { searchResult, librarianState, searchCalls } = vi.hoisted(() => {
       lastModified: '2026-01-01T00:00:00',
       readingDifficulty: 'children',
     },
+    {
+      id: 12,
+      title: 'Kyrie Eleison',
+      itemType: 'music',
+      status: 'ACTIVE',
+      lastModified: '2026-01-01T00:00:00',
+      readingDifficulty: 'children',
+      massPart: ['Kyrie'],
+      liturgicalSeason: ['Lent'],
+    },
+    {
+      id: 13,
+      title: 'Untitled Chant',
+      itemType: 'music',
+      status: 'ACTIVE',
+      lastModified: '2026-01-01T00:00:00',
+      readingDifficulty: 'demanding',
+    },
   ]
   const authors: AuthorDto[] = [
     {
@@ -206,6 +224,11 @@ describe('SearchPage covers', () => {
     const anonymous = screen.getByTestId('book-result-11')
     expect(anonymous).toHaveTextContent('Children — kids / read-aloud')
     expect(anonymous).not.toHaveTextContent(/\bby\b/)
+    expect(screen.getByTestId('book-result-reading-difficulty-12')).toHaveTextContent(
+      'Mass part: Kyrie · Liturgical season: Lent',
+    )
+    expect(screen.getByTestId('book-result-reading-difficulty-12')).not.toHaveTextContent('Children')
+    expect(screen.queryByTestId('book-result-reading-difficulty-13')).not.toBeInTheDocument()
   })
 
   it('shows a Grokipedia link next to the author when the author has a URL', () => {

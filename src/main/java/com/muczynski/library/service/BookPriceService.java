@@ -9,6 +9,8 @@ import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.BookListing;
 import com.muczynski.library.domain.BookPrice;
+import com.muczynski.library.domain.CatalogTextLists;
+import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.dto.BookPriceDto;
 import com.muczynski.library.dto.BookPriceLookupResultDto;
 import com.muczynski.library.dto.BookSummaryDto;
@@ -798,6 +800,9 @@ public class BookPriceService {
                 .bookId(book != null ? book.getId() : null)
                 .bookTitle(book != null ? book.getTitle() : null)
                 .author(author)
+                .itemType(book != null ? ItemType.orLiterature(book.getItemType()) : null)
+                .massPart(book != null ? CatalogTextLists.copy(book.getMassPart()) : null)
+                .liturgicalSeason(book != null ? CatalogTextLists.copy(book.getLiturgicalSeason()) : null)
                 .sellerId(price.getSeller() != null ? price.getSeller().getId() : null)
                 .sellerName(price.getSeller() != null ? price.getSeller().getName() : null)
                 .cover(price.getCover())

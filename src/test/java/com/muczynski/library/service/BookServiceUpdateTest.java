@@ -3,6 +3,8 @@
  */
 package com.muczynski.library.service;
 
+import com.muczynski.library.domain.Author;
+import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.Title;
 import com.muczynski.library.dto.BookDto;
 import com.muczynski.library.mapper.BookMapper;
@@ -170,5 +172,55 @@ class BookServiceUpdateTest {
         assertNull(saved.getValue().getAclaEbookAvailable());
         assertEquals(Boolean.TRUE, saved.getValue().getWccPaperAvailable());
         assertEquals(Boolean.TRUE, saved.getValue().getMsuPaperAvailable());
+    }
+
+    @Test
+    void updateBook_clearsAuthorWhenMusicOmitsAuthor() {
+        Author author = new Author();
+        author.setName("Plainchant");
+        Title book = new Title();
+        book.setId(1L);
+        book.setTitle("Kyrie");
+        book.setAuthor(author);
+        book.setItemType(ItemType.MUSIC);
+
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+        when(bookRepository.existsByTitle("Kyrie")).thenReturn(false);
+        when(bookRepository.save(any(Title.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(bookMapper.toDto(any(Title.class))).thenReturn(new BookDto());
+
+        BookDto incoming = new BookDto();
+        incoming.setTitle("Kyrie");
+        incoming.setItemType(ItemType.MUSIC);
+
+        bookService.updateBook(1L, incoming);
+
+        ArgumentCaptor<Title> saved = ArgumentCaptor.forClass(Title.class);
+        verify(bookRepository).save(saved.capture());
+        assertNull(saved.getValue().getAuthor());
+    }
+
+    @Test
+    void updateBook_keepsAuthorWhenANonMusicEditOmitsAuthor() {
+        Author author = new Author();
+        author.setName("Augustine");
+        Title book = new Title();
+        book.setId(1L);
+        book.setTitle("Confessions");
+        book.setAuthor(author);
+
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+        when(bookRepository.existsByTitle("Confessions")).thenReturn(false);
+        when(bookRepository.save(any(Title.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(bookMapper.toDto(any(Title.class))).thenReturn(new BookDto());
+
+        BookDto incoming = new BookDto();
+        incoming.setTitle("Confessions");
+
+        bookService.updateBook(1L, incoming);
+
+        ArgumentCaptor<Title> saved = ArgumentCaptor.forClass(Title.class);
+        verify(bookRepository).save(saved.capture());
+        assertEquals(author, saved.getValue().getAuthor());
     }
 }

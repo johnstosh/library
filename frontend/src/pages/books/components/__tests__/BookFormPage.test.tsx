@@ -332,6 +332,42 @@ describe('BookFormPage availability checkboxes', () => {
   })
 })
 
+describe('BookFormPage music author', () => {
+  it('saves a music title that has no author', async () => {
+    mocks.updateBook.mockResolvedValue(editedBook)
+    renderForm({
+      book: {
+        ...editedBook,
+        itemType: 'music',
+        authorId: undefined,
+      },
+    })
+
+    fireEvent.click(screen.getByTestId('book-form-submit'))
+
+    await waitFor(() => {
+      expect(mocks.updateBook).toHaveBeenCalledTimes(1)
+    })
+    expect(mocks.updateBook.mock.calls[0][0].book.authorId).toBeUndefined()
+    expect(mocks.updateBook.mock.calls[0][0].book.itemType).toBe('music')
+    expect(screen.queryByText('Title, Author, and Library are required')).not.toBeInTheDocument()
+  })
+
+  it('still requires an author for literature', () => {
+    renderForm({
+      book: {
+        ...editedBook,
+        authorId: undefined,
+      },
+    })
+
+    fireEvent.click(screen.getByTestId('book-form-submit'))
+
+    expect(screen.getByText('Title, Author, and Library are required')).toBeInTheDocument()
+    expect(mocks.updateBook).not.toHaveBeenCalled()
+  })
+})
+
 describe('BookFormPage music fields', () => {
   it('sends literature by default and shows music lines after Music is chosen', async () => {
     mocks.updateBook.mockResolvedValue(editedBook)

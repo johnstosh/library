@@ -2,7 +2,9 @@
 import { DataTable } from '@/components/table/DataTable'
 import type { Column } from '@/components/table/DataTable'
 import { EntityLink } from '@/components/ui/EntityLink'
+import { CatalogPreviewLine } from '@/pages/books/components/CatalogPreviewLine'
 import type { BookPriceDto } from '@/types/dtos'
+import { isMusicItem } from '@/utils/catalogPreview'
 import { formatDateTime, formatUsd } from '@/utils/formatters'
 import { coverAbbrev, coverLabel } from '@/utils/priceFilters'
 
@@ -57,6 +59,9 @@ export function PriceTable({ prices, isLoading }: PriceTableProps) {
             {price.bookTitle ?? 'Unknown title'}
           </EntityLink>
           {price.author && <div className="text-sm text-gray-500">{price.author}</div>}
+          {isMusicItem(price.itemType) && (
+            <CatalogPreviewLine book={price} testId={`price-catalog-preview-${price.id}`} />
+          )}
         </div>
       ),
       width: `${BOOK_WIDTH}%`,

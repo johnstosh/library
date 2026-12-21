@@ -10,6 +10,7 @@ import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.BookListing;
 import com.muczynski.library.domain.BookPrice;
+import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.dto.BookPriceDto;
 import com.muczynski.library.dto.BookPriceLookupResultDto;
 import com.muczynski.library.exception.AbeBooksHttpException;
@@ -504,6 +505,25 @@ class BookPriceServiceTest {
         assertEquals(new BigDecimal("4.86"), result.getHardcover().getPriceDollars());
         assertEquals(AdditionalShippingSource.UNKNOWN, stored[0].getAdditionalShippingSource());
         assertNull(stored[0].getRatesLookedUpAt());
+    }
+
+    @Test
+    void toDto_copiesMusicPreviewFieldsFromTheBook() {
+        Title book = book("Kyrie Eleison", "Plainchant");
+        book.setItemType(ItemType.MUSIC);
+        book.setMassPart(java.util.List.of("Kyrie"));
+        book.setLiturgicalSeason(java.util.List.of("Advent"));
+        BookPrice price = new BookPrice();
+        price.setId(4L);
+        price.setBook(book);
+        price.setCover(BookCoverType.OTHER);
+
+        BookPriceDto dto = bookPriceService.toDto(price);
+
+        assertEquals(ItemType.MUSIC, dto.getItemType());
+        assertEquals(java.util.List.of("Kyrie"), dto.getMassPart());
+        assertEquals(java.util.List.of("Advent"), dto.getLiturgicalSeason());
+        assertEquals("Plainchant", dto.getAuthor());
     }
 
     private static Title book(String title, String authorName) {

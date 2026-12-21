@@ -56,5 +56,34 @@ describe('PriceTable column widths', () => {
     expect(screen.getByTestId('price-total-11')).toHaveTextContent('$4.86')
     expect(screen.getByText('+ $0.00')).toBeInTheDocument()
     expect(screen.getByText('9/10/26')).toHaveAttribute('title', formatDateTime(lookedUpAt))
+    expect(screen.queryByTestId('price-catalog-preview-11')).not.toBeInTheDocument()
+  })
+
+  it('shows mass part and liturgical season for a music title', () => {
+    renderTable([
+      {
+        ...price,
+        id: 20,
+        bookTitle: 'Kyrie Eleison',
+        author: undefined,
+        itemType: 'music',
+        massPart: ['Kyrie'],
+        liturgicalSeason: ['Advent', 'Lent'],
+      },
+      {
+        ...price,
+        id: 21,
+        bookTitle: 'Untitled Chant',
+        itemType: 'music',
+        massPart: [],
+        liturgicalSeason: [],
+      },
+    ])
+
+    expect(screen.getByTestId('price-catalog-preview-20')).toHaveTextContent(
+      'Mass part: Kyrie · Liturgical season: Advent, Lent',
+    )
+    expect(screen.queryByTestId('price-catalog-preview-21')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Unset/)).not.toBeInTheDocument()
   })
 })

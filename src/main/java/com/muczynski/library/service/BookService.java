@@ -11,6 +11,7 @@ import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.FeastMonthDayConverter;
 import com.muczynski.library.domain.BookStatus;
+import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.Library;
 import com.muczynski.library.domain.Photo;
 import com.muczynski.library.domain.ReadingDifficulty;
@@ -377,6 +378,8 @@ public class BookService {
         book.setDesireToPurchase(bookDto.getDesireToPurchase());
         if (bookDto.getAuthorId() != null) {
             book.setAuthor(authorRepository.findById(bookDto.getAuthorId()).orElseThrow(() -> new LibraryException("Author not found: " + bookDto.getAuthorId())));
+        } else if (bookDto.getItemType() == ItemType.MUSIC) {
+            book.setAuthor(null);
         }
         if (bookDto.getLibraryId() != null) {
             book.setLibrary(branchRepository.findById(bookDto.getLibraryId()).orElseThrow(() -> new LibraryException("Library not found: " + bookDto.getLibraryId())));

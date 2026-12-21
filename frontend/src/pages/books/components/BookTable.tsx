@@ -10,8 +10,8 @@ import { useDeleteBook } from '@/api/books'
 import { formatBookStatus, truncate, formatDateTime, parseSpaceSeparatedUrls, grokipediaUrls, extractDomain, isFreeAudioUrl } from '@/utils/formatters'
 import { formatBookLabel } from './BookLabelFilters'
 import { bookBindingDisplay } from '@/utils/bookBinding'
-import { readingDifficultyLabel } from '@/utils/readingDifficulty'
 import { BookAuthorLine } from './BookAuthorLine'
+import { CatalogPreviewLine } from './CatalogPreviewLine'
 import type { BookDto } from '@/types/dtos'
 import { useToast } from '@/hooks/useToast'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -96,9 +96,7 @@ export function BookTable({
             truncateAt={40}
             stopPropagation
           />
-          <div className="text-sm text-gray-500" data-test={`book-reading-difficulty-${book.id}`}>
-            {readingDifficultyLabel(book.readingDifficulty)}
-          </div>
+          <CatalogPreviewLine book={book} testId={`book-reading-difficulty-${book.id}`} />
           <div className="text-sm text-gray-500" data-test={`book-binding-${book.id}`}>
             {bookBindingDisplay(book)}
           </div>
@@ -279,9 +277,7 @@ export function BookTable({
                     grokipediaTestId={`book-author-grokipedia-${book.id}`}
                     stopPropagation
                   />
-                  <div className="text-sm text-gray-500" data-test={`book-reading-difficulty-${book.id}`}>
-                    {readingDifficultyLabel(book.readingDifficulty)}
-                  </div>
+                  <CatalogPreviewLine book={book} testId={`book-reading-difficulty-${book.id}`} />
                   <div className="text-sm text-gray-500" data-test={`book-binding-${book.id}`}>
                     {bookBindingDisplay(book)}
                   </div>

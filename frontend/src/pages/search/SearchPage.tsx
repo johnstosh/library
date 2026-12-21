@@ -7,6 +7,7 @@ import { Spinner } from '@/components/progress/Spinner'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { useSearch, type SearchFilters } from '@/api/search'
 import { BookFilters } from '@/pages/books/components/BookFilters'
+import { CatalogPreviewLine } from '@/pages/books/components/CatalogPreviewLine'
 import { BookLabelFilters } from '@/pages/books/components/BookLabelFilters'
 import { ItemTypeFilters } from '@/pages/books/components/ItemTypeFilters'
 import { LanguageFilters } from '@/pages/books/components/LanguageFilters'
@@ -35,7 +36,7 @@ import {
 } from '@/utils/bookFilterParams'
 import { bookBindingDisplay } from '@/utils/bookBinding'
 import { itemTypesFromSearchParams } from '@/utils/itemType'
-import { readingDifficultiesFromSearchParams, readingDifficultyLabel } from '@/utils/readingDifficulty'
+import { readingDifficultiesFromSearchParams } from '@/utils/readingDifficulty'
 import {
   bookStatusesFromSearchParams,
   type BookStatusFilter,
@@ -563,9 +564,11 @@ function BookResult({ book, isLibrarian }: BookResultProps) {
                 grokipediaTestId={`book-result-author-grokipedia-${book.id}`}
                 className="text-gray-600 mt-1 flex items-center gap-1 flex-wrap"
               />
-              <div className="text-sm text-gray-500 mt-1" data-test={`book-result-reading-difficulty-${book.id}`}>
-                {readingDifficultyLabel(book.readingDifficulty)}
-              </div>
+              <CatalogPreviewLine
+                book={book}
+                testId={`book-result-reading-difficulty-${book.id}`}
+                className="text-sm text-gray-500 mt-1"
+              />
               <div className="text-sm text-gray-500" data-test={`book-result-binding-${book.id}`}>
                 {bookBindingDisplay(book)}
               </div>
