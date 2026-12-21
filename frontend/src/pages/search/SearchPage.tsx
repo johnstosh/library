@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { useSearch, type SearchFilters } from '@/api/search'
 import { BookFilters } from '@/pages/books/components/BookFilters'
 import { BookLabelFilters } from '@/pages/books/components/BookLabelFilters'
+import { ItemTypeFilters } from '@/pages/books/components/ItemTypeFilters'
 import { LanguageFilters } from '@/pages/books/components/LanguageFilters'
 import { ReadingDifficultyFilters } from '@/pages/books/components/ReadingDifficultyFilters'
 import { useBookLanguages } from '@/api/languages'
@@ -33,6 +34,7 @@ import {
   pageFromSearchParams,
 } from '@/utils/bookFilterParams'
 import { bookBindingDisplay } from '@/utils/bookBinding'
+import { itemTypesFromSearchParams } from '@/utils/itemType'
 import { readingDifficultiesFromSearchParams, readingDifficultyLabel } from '@/utils/readingDifficulty'
 import {
   bookStatusesFromSearchParams,
@@ -40,7 +42,7 @@ import {
 } from '@/utils/bookStatus'
 import { FavoriteListFilters } from '@/pages/books/components/FavoriteListFilters'
 import { favoriteListChips, useFavoriteSummary } from '@/api/favorites'
-import type { ReadingDifficulty } from '@/types/enums'
+import type { ItemType, ReadingDifficulty } from '@/types/enums'
 import { formatBookStatus, parseSpaceSeparatedUrls, grokipediaUrls, extractDomain, isFreeAudioUrl } from '@/utils/formatters'
 import { PiMagnifyingGlass, PiBook, PiBooks, PiUser } from 'react-icons/pi'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -61,6 +63,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { useToast } from '@/hooks/useToast'
 import { PageCard } from '@/components/ui/PageCard'
 import { CoverThumbnail } from '@/components/ui/CoverThumbnail'
+import { BookAuthorLine } from '@/pages/books/components/BookAuthorLine'
 import { FavoriteStar } from '@/components/favorites/FavoriteStar'
 import { TransientFetchErrorBanner } from '@/components/ui/TransientFetchErrorBanner'
 import { useQueryClient } from '@tanstack/react-query'
@@ -86,6 +89,7 @@ export function SearchPage() {
   )
   const selectedLabels = labelsFromSearchParams(searchParams)
   const selectedDifficulties = readingDifficultiesFromSearchParams(searchParams)
+  const selectedItemTypes = itemTypesFromSearchParams(searchParams)
   const selectedStatuses = bookStatusesFromSearchParams(searchParams)
   const selectedLanguages = languagesFromSearchParams(searchParams)
   const { data: languageOptions = [] } = useBookLanguages()
@@ -108,6 +112,7 @@ export function SearchPage() {
     isAnyChipActive(filters)
     || selectedLabels.length > 0
     || selectedDifficulties.length > 0
+    || selectedItemTypes.length > 0
     || selectedStatuses.length > 0
     || selectedLanguages.length > 0
     || selectedFavoriteLists.length > 0
@@ -129,12 +134,14 @@ export function SearchPage() {
     libraryCheckedOlderDays,
     libraryLookupError,
     selectedLanguages,
+    selectedItemTypes,
   )
 
   const writeUrl = (next: {
     chips?: SearchFilters
     labels?: string[]
     readingDifficulties?: string[]
+    itemTypes?: string[]
     statuses?: string[]
     languages?: string[]
     favoriteLists?: string[]
@@ -153,6 +160,7 @@ export function SearchPage() {
           chips: next.chips ?? filters,
           labels: next.labels ?? selectedLabels,
           readingDifficulties: next.readingDifficulties ?? selectedDifficulties,
+          itemTypes: next.itemTypes ?? selectedItemTypes,
           statuses: next.statuses ?? selectedStatuses,
           languages: next.languages ?? selectedLanguages,
           favoriteLists: next.favoriteLists ?? selectedFavoriteLists,
@@ -235,6 +243,7 @@ export function SearchPage() {
     chips: filters,
     labels: selectedLabels,
     readingDifficulties: selectedDifficulties,
+    itemTypes: selectedItemTypes,
     statuses: selectedStatuses,
     languages: selectedLanguages,
     favoriteLists: selectedFavoriteLists,
@@ -325,6 +334,16 @@ export function SearchPage() {
             selected={selectedStatuses}
             onToggle={handleToggleStatus}
             onClear={handleClearStatuses}
+          />
+          <ItemTypeFilters
+            selected={selectedItemTypes}
+            onToggle={(value: ItemType) => {
+              const next = selectedItemTypes.includes(value)
+                ? selectedItemTypes.filter((item) => item !== value)
+                : [...selectedItemTypes, value]
+              writeUrl({ itemTypes: next })
+            }}
+            onClear={() => writeUrl({ itemTypes: [] })}
           />
           <LanguageFilters
             options={languageOptions}
@@ -538,29 +557,12 @@ function BookResult({ book, isLibrarian }: BookResultProps) {
                   {book.title}
                 </EntityLink>
               </h3>
-              <p className="text-gray-600 mt-1 flex items-center gap-1 flex-wrap">
-                <span>
-                  by{' '}
-                  {book.authorId ? (
-                    <EntityLink to={`/authors/${book.authorId}`} data-test={`book-result-author-name-${book.id}`}>
-                      {book.author}
-                    </EntityLink>
-                  ) : (
-                    book.author
-                  )}
-                </span>
-                {grokipediaUrls(book.authorGrokipediaUrl).map((url, index) => (
-                  <IconButton
-                    key={url}
-                    href={url}
-                    icon={<GrokipediaIcon />}
-                    label={`View ${book.author} on Grokipedia`}
-                    tone="warning"
-                    data-test={index === 0 ? `book-result-author-grokipedia-${book.id}` : `book-result-author-grokipedia-${book.id}-${index}`}
-                    className="!p-0.5"
-                  />
-                ))}
-              </p>
+              <BookAuthorLine
+                book={book}
+                linkTestId={`book-result-author-name-${book.id}`}
+                grokipediaTestId={`book-result-author-grokipedia-${book.id}`}
+                className="text-gray-600 mt-1 flex items-center gap-1 flex-wrap"
+              />
               <div className="text-sm text-gray-500 mt-1" data-test={`book-result-reading-difficulty-${book.id}`}>
                 {readingDifficultyLabel(book.readingDifficulty)}
               </div>

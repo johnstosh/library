@@ -45,6 +45,13 @@ const books: BookDto[] = [
     electronicResource: true,
     binding: 'UNKNOWN',
   },
+  {
+    id: 10,
+    title: 'Untitled Hymn',
+    author: '   ',
+    status: 'ACTIVE',
+    lastModified: '2026-01-01T00:00:00',
+  },
 ]
 
 function renderTable() {
@@ -69,8 +76,11 @@ describe('BookTable title column', () => {
 
     expect(screen.getByTestId('book-title-link-1')).toHaveTextContent('Summa Theologica')
     expect(screen.getByTestId('book-author-link-1')).toHaveTextContent('Thomas Aquinas')
-    expect(screen.getByTestId('book-reading-difficulty-1')).toHaveTextContent('Demanding')
-    expect(screen.getByTestId('book-reading-difficulty-8')).toHaveTextContent('Unset')
+    expect(screen.getByTestId('book-title-link-1').parentElement).toHaveTextContent('by')
+    expect(screen.getByTestId('book-reading-difficulty-1')).toHaveTextContent(
+      'Demanding — serious study; guide recommended',
+    )
+    expect(screen.getByTestId('book-reading-difficulty-8')).toHaveTextContent('Unset — not yet reviewed')
     expect(screen.getByTestId('book-binding-1')).toHaveTextContent('Unknown')
     expect(screen.getByTestId('book-binding-8')).toHaveTextContent('Unknown')
     // electronic resource book shows special label (updated in BookTable via bookBindingDisplay)
@@ -83,6 +93,13 @@ describe('BookTable title column', () => {
     const authorLink = screen.getByTestId('book-author-grokipedia-1')
     expect(authorLink).toHaveAttribute('href', 'https://grokipedia.com/page/Thomas_Aquinas')
     expect(screen.queryByTestId('book-author-grokipedia-8')).not.toBeInTheDocument()
+  })
+
+  it('skips the by credit when the author is blank', () => {
+    renderTable()
+
+    expect(screen.queryByTestId('book-author-link-10')).not.toBeInTheDocument()
+    expect(screen.getByTestId('book-title-link-10').parentElement).not.toHaveTextContent(/\bby\b/)
   })
 })
 

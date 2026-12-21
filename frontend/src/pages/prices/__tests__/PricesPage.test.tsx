@@ -160,7 +160,10 @@ const { prices, books, filterBooks, priceHooks } = vi.hoisted(() => {
       fetching: false,
       loadMore: vi.fn(),
       total: null as number | null,
-      filters: undefined as { chips?: { withoutGenres?: boolean } } | undefined,
+      filters: undefined as {
+        chips?: { withoutGenres?: boolean }
+        itemTypes?: readonly string[]
+      } | undefined,
     },
   }
 })
@@ -387,6 +390,25 @@ describe('PricesPage', () => {
     expect(screen.getByTestId('price-stats-over-20')).toHaveTextContent('0')
     expect(screen.getByTestId('price-stats-total-books')).toHaveTextContent('1')
     expect(screen.getByTestId('price-stats-without-prices')).toHaveTextContent('0')
+  })
+
+  it('filters by item type and copies it to Titles', async () => {
+    renderPrices('/prices?itemType=music')
+    expect(screen.getByTestId('item-type-filter-music')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('item-type-filters')).toHaveTextContent('Item type')
+    expect(priceHooks.filters?.itemTypes).toEqual(['music'])
+
+    fireEvent.click(screen.getByTestId('item-type-filter-art'))
+
+    await waitFor(() => {
+      const params = new URLSearchParams(screen.getByTestId('location').textContent?.split('?')[1])
+      expect(params.get('itemType')).toBe('music,art')
+    })
+    expect(screen.getByTestId('open-in-books')).toHaveAttribute(
+      'href',
+      expect.stringContaining('itemType=music'),
+    )
+    expect(screen.getByTestId('open-in-books').getAttribute('href')).toContain('art')
   })
 
   it('filters by Desire to Purchase like Reading Difficulty', () => {

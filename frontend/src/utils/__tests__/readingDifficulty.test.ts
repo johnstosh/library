@@ -25,11 +25,11 @@ describe('normalizeReadingDifficulty', () => {
 })
 
 describe('readingDifficultyLabel', () => {
-  it('returns the chip label, treating blank values as Unset', () => {
-    expect(readingDifficultyLabel('children')).toBe('Children')
-    expect(readingDifficultyLabel('demanding')).toBe('Demanding')
-    expect(readingDifficultyLabel(null)).toBe('Unset')
-    expect(readingDifficultyLabel('')).toBe('Unset')
+  it('returns the editor wording, treating blank values as Unset', () => {
+    expect(readingDifficultyLabel('children')).toBe('Children — kids / read-aloud')
+    expect(readingDifficultyLabel('demanding')).toBe('Demanding — serious study; guide recommended')
+    expect(readingDifficultyLabel(null)).toBe('Unset — not yet reviewed')
+    expect(readingDifficultyLabel('')).toBe('Unset — not yet reviewed')
   })
 })
 

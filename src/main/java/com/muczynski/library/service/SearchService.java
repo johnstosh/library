@@ -6,6 +6,7 @@ package com.muczynski.library.service;
 import com.muczynski.library.domain.Author;
 import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatusFilter;
+import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.ReadingDifficulty;
 import com.muczynski.library.dto.AuthorDto;
 import com.muczynski.library.dto.BookDto;
@@ -150,7 +151,7 @@ public class SearchService {
                 filterWithoutMsuAudio, filterWithoutMsuBook, filterWithoutMsuEbook,
                 labels, statusFilters, readingDifficulties, userId, favoriteLists,
                 null, CatalogFilterService.DEFAULT_LIBRARY_CHECKED_OLDER_DAYS, null,
-                java.util.List.of(), false);
+                java.util.List.of(), false, null);
     }
 
     /**
@@ -161,6 +162,9 @@ public class SearchService {
      * below 1 uses 90. {@code libraryLookupError} is the same library codes and
      * keeps titles whose stored message for that library starts with
      * {@code Error:}. Not-held and not-ready messages stay out.
+     * {@code itemTypes} limits titles to those types. Literature also matches a
+     * null stored type. Null or empty means every item type. A selected item
+     * type switches authors to authors of matching titles.
      */
     @Transactional(readOnly = true)
     public SearchResponseDto search(String query, int bookPageNumber, int authorPageNumber, int size,
@@ -190,13 +194,15 @@ public class SearchService {
             int libraryCheckedOlderDays,
             String libraryLookupError,
             java.util.List<String> languages,
-            boolean languageUnset) {
+            boolean languageUnset,
+            List<ItemType> itemTypes) {
 
         String trimmedQuery = (query == null) ? "" : query.trim();
         Pageable bookPageable = PageRequest.of(bookPageNumber, size);
         Pageable authorPageable = PageRequest.of(authorPageNumber, size);
         boolean hasLabels = labels != null && !labels.isEmpty();
         boolean hasReadingDifficulties = readingDifficulties != null && !readingDifficulties.isEmpty();
+        boolean hasItemTypes = itemTypes != null && !itemTypes.isEmpty();
 
         boolean hasFavoriteLists = userId != null && favoriteLists != null && !favoriteLists.isEmpty();
         FavoriteService.FavoriteIdSets favoriteIds = hasFavoriteLists
@@ -254,6 +260,7 @@ public class SearchService {
         filter.labels = hasLabels ? labels : List.of();
         filter.statuses = statuses;
         filter.readingDifficulties = hasReadingDifficulties ? readingDifficulties : List.of();
+        filter.itemTypes = hasItemTypes ? itemTypes : List.of();
         filter.favoriteBooks = hasFavoriteLists;
         filter.favoriteBookIds = favoriteBookIds;
         filter.favoriteAuthors = hasFavoriteLists;
@@ -297,7 +304,7 @@ public class SearchService {
                 || filter.libraryLookupError != null
                 || !filter.languages.isEmpty()
                 || filter.languageUnset
-                || hasLabels || hasReadingDifficulties;
+                || hasLabels || hasReadingDifficulties || hasItemTypes;
         Page<Author> authorPage;
         if (hasBookFilters) {
             authorPage = catalogCriteria.searchAuthorsOfMatchingBooks(filter, authorPageable);

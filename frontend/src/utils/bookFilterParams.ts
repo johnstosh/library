@@ -251,11 +251,9 @@ export function bookFilterParamsForUrl(
   if (bindings.length > 0) {
     params.binding = bindings.join(',')
   }
-  if (mode === 'books') {
-    const itemTypes = state.itemTypes ?? []
-    if (itemTypes.length > 0) {
-      params.itemType = itemTypes.join(',')
-    }
+  const itemTypes = state.itemTypes ?? []
+  if (itemTypes.length > 0) {
+    params.itemType = itemTypes.join(',')
   }
   const languages = state.languages ?? []
   if (languages.length > 0) {

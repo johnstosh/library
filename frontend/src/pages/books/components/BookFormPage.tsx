@@ -38,6 +38,7 @@ import type { BookDto, CatalogMatchRef, GenreLookupResultDto, PublicLibrary, Rej
 import { BookCoverType, BookStatus, ItemType, MainCharacterSex, ReadingDifficulty } from '@/types/enums'
 import { BOOK_BINDING_FILTER_LABELS, BOOK_BINDING_FILTER_VALUES } from '@/utils/bookBinding'
 import { DESIRE_TO_PURCHASE_LABELS } from '@/utils/desireToPurchase'
+import { READING_DIFFICULTY_FILTER_VALUES, readingDifficultyLabel } from '@/utils/readingDifficulty'
 import { PiCopy, PiFilePdf, PiBookOpen, PiCamera, PiTrash, PiHeadphones, PiGraduationCap } from 'react-icons/pi'
 import { AclaIcon, AiIcon, AuthorIcon, GrokipediaIcon, LocIcon, MsuIcon, WccIcon } from '@/components/ui/Icons'
 import { IconButton } from '@/components/ui/IconButton'
@@ -127,14 +128,10 @@ interface BookFormPageProps {
   onCancel: () => void
 }
 
-const readingDifficultyOptions = [
-  { value: ReadingDifficulty.CHILDREN, label: 'Children — kids / read-aloud' },
-  { value: ReadingDifficulty.ACCESSIBLE, label: 'Accessible — clear for teens & adults' },
-  { value: ReadingDifficulty.MODERATE, label: 'Moderate — takes patience; notes help' },
-  { value: ReadingDifficulty.DEMANDING, label: 'Demanding — serious study; guide recommended' },
-  { value: ReadingDifficulty.ADVANCED, label: 'Advanced — steep; best with direction' },
-  { value: ReadingDifficulty.UNSET, label: 'Unset — not yet reviewed' },
-]
+const readingDifficultyOptions = READING_DIFFICULTY_FILTER_VALUES.map((value) => ({
+  value,
+  label: readingDifficultyLabel(value),
+}))
 
 const bindingOptions = BOOK_BINDING_FILTER_VALUES.map((value) => ({
   value,

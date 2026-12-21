@@ -6,6 +6,7 @@ package com.muczynski.library.service;
 import com.muczynski.library.domain.Author;
 import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatusFilter;
+import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.ReadingDifficulty;
 import com.muczynski.library.dto.AuthorDto;
 import com.muczynski.library.dto.BookDto;
@@ -659,6 +660,27 @@ class SearchServiceTest {
     }
 
     @Test
+    void searchWithItemType_passesListAndSwitchesAuthorsToMatchingBooks() {
+        String query = "test";
+        int page = 0, size = 20;
+        Pageable pageable = PageRequest.of(page, size);
+        List<ItemType> itemTypes = List.of(ItemType.MUSIC, ItemType.LITERATURE);
+
+        stubBooks(emptyBookPage(pageable));
+        stubAuthorsOfBooks(emptyAuthorPage(pageable));
+
+        SearchResponseDto result = searchService.search(query, page, page, size, false, false, false, false,
+                false, false, false, false, false, false, false,
+                false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+                null, null, null, null, null, null, 90, null, null, false, itemTypes);
+
+        assertNotNull(result);
+        assertEquals(itemTypes, capturedBookFilter().itemTypes);
+        verify(catalogCriteria).searchAuthorsOfMatchingBooks(any(), any());
+        verify(catalogCriteria, never()).searchAuthorsByName(any(), any());
+    }
+
+    @Test
     void searchWithLibraryLookupError_switchesAuthorsToMatchingBooks() {
         String query = "test";
         int page = 0, size = 20;
@@ -670,7 +692,7 @@ class SearchServiceTest {
         searchService.search(query, page, page, size, false, false, false, false,
                 false, false, false, false, false, false, false,
                 false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
-                null, null, null, null, null, null, 90, "msu", null, false);
+                null, null, null, null, null, null, 90, "msu", null, false, null);
 
         BookCatalogFilter filter = capturedBookFilter();
         assertEquals("MSU", filter.libraryLookupError);

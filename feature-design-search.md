@@ -65,6 +65,7 @@ Returns paginated search results for books and authors.
 - `labels` (string, optional, multi-value) - Limit books to those tagged with all specified labels
 - `status` (string, optional, multi-value) - Limit books to those matching any listed status-filter key (`in-library`, `electronic-resource`, `without-loc`, `lost`, `withdrawn`, `on-order`, `requested`). `in-library`, `electronic-resource`, and `without-loc` are Active-only (`without-loc` also excludes electronic resources). When omitted, WITHDRAWN and REQUESTED stay hidden. When every key is selected, status is unconstrained. See issue #337.
 - `readingDifficulty` (string, optional, multi-value) - Limit books to those whose reading difficulty is any of the listed enum keys (`children`, `accessible`, `moderate`, `demanding`, `advanced`, `unset`). Null or blank stored values match `unset`.
+- `itemType` (string, optional, multi-value) - Limit books to `music`, `literature`, or `art`. `literature` also matches a null stored type. Unknown tokens are ignored.
 
 Multiple boolean filters use AND logic: a book must satisfy **all** active filters to be included. Selected status values and selected reading-difficulty values are each ORed with each other, then ANDed with the other filters.
 
@@ -88,7 +89,7 @@ Multiple boolean filters use AND logic: a book must satisfy **all** active filte
 4. **Blank Query Allowed**: An empty or missing `query` param returns all books (subject to filters)
 5. **Filter Logic (AND)**: When any filter is active, books must satisfy every active filter. When no filter is active, all books are eligible.
 6. **Author Query**: Depends on whether any filter/label is active:
-   - **Filters, labels, or reading difficulty active** → Authors who wrote at least one matching book. The text query matches book titles, not author names. Favorite-author ids also apply when a favorite list is selected.
+   - **Filters, labels, reading difficulty, or item type active** → Authors who wrote at least one matching book. The text query matches book titles, not author names. Favorite-author ids also apply when a favorite list is selected.
    - **Favorite lists only** → Authors whose id is in those lists. A non-blank query still matches the name or an alternate name.
    - **No filters, non-empty query** → name or alternate-name search
    - **No filters, empty query** → `findAll` (all authors)
@@ -209,7 +210,7 @@ Note: When any filter chip, label, library-data age, or library lookup error is 
 #### 3. Results Display
 
 **Books Section**:
-- Table showing matching books with a Cover thumbnail (same `CoverThumbnail` as the Books table: 70px, `firstPhotoId` / `firstPhotoChecksum`, placeholder dash when no photo) plus Title, Author name, and a third line for reading difficulty (`data-test="book-result-reading-difficulty-{id}"`; blank values show Unset)
+- Table showing matching books with a Cover thumbnail (same `CoverThumbnail` as the Books table: 70px, `firstPhotoId` / `firstPhotoChecksum`, placeholder dash when no photo) plus Title, `by` and the author name, and a third line for reading difficulty (`data-test="book-result-reading-difficulty-{id}"`). The difficulty line uses the book editor wording, such as `Demanding — serious study; guide recommended`. A blank value shows `Unset — not yet reviewed`. A blank author omits the word `by`.
 - Year, publisher, and branch sit under the difficulty line (`data-test="book-result-meta-{id}"`) and are hidden on phone widths (`hidden sm:flex`). LOC number stays visible on all sizes.
 - Cover links open `/photos/{id}` in a new tab (`data-test="book-result-cover-{id}"`)
 - Book count and pagination controls

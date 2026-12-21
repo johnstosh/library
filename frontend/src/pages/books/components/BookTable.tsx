@@ -11,6 +11,7 @@ import { formatBookStatus, truncate, formatDateTime, parseSpaceSeparatedUrls, gr
 import { formatBookLabel } from './BookLabelFilters'
 import { bookBindingDisplay } from '@/utils/bookBinding'
 import { readingDifficultyLabel } from '@/utils/readingDifficulty'
+import { BookAuthorLine } from './BookAuthorLine'
 import type { BookDto } from '@/types/dtos'
 import { useToast } from '@/hooks/useToast'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -88,29 +89,13 @@ export function BookTable({
           <EntityLink to={`/titles/${book.id}`} className="font-medium" data-test={`book-title-link-${book.id}`}>
             {truncate(book.title, 50)}
           </EntityLink>
-          {book.author && (
-            <div className="text-sm flex items-center gap-1 min-w-0">
-              {book.authorId ? (
-                <EntityLink to={`/authors/${book.authorId}`} data-test={`book-author-link-${book.id}`}>
-                  {truncate(book.author, 40)}
-                </EntityLink>
-              ) : (
-                <span className="text-gray-500">{truncate(book.author, 40)}</span>
-              )}
-              {grokipediaUrls(book.authorGrokipediaUrl).map((url, index) => (
-                <IconButton
-                  key={url}
-                  href={url}
-                  icon={<GrokipediaIcon />}
-                  label={`View ${book.author} on Grokipedia`}
-                  tone="warning"
-                  onClick={(e) => e.stopPropagation()}
-                  data-test={index === 0 ? `book-author-grokipedia-${book.id}` : `book-author-grokipedia-${book.id}-${index}`}
-                  className="!p-0.5 shrink-0"
-                />
-              ))}
-            </div>
-          )}
+          <BookAuthorLine
+            book={book}
+            linkTestId={`book-author-link-${book.id}`}
+            grokipediaTestId={`book-author-grokipedia-${book.id}`}
+            truncateAt={40}
+            stopPropagation
+          />
           <div className="text-sm text-gray-500" data-test={`book-reading-difficulty-${book.id}`}>
             {readingDifficultyLabel(book.readingDifficulty)}
           </div>
@@ -288,29 +273,12 @@ export function BookTable({
                   <EntityLink to={`/titles/${book.id}`} className="font-medium block break-words" data-test={`book-title-link-${book.id}`}>
                     {book.title}
                   </EntityLink>
-                  {book.author && (
-                    <div className="text-sm flex items-center gap-1 min-w-0 flex-wrap">
-                      {book.authorId ? (
-                        <EntityLink to={`/authors/${book.authorId}`} data-test={`book-author-link-${book.id}`}>
-                          {book.author}
-                        </EntityLink>
-                      ) : (
-                        <span className="text-gray-500">{book.author}</span>
-                      )}
-                      {grokipediaUrls(book.authorGrokipediaUrl).map((url, index) => (
-                        <IconButton
-                          key={url}
-                          href={url}
-                          icon={<GrokipediaIcon />}
-                          label={`View ${book.author} on Grokipedia`}
-                          tone="warning"
-                          onClick={(event) => event.stopPropagation()}
-                          data-test={index === 0 ? `book-author-grokipedia-${book.id}` : `book-author-grokipedia-${book.id}-${index}`}
-                          className="!p-0.5 shrink-0"
-                        />
-                      ))}
-                    </div>
-                  )}
+                  <BookAuthorLine
+                    book={book}
+                    linkTestId={`book-author-link-${book.id}`}
+                    grokipediaTestId={`book-author-grokipedia-${book.id}`}
+                    stopPropagation
+                  />
                   <div className="text-sm text-gray-500" data-test={`book-reading-difficulty-${book.id}`}>
                     {readingDifficultyLabel(book.readingDifficulty)}
                   </div>

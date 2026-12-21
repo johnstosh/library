@@ -34,6 +34,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/config/queryClient'
 import { DESIRE_TO_PURCHASE_LABELS } from '@/utils/desireToPurchase'
 import { bookBindingDisplay } from '@/utils/bookBinding'
+import { readingDifficultyLabel } from '@/utils/readingDifficulty'
 
 function holdingStatus(available: boolean | null | undefined) {
   if (available == null) {
@@ -53,7 +54,6 @@ function holdingStatus(available: boolean | null | undefined) {
   )
 }
 
-const readingDifficultyLabels: Record<string, string> = { children: 'Children', accessible: 'Accessible', moderate: 'Moderate', demanding: 'Demanding', advanced: 'Advanced', unset: 'Unset' }
 const itemTypeLabels: Record<string, string> = { music: 'Music', literature: 'Literature', art: 'Art' }
 const desirePurchaseLabels = DESIRE_TO_PURCHASE_LABELS
 
@@ -317,7 +317,7 @@ export function BookViewPage() {
               {book.readingDifficulty && (
                 <div data-test="book-reading-difficulty">
                   <p className="text-sm font-medium text-gray-500">Reading Difficulty</p>
-                  <p className="text-gray-900">{readingDifficultyLabels[book.readingDifficulty] || book.readingDifficulty}</p>
+                  <p className="text-gray-900">{readingDifficultyLabel(book.readingDifficulty)}</p>
                 </div>
               )}
               {book.desireToPurchase != null && (

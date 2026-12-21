@@ -54,7 +54,7 @@ Deleting a book cascades to its prices.
 - **Status** (`data-test="price-status-{id}"`) shows `lookupError` (`No matching listing`, `AbeBooks rate limited`, `AbeBooks HTTP 500`, …); blank (`—`) when the row is a real listing
 - **Listing** shows an AbeBooks URL: the listing when a price was found (`AbeBooks`), or the last search used when no price was found (`Search`)
 - Filters:
-  - The same book chips, labels, reading difficulty, favorite lists, and title/author query as Books
+  - The same book chips, labels, item type, reading difficulty, favorite lists, and title/author query as Books
   - **Library data older than** (`data-test="filter-library-checked-older"`) plus a days field (`data-test="filter-library-checked-older-days"`, default 90). One of YDL, EMU, ACLA, WCC, or MSU. A title matches when that library's last check is strictly older than that many days, or when that library has never been checked. Not-held and lookup errors count when their timestamp is older than the cutoff. Off sends no `libraryCheckedOlder` param. Open in Titles copies it.
   - **Library lookup error** (`data-test="filter-library-lookup-error"`). One of YDL, EMU, ACLA, WCC, or MSU. A title matches when that library's stored lookup message starts with `Error:`. Not-held results, not-ready titles, and never-checked titles stay out. Off sends no `libraryLookupError` param. It ANDs with the age filter. Open in Titles copies it.
   - **Desire to Purchase** (`data-test="desire-to-purchase-filters"`) — OR chips for 0–10 plus Unset, same pattern as Reading Difficulty (`desireToPurchase=0,10,unset`)

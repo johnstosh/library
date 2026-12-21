@@ -282,6 +282,23 @@ describe('bookFilterParamsForUrl', () => {
   })
 })
 
+describe('item type on every catalog URL', () => {
+  it('writes itemType for Books, Search, and Prices', () => {
+    const state = {
+      chips: chips(),
+      labels: [] as string[],
+      itemTypes: ['music', 'art'],
+      q: '',
+    }
+    expect(bookFilterParamsForUrl(state, 'books')).toEqual({ itemType: 'music,art' })
+    expect(bookFilterParamsForUrl(state, 'search')).toEqual({ itemType: 'music,art' })
+    expect(bookFilterParamsForUrl(state, 'prices')).toEqual({ itemType: 'music,art' })
+    expect(booksPathFromFilters(state)).toBe('/titles?itemType=music%2Cart')
+    expect(pricesPathFromFilters(state)).toBe('/prices?itemType=music%2Cart')
+    expect(booksPathFromPriceFilters(state)).toBe('/titles?itemType=music%2Cart')
+  })
+})
+
 describe('booksPathFromFilters', () => {
   it('opens intake when Search has nothing to copy', () => {
     expect(booksPathFromFilters({ chips: chips(), labels: [], q: '' })).toBe('/titles')

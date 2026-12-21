@@ -90,6 +90,7 @@ export function useSearch(
   libraryCheckedOlderDays?: number,
   libraryLookupError?: string,
   languages?: string[],
+  itemTypes?: string[],
 ) {
   const hasLabels = selectedLabels != null && selectedLabels.length > 0
   const labelsParam = hasLabels ? `&labels=${encodeURIComponent((selectedLabels ?? []).join(','))}` : ''
@@ -115,6 +116,10 @@ export function useSearch(
   const languageParam = hasLanguages
     ? `&language=${encodeURIComponent((languages ?? []).join(','))}`
     : ''
+  const hasItemTypes = itemTypes != null && itemTypes.length > 0
+  const itemTypeParam = hasItemTypes
+    ? `&itemType=${encodeURIComponent((itemTypes ?? []).join(','))}`
+    : ''
   const libraryParam = [
     library
       ? `&libraryCheckedOlder=${encodeURIComponent(library)}&libraryCheckedOlderDays=${libraryDays}`
@@ -137,10 +142,11 @@ export function useSearch(
       library ? libraryDays : 0,
       lookupError,
       languages ?? [],
+      itemTypes ?? [],
     ],
     queryFn: () =>
       api.get<SearchResponse>(
-        `/search?query=${encodeURIComponent(query)}&bookPage=${bookPage}&authorPage=${authorPage}&size=${size}${filterParams}${labelsParam}${difficultyParam}${favoriteParam}${statusParam}${languageParam}${libraryParam}`,
+        `/search?query=${encodeURIComponent(query)}&bookPage=${bookPage}&authorPage=${authorPage}&size=${size}${filterParams}${labelsParam}${difficultyParam}${favoriteParam}${statusParam}${languageParam}${itemTypeParam}${libraryParam}`,
         { requireAuth: false },
       ),
     enabled,

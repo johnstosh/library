@@ -4,6 +4,7 @@
 package com.muczynski.library.controller;
 
 import com.muczynski.library.domain.BookStatusFilter;
+import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.ReadingDifficulty;
 import com.muczynski.library.dto.BookDto;
 import com.muczynski.library.dto.PageInfoDto;
@@ -68,7 +69,7 @@ class SearchControllerTest {
                 anyBoolean(), anyBoolean(), anyBoolean(),
                 anyBoolean(), anyBoolean(), anyBoolean(),
                 anyBoolean(), anyBoolean(), anyBoolean(),
-                anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false)))
+                anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull()))
                 .thenReturn(response);
     }
 
@@ -81,7 +82,7 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
-                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false)))
+                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull()))
                 .thenReturn(response);
     }
 
@@ -193,7 +194,7 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
-                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false));
+                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull());
     }
 
     @Test
@@ -226,7 +227,7 @@ class SearchControllerTest {
                 anyBoolean(), anyBoolean(), anyBoolean(),
                 anyBoolean(), anyBoolean(), anyBoolean(),
                 anyBoolean(), anyBoolean(), anyBoolean(),
-                anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false)))
+                anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), anyBoolean(), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull()))
                 .thenThrow(new RuntimeException("Database error"));
 
         given()
@@ -339,7 +340,7 @@ class SearchControllerTest {
                 eq(false), eq(true), eq(false),
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
-                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false)))
+                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull()))
                 .thenReturn(emptyResponse(10));
 
         given()
@@ -358,7 +359,7 @@ class SearchControllerTest {
                 eq(false), eq(true), eq(false),
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
-                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false));
+                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull());
     }
 
     @Test
@@ -369,7 +370,7 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
-                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false)))
+                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull()))
                 .thenReturn(emptyResponse(10));
 
         given()
@@ -392,7 +393,7 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(true), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
-                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false)))
+                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull()))
                 .thenReturn(emptyResponse(10));
 
         given()
@@ -414,7 +415,7 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
-                eq(true), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false)))
+                eq(true), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull()))
                 .thenReturn(emptyResponse(10));
 
         given()
@@ -436,7 +437,7 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
-                eq(false), eq(false), eq(false), eq(true), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false)))
+                eq(false), eq(false), eq(false), eq(true), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull()))
                 .thenReturn(emptyResponse(10));
 
         given()
@@ -458,7 +459,7 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
-                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false)))
+                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull()))
                 .thenReturn(emptyResponse(10));
 
         given()
@@ -477,7 +478,7 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
-                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false));
+                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull());
     }
 
     @Test
@@ -490,7 +491,7 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false),eq(false), eq(false), eq(false), eq(false), eq(false), eq(false),  isNull(), isNull(),
                 eq(List.of(ReadingDifficulty.CHILDREN, ReadingDifficulty.UNSET)),
-                isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false)))
+                isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull()))
                 .thenReturn(emptyResponse(10));
 
         given()
@@ -511,7 +512,7 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(),
                 eq(List.of(ReadingDifficulty.CHILDREN, ReadingDifficulty.UNSET)),
-                isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false));
+                isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull());
     }
 
     @Test
@@ -524,7 +525,7 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false),eq(false), eq(false), eq(false), eq(false), eq(false), eq(false),  isNull(),
                 eq(List.of(BookStatusFilter.IN_LIBRARY, BookStatusFilter.REQUESTED)),
-                isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false)))
+                isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull()))
                 .thenReturn(emptyResponse(10));
 
         given()
@@ -545,7 +546,7 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(),
                 eq(List.of(BookStatusFilter.IN_LIBRARY, BookStatusFilter.REQUESTED)),
-                isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false));
+                isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false), isNull());
     }
 
     @Test
@@ -556,7 +557,7 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
-                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), eq("wcc"), eq(14), isNull(), isNull(), eq(false)))
+                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), eq("wcc"), eq(14), isNull(), isNull(), eq(false), isNull()))
                 .thenReturn(emptyResponse(10));
 
         given()
@@ -576,7 +577,7 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
-                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), eq("wcc"), eq(14), isNull(), isNull(), eq(false));
+                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), eq("wcc"), eq(14), isNull(), isNull(), eq(false), isNull());
     }
 
     @Test
@@ -587,7 +588,7 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
-                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), eq("emu"), isNull(), eq(false)))
+                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), eq("emu"), isNull(), eq(false), isNull()))
                 .thenReturn(emptyResponse(10));
 
         given()
@@ -606,6 +607,38 @@ class SearchControllerTest {
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
                 eq(false), eq(false), eq(false),
-                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), eq("emu"), isNull(), eq(false));
+                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), eq("emu"), isNull(), eq(false), isNull());
+    }
+
+    @Test
+    void testSearch_WithItemTypeFilter() {
+        when(searchService.search(eq("test"), eq(0), eq(0), eq(10),
+                eq(false), eq(false), eq(false), eq(false),
+                eq(false), eq(false), eq(false), eq(false),
+                eq(false), eq(false), eq(false),
+                eq(false), eq(false), eq(false),
+                eq(false), eq(false), eq(false),
+                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false),
+                eq(List.of(ItemType.MUSIC, ItemType.LITERATURE))))
+                .thenReturn(emptyResponse(10));
+
+        given()
+            .param("query", "test")
+            .param("page", 0)
+            .param("size", 10)
+            .param("itemType", "music,literature,bogus")
+        .when()
+            .get("/api/search")
+        .then()
+            .statusCode(200);
+
+        verify(searchService).search(eq("test"), eq(0), eq(0), eq(10),
+                eq(false), eq(false), eq(false), eq(false),
+                eq(false), eq(false), eq(false), eq(false),
+                eq(false), eq(false), eq(false),
+                eq(false), eq(false), eq(false),
+                eq(false), eq(false), eq(false),
+                eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), eq(false), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), eq(90), isNull(), isNull(), eq(false),
+                eq(List.of(ItemType.MUSIC, ItemType.LITERATURE)));
     }
 }

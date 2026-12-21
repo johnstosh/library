@@ -62,6 +62,7 @@ Parameters:
 - Query `labels` (`String`, optional).
 - Query `status` (`String`, optional).
 - Query `readingDifficulty` (`String`, optional).
+- Query `itemType` (`String`, optional). Comma-separated `music`, `literature`, or `art`. `literature` also matches a null stored type.
 - Query `favoriteLists` (`String`, optional).
 - Query `libraryCheckedOlder` (`String`, optional).
 - Query `libraryCheckedOlderDays` (`int`, optional, default `90`).

@@ -36,6 +36,14 @@ const { searchResult, librarianState, searchCalls } = vi.hoisted(() => {
       status: 'ACTIVE',
       lastModified: '2026-01-01T00:00:00',
     },
+    {
+      id: 11,
+      title: 'Untitled Hymn',
+      author: '  ',
+      status: 'ACTIVE',
+      lastModified: '2026-01-01T00:00:00',
+      readingDifficulty: 'children',
+    },
   ]
   const authors: AuthorDto[] = [
     {
@@ -56,7 +64,10 @@ const { searchResult, librarianState, searchCalls } = vi.hoisted(() => {
   return {
     searchResult,
     librarianState: { current: false },
-    searchCalls: { filters: null as { withoutGenres?: boolean } | null },
+    searchCalls: {
+      filters: null as { withoutGenres?: boolean } | null,
+      itemTypes: undefined as string[] | undefined,
+    },
   }
 })
 
@@ -67,8 +78,19 @@ vi.mock('@/api/search', () => ({
     _authorPage: number,
     _pageSize: number,
     filters: { withoutGenres?: boolean },
+    _enabled?: boolean,
+    _labels?: string[],
+    _difficulties?: string[],
+    _favorites?: string[],
+    _statuses?: string[],
+    _libraryCheckedOlder?: string,
+    _libraryCheckedOlderDays?: number,
+    _libraryLookupError?: string,
+    _languages?: string[],
+    itemTypes?: string[],
   ) => {
     searchCalls.filters = filters
+    searchCalls.itemTypes = itemTypes
     return {
       data: searchResult,
       isLoading: false,
@@ -143,6 +165,7 @@ describe('SearchPage header', () => {
     expect(card).toContainElement(screen.getByTestId('search-button'))
     expect(card).toContainElement(screen.getByTestId('search-filter-chips'))
     expect(card).toContainElement(screen.getByTestId('book-label-filters'))
+    expect(card).toContainElement(screen.getByTestId('item-type-filters'))
     expect(card).toContainElement(screen.getByTestId('reading-difficulty-filters'))
     expect(screen.getByTestId('reading-difficulty-filter-unset')).toHaveTextContent('Unset')
   })
@@ -174,8 +197,15 @@ describe('SearchPage covers', () => {
   it('shows reading difficulty as a third line under title and author', () => {
     renderSearch()
 
-    expect(screen.getByTestId('book-result-reading-difficulty-1')).toHaveTextContent('Demanding')
-    expect(screen.getByTestId('book-result-reading-difficulty-8')).toHaveTextContent('Unset')
+    expect(screen.getByTestId('book-result-reading-difficulty-1')).toHaveTextContent(
+      'Demanding — serious study; guide recommended',
+    )
+    expect(screen.getByTestId('book-result-reading-difficulty-8')).toHaveTextContent('Unset — not yet reviewed')
+    expect(screen.getByTestId('book-result-1')).toHaveTextContent('by')
+    expect(screen.getByTestId('book-result-author-name-1')).toHaveTextContent('Thomas Aquinas')
+    const anonymous = screen.getByTestId('book-result-11')
+    expect(anonymous).toHaveTextContent('Children — kids / read-aloud')
+    expect(anonymous).not.toHaveTextContent(/\bby\b/)
   })
 
   it('shows a Grokipedia link next to the author when the author has a URL', () => {
@@ -196,6 +226,28 @@ describe('SearchPage covers', () => {
     expect(meta).toHaveTextContent('Catholic Press')
     expect(meta).toHaveTextContent('St. Martin de Porres')
     expect(screen.queryByTestId('book-result-meta-8')).not.toBeInTheDocument()
+  })
+})
+
+describe('SearchPage item type', () => {
+  it('keeps the chip in the URL and sends it with the search', () => {
+    renderSearch('/search?itemType=music')
+
+    expect(screen.getByTestId('item-type-filter-music')).toHaveAttribute('aria-pressed', 'true')
+    expect(searchCalls.itemTypes).toEqual(['music'])
+
+    fireEvent.click(screen.getByTestId('item-type-filter-art'))
+
+    const params = new URLSearchParams(screen.getByTestId('location').textContent?.split('?')[1])
+    expect(params.get('itemType')).toBe('music,art')
+    expect(searchCalls.itemTypes).toEqual(['music', 'art'])
+  })
+
+  it('copies item type onto Open in Titles', () => {
+    librarianState.current = true
+    renderSearch('/search?itemType=literature')
+
+    expect(screen.getByTestId('open-in-books')).toHaveAttribute('href', '/titles?itemType=literature')
   })
 })
 

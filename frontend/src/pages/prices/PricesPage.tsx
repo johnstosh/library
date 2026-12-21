@@ -18,6 +18,7 @@ import { BookFilters } from '@/pages/books/components/BookFilters'
 import { BookLabelFilters } from '@/pages/books/components/BookLabelFilters'
 import { DesireToPurchaseFilters } from '@/pages/books/components/DesireToPurchaseFilters'
 import { BindingFilters } from '@/pages/books/components/BindingFilters'
+import { ItemTypeFilters } from '@/pages/books/components/ItemTypeFilters'
 import { LanguageFilters } from '@/pages/books/components/LanguageFilters'
 import { useBookLanguages } from '@/api/languages'
 import { ReadingDifficultyFilters } from '@/pages/books/components/ReadingDifficultyFilters'
@@ -56,12 +57,13 @@ import {
   type DesireToPurchaseFilter,
 } from '@/utils/desireToPurchase'
 import { bindingsFromSearchParams } from '@/utils/bookBinding'
+import { itemTypesFromSearchParams } from '@/utils/itemType'
 import { readingDifficultiesFromSearchParams } from '@/utils/readingDifficulty'
 import {
   bookStatusesFromSearchParams,
   type BookStatusFilter,
 } from '@/utils/bookStatus'
-import type { BookCoverType, ReadingDifficulty } from '@/types/enums'
+import type { BookCoverType, ItemType, ReadingDifficulty } from '@/types/enums'
 import { favoriteListChips, useFavoriteSummary } from '@/api/favorites'
 import { useIsLibrarian } from '@/stores/authStore'
 import {
@@ -89,6 +91,7 @@ export function PricesPage() {
   const selectedLabels = labelsFromSearchParams(searchParams)
   const selectedDifficulties = readingDifficultiesFromSearchParams(searchParams)
   const selectedBindings = bindingsFromSearchParams(searchParams)
+  const selectedItemTypes = itemTypesFromSearchParams(searchParams)
   const selectedLanguages = languagesFromSearchParams(searchParams)
   const { data: languageOptions = [] } = useBookLanguages()
   const selectedDesireToPurchase = desireToPurchaseFromSearchParams(searchParams)
@@ -117,6 +120,7 @@ export function PricesPage() {
     labels?: string[]
     readingDifficulties?: string[]
     bindings?: string[]
+    itemTypes?: string[]
     languages?: string[]
     desireToPurchase?: DesireToPurchaseFilter[]
     statuses?: string[]
@@ -137,6 +141,7 @@ export function PricesPage() {
           labels: next.labels ?? selectedLabels,
           readingDifficulties: next.readingDifficulties ?? selectedDifficulties,
           bindings: next.bindings ?? selectedBindings,
+          itemTypes: next.itemTypes ?? selectedItemTypes,
           languages: next.languages ?? selectedLanguages,
           desireToPurchase: next.desireToPurchase ?? selectedDesireToPurchase,
           statuses: next.statuses ?? selectedStatuses,
@@ -168,6 +173,7 @@ export function PricesPage() {
     statuses: bookStatusesFromSearchParams(searchParams),
     readingDifficulties: readingDifficultiesFromSearchParams(searchParams),
     bindings: bindingsFromSearchParams(searchParams),
+    itemTypes: itemTypesFromSearchParams(searchParams),
     languages: languagesFromSearchParams(searchParams),
     desireToPurchase: desireToPurchaseFromSearchParams(searchParams),
     favoriteLists: favoriteListsFromSearchParams(searchParams),
@@ -310,6 +316,7 @@ export function PricesPage() {
               labels: selectedLabels,
               readingDifficulties: selectedDifficulties,
               bindings: selectedBindings,
+              itemTypes: selectedItemTypes,
               statuses: selectedStatuses,
               favoriteLists: selectedFavoriteLists,
               languages: selectedLanguages,
@@ -373,6 +380,16 @@ export function PricesPage() {
               writeUrl({ bindings: next })
             }}
             onClear={() => writeUrl({ bindings: [] })}
+          />
+          <ItemTypeFilters
+            selected={selectedItemTypes}
+            onToggle={(value: ItemType) => {
+              const next = selectedItemTypes.includes(value)
+                ? selectedItemTypes.filter((item) => item !== value)
+                : [...selectedItemTypes, value]
+              writeUrl({ itemTypes: next })
+            }}
+            onClear={() => writeUrl({ itemTypes: [] })}
           />
           <LanguageFilters
             options={languageOptions}

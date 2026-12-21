@@ -4,6 +4,7 @@
 package com.muczynski.library.controller;
 
 import com.muczynski.library.domain.BookStatusFilter;
+import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.ReadingDifficulty;
 import com.muczynski.library.dto.SearchResponseDto;
 import com.muczynski.library.service.SearchService;
@@ -86,6 +87,7 @@ public class SearchController {
             @RequestParam(required = false) String labels,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String readingDifficulty,
+            @RequestParam(required = false) String itemType,
             @RequestParam(required = false) String favoriteLists,
             @RequestParam(required = false) String libraryCheckedOlder,
             @RequestParam(defaultValue = "90") int libraryCheckedOlderDays,
@@ -106,6 +108,10 @@ public class SearchController {
             List<ReadingDifficulty> readingDifficultyList = ReadingDifficulty.parseFilterValues(readingDifficulty);
             if (readingDifficultyList.isEmpty()) {
                 readingDifficultyList = null;
+            }
+            List<ItemType> itemTypeList = ItemType.parseFilterValues(itemType);
+            if (itemTypeList.isEmpty()) {
+                itemTypeList = null;
             }
             List<String> parsedFavorites = FavoriteListParams.split(favoriteLists);
             List<String> favoriteList = parsedFavorites.isEmpty() ? null : parsedFavorites;
@@ -147,7 +153,8 @@ public class SearchController {
                     libraryCheckedOlderDays,
                     libraryLookupError,
                     languageList,
-                    languages.unset);
+                    languages.unset,
+                    itemTypeList);
             return ResponseEntity.ok(results);
         } catch (Exception e) {
             logger.warn("Failed to perform search with query '{}', bookPage {}, authorPage {}, size {}: {}",

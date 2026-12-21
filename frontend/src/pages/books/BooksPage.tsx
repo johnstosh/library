@@ -321,6 +321,7 @@ export function BooksPage() {
                 labels: selectedLabels,
                 readingDifficulties: selectedDifficulties,
                 bindings: selectedBindings,
+                itemTypes: selectedItemTypes,
                 statuses: selectedStatuses,
                 favoriteLists: selectedFavoriteLists,
                 languages: selectedLanguages,

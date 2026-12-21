@@ -55,4 +55,22 @@ public enum ItemType {
         }
         return null;
     }
+
+    /**
+     * Comma-separated filter tokens. Blank and unknown tokens are ignored.
+     * Duplicates are dropped. An empty result means every item type.
+     */
+    public static java.util.List<ItemType> parseFilterValues(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return java.util.List.of();
+        }
+        java.util.List<ItemType> selected = new java.util.ArrayList<>();
+        for (String part : raw.split(",")) {
+            ItemType value = tryParseFilter(part);
+            if (value != null && !selected.contains(value)) {
+                selected.add(value);
+            }
+        }
+        return selected;
+    }
 }

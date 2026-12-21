@@ -11,7 +11,7 @@ export const READING_DIFFICULTY_FILTER_VALUES: ReadingDifficulty[] = [
   ReadingDifficulty.UNSET,
 ]
 
-/** Chip labels used on Search/Books; Unset matches the book form and view pages. */
+/** Short chip labels. The book preview uses the longer editor wording. */
 export const READING_DIFFICULTY_FILTER_LABELS: Record<ReadingDifficulty, string> = {
   [ReadingDifficulty.CHILDREN]: 'Children',
   [ReadingDifficulty.ACCESSIBLE]: 'Accessible',
@@ -19,6 +19,16 @@ export const READING_DIFFICULTY_FILTER_LABELS: Record<ReadingDifficulty, string>
   [ReadingDifficulty.DEMANDING]: 'Demanding',
   [ReadingDifficulty.ADVANCED]: 'Advanced',
   [ReadingDifficulty.UNSET]: 'Unset',
+}
+
+/** Full wording from the book editor combo box. */
+export const READING_DIFFICULTY_DISPLAY_LABELS: Record<ReadingDifficulty, string> = {
+  [ReadingDifficulty.CHILDREN]: 'Children — kids / read-aloud',
+  [ReadingDifficulty.ACCESSIBLE]: 'Accessible — clear for teens & adults',
+  [ReadingDifficulty.MODERATE]: 'Moderate — takes patience; notes help',
+  [ReadingDifficulty.DEMANDING]: 'Demanding — serious study; guide recommended',
+  [ReadingDifficulty.ADVANCED]: 'Advanced — steep; best with direction',
+  [ReadingDifficulty.UNSET]: 'Unset — not yet reviewed',
 }
 
 const KNOWN_KEYS = new Set<string>(READING_DIFFICULTY_FILTER_VALUES)
@@ -36,9 +46,9 @@ export function normalizeReadingDifficulty(
   return isReadingDifficultyKey(key) ? key : ReadingDifficulty.UNSET
 }
 
-/** Display label for cover captions (title/author/difficulty). Null/blank maps to Unset. */
+/** Full editor wording for a book preview. Null, blank, and unknown map to Unset. */
 export function readingDifficultyLabel(value: string | null | undefined): string {
-  return READING_DIFFICULTY_FILTER_LABELS[normalizeReadingDifficulty(value)]
+  return READING_DIFFICULTY_DISPLAY_LABELS[normalizeReadingDifficulty(value)]
 }
 
 export function readingDifficultiesFromSearchParams(params: URLSearchParams): ReadingDifficulty[] {
