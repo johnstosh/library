@@ -147,6 +147,7 @@ public final class DuplicateTitleSnapshots {
         private String readingDifficulty;
         private String binding;
         private String itemType;
+        private String language;
         private List<String> additionalAuthors;
         private List<String> liturgicalSeason;
         private List<String> feastDay;
@@ -225,6 +226,7 @@ public final class DuplicateTitleSnapshots {
             state.itemType = book.getItemType() == null
                     ? com.muczynski.library.domain.ItemType.LITERATURE.getKey()
                     : book.getItemType().getKey();
+            state.language = book.getLanguage();
             state.additionalAuthors = copyList(book.getAdditionalAuthors());
             state.liturgicalSeason = copyList(book.getLiturgicalSeason());
             state.feastDay = copyList(book.getFeastDay());

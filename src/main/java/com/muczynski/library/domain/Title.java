@@ -231,6 +231,14 @@ public class Title {
     @Column(name = "item_type", nullable = false, length = 16, columnDefinition = "varchar(16) default 'literature'")
     private ItemType itemType = ItemType.LITERATURE;
 
+    /**
+     * Free-form language of the text, for example {@code Latin} or
+     * {@code Latin, English}. Null until startup fills it. Blank means
+     * the description did not name a language.
+     */
+    @Column(length = 255)
+    private String language;
+
     /** Names besides the representative author. Not foreign keys. */
     @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(name = "additional_authors", columnDefinition = "text[]")

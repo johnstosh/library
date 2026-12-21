@@ -60,6 +60,15 @@ export interface DatabaseStatsDto {
   musicCount?: number
   /** Titles whose type is art. */
   artCount?: number
+  /** Literature grouped by the stored language. A blank language is unset. */
+  literatureByLanguage?: LanguageCount[]
+  /** Music grouped by the stored language. A blank language is unset. */
+  musicByLanguage?: LanguageCount[]
+}
+
+export interface LanguageCount {
+  language: string
+  count: number
 }
 
 // Label count from backend

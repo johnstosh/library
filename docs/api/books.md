@@ -504,6 +504,24 @@ Notes:
 
 None.
 
+## GET /api/books/languages
+
+Auth: Public. method `@PreAuthorize("permitAll()")`; HTTP `/api/books/**` is permitAll.
+
+Parameters:
+
+None.
+
+Response: `200 OK` body Array of `String`.
+
+Paging: None.
+
+Ordering: Alphabetical, ignoring case.
+
+Notes:
+
+Distinct language names stored on any title. A combined value such as `Latin, English` contributes both names. Blank languages are omitted. The Unset chip is not in this list.
+
 ## GET /api/books/count
 
 Auth: Public. method `@PreAuthorize("permitAll()")`; HTTP `/api/books/**` is permitAll.
@@ -552,6 +570,7 @@ Parameters:
 - Query `readingDifficulty` (`String`, optional).
 - Query `binding` (`String`, optional).
 - Query `itemType` (`String`, optional). `music`, `literature`, and `art`, comma-separated. Unknown tokens are ignored. A missing stored value counts as literature.
+- Query `language` (`String`, optional). Language names, comma-separated, plus `unset` for a blank language. A title matches when any selected name is one comma-separated part of its language. `Old English` does not match `English`.
 - Query `favoriteLists` (`String`, optional).
 - Query `desireToPurchase` (`String`, optional).
 - Query `priceOlderDays` (`int`, optional, default `90`).

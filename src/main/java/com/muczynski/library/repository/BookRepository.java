@@ -294,6 +294,14 @@ public interface BookRepository extends JpaRepository<Title, Long> {
     @Query("SELECT COUNT(b) FROM Title b WHERE b.itemType IS NULL OR b.itemType = com.muczynski.library.domain.ItemType.LITERATURE")
     long countLiterature();
 
+    /** Distinct non-blank language strings, including combined values such as {@code Latin, English}. */
+    @Query("SELECT DISTINCT b.language FROM Title b WHERE b.language IS NOT NULL AND TRIM(b.language) <> ''")
+    java.util.List<String> findDistinctLanguages();
+
+    /** Item type, stored language, and how many titles share that pair. */
+    @Query("SELECT b.itemType, b.language, COUNT(b) FROM Title b GROUP BY b.itemType, b.language")
+    java.util.List<Object[]> countGroupedByTypeAndLanguage();
+
     /**
      * Count books with a non-blank LOC call number, excluding WITHDRAWN and REQUESTED.
      */

@@ -79,7 +79,9 @@ The Data Management page (`/data-management`) includes a **Titles Availability**
   "priceCount": 12,
   "literatureCount": 280,
   "musicCount": 15,
-  "artCount": 5
+  "artCount": 5,
+  "literatureByLanguage": [{ "language": "English", "count": 280 }],
+  "musicByLanguage": [{ "language": "Latin", "count": 12 }, { "language": "", "count": 3 }]
 }
 ```
 
@@ -171,7 +173,7 @@ The export format changed to use lightweight references instead of embedded obje
 - Matches entities by natural keys:
   - Branches: by name
   - Authors: by name. On an existing author, a missing or null field stays as stored, including `alternateNames`. A value present in the payload replaces that field. An empty `alternateNames` list clears the stored list.
-  - Books: by title (not title+author; aligns with uk_book_title). Export writes `alternateTitles` and omits it when the list is empty. Import accepts that list and the legacy string `alternateTitle`, and combines them. A missing field, null, or an empty list clears the stored titles. A JSON string in `alternateTitles`, or an array in `alternateTitle`, is rejected. Export always writes `itemType` (`music`, `literature`, or `art`). A missing `itemType` on import leaves the stored value, or `literature` when the row has none. `additionalAuthors` and the music lists (`liturgicalSeason`, `feastDay`, `massPart`, `chantModeMeter`, `metricalIndex`, `tuneCopyrightStatus`, `lyricsCopyrightStatus`, `scoreFormatsAndNotation`, `satb`) are omitted when empty. A missing list leaves the stored list. An empty list clears it. Score PDFs, images, and recordings stay in `freeTextUrl`. Lyrics and history stay in `detailedDescription`. Other titles stay in `alternateTitles`. Related pieces stay in `relatedWorks`.
+  - Books: by title (not title+author; aligns with uk_book_title). Export writes `alternateTitles` and omits it when the list is empty. Import accepts that list and the legacy string `alternateTitle`, and combines them. A missing field, null, or an empty list clears the stored titles. A JSON string in `alternateTitles`, or an array in `alternateTitle`, is rejected. Export always writes `itemType` (`music`, `literature`, or `art`). A missing `itemType` on import leaves the stored value, or `literature` when the row has none. `language` is a free-form string. Export omits it when blank. A missing `language` on import leaves the stored value. `additionalAuthors` and the music lists (`liturgicalSeason`, `feastDay`, `massPart`, `chantModeMeter`, `metricalIndex`, `tuneCopyrightStatus`, `lyricsCopyrightStatus`, `scoreFormatsAndNotation`, `satb`) are omitted when empty. A missing list leaves the stored list. An empty list clears it. Score PDFs, images, and recordings stay in `freeTextUrl`. Lyrics and history stay in `detailedDescription`. Other titles stay in `alternateTitles`. Related pieces stay in `relatedWorks`.
   - Users: by username
   - Loans: by book ID + user ID + loan date
   - Photos: by imageChecksum, permanentId, or book/author + photoOrder

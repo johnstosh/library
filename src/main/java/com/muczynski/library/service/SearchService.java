@@ -149,7 +149,8 @@ public class SearchService {
                 filterMsuAudio, filterMsuBook, filterMsuEbook,
                 filterWithoutMsuAudio, filterWithoutMsuBook, filterWithoutMsuEbook,
                 labels, statusFilters, readingDifficulties, userId, favoriteLists,
-                null, CatalogFilterService.DEFAULT_LIBRARY_CHECKED_OLDER_DAYS, null);
+                null, CatalogFilterService.DEFAULT_LIBRARY_CHECKED_OLDER_DAYS, null,
+                java.util.List.of(), false);
     }
 
     /**
@@ -187,7 +188,9 @@ public class SearchService {
             List<String> favoriteLists,
             String libraryCheckedOlder,
             int libraryCheckedOlderDays,
-            String libraryLookupError) {
+            String libraryLookupError,
+            java.util.List<String> languages,
+            boolean languageUnset) {
 
         String trimmedQuery = (query == null) ? "" : query.trim();
         Pageable bookPageable = PageRequest.of(bookPageNumber, size);
@@ -258,6 +261,8 @@ public class SearchService {
         filter.libraryCheckedOlder = libraryCheckedOlder;
         filter.libraryCheckedOlderDays = libraryCheckedOlderDays;
         filter.libraryLookupError = libraryLookupError;
+        filter.languages = languages == null ? java.util.List.of() : languages;
+        filter.languageUnset = languageUnset;
         CatalogFilterService.applyLibraryCheckedOlder(filter);
         CatalogFilterService.applyLibraryLookupError(filter);
         if (filterMostRecent) {
@@ -290,6 +295,8 @@ public class SearchService {
                 || filterWithoutMsuAudio || filterWithoutMsuBook || filterWithoutMsuEbook
                 || filter.libraryCheckedOlder != null
                 || filter.libraryLookupError != null
+                || !filter.languages.isEmpty()
+                || filter.languageUnset
                 || hasLabels || hasReadingDifficulties;
         Page<Author> authorPage;
         if (hasBookFilters) {

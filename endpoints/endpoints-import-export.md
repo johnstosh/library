@@ -57,6 +57,8 @@ Returns database statistics with total counts for each entity type.
 - `literatureCount` - Titles whose type is literature. A null type counts as literature.
 - `musicCount` - Titles whose type is music.
 - `artCount` - Titles whose type is art.
+- `literatureByLanguage` - Literature titles grouped by the stored language. Each entry is `{ "language", "count" }`. A blank `language` is unset. A null item type counts as literature. A combined value such as `Latin, English` is one group.
+- `musicByLanguage` - Music titles grouped the same way.
 
 **Example Response:**
 ```json
@@ -70,7 +72,9 @@ Returns database statistics with total counts for each entity type.
   "priceCount": 12,
   "literatureCount": 280,
   "musicCount": 15,
-  "artCount": 5
+  "artCount": 5,
+  "literatureByLanguage": [{ "language": "English", "count": 280 }],
+  "musicByLanguage": [{ "language": "Latin", "count": 12 }, { "language": "", "count": 3 }]
 }
 ```
 

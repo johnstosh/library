@@ -90,6 +90,7 @@ public class SearchController {
             @RequestParam(required = false) String libraryCheckedOlder,
             @RequestParam(defaultValue = "90") int libraryCheckedOlderDays,
             @RequestParam(required = false) String libraryLookupError,
+            @RequestParam(required = false) String language,
             Principal principal) {
         try {
             List<String> labelList = (labels == null || labels.isBlank())
@@ -108,6 +109,9 @@ public class SearchController {
             }
             List<String> parsedFavorites = FavoriteListParams.split(favoriteLists);
             List<String> favoriteList = parsedFavorites.isEmpty() ? null : parsedFavorites;
+            com.muczynski.library.domain.MusicLanguage.Filter languages =
+                    com.muczynski.library.domain.MusicLanguage.parseFilter(language);
+            List<String> languageList = languages.languages.isEmpty() ? null : languages.languages;
             Long userId = null;
             if (principal != null && principal.getName() != null) {
                 try {
@@ -141,7 +145,9 @@ public class SearchController {
                     favoriteList,
                     libraryCheckedOlder,
                     libraryCheckedOlderDays,
-                    libraryLookupError);
+                    libraryLookupError,
+                    languageList,
+                    languages.unset);
             return ResponseEntity.ok(results);
         } catch (Exception e) {
             logger.warn("Failed to perform search with query '{}', bookPage {}, authorPage {}, size {}: {}",

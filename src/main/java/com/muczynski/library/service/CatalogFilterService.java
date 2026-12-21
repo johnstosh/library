@@ -342,6 +342,13 @@ public class CatalogFilterService {
         public List<BookCoverType> bindings = List.of();
         /** Empty means every item type. A null stored value counts as literature. */
         public List<com.muczynski.library.domain.ItemType> itemTypes = List.of();
+        /**
+         * Language names. A title matches when any selected name is one
+         * comma-separated part of {@code language}.
+         */
+        public List<String> languages = List.of();
+        /** Null or blank language. ORs with {@link #languages}. */
+        public boolean languageUnset;
         public List<Integer> desireValues = List.of();
         public boolean desireUnset;
         public List<String> favoriteLists = List.of();

@@ -304,6 +304,10 @@ export function BookViewPage() {
                 <p className="text-sm font-medium text-gray-500">Item type</p>
                 <p className="text-gray-900">{itemTypeLabel(book.itemType)}</p>
               </div>
+              <div data-test="book-language">
+                <p className="text-sm font-medium text-gray-500">Language</p>
+                <p className="text-gray-900">{book.language?.trim() ? book.language : 'Unset'}</p>
+              </div>
               {book.additionalAuthors && book.additionalAuthors.length > 0 && (
                 <div className="sm:col-span-2" data-test="book-additional-authors">
                   <p className="text-sm font-medium text-gray-500">Additional authors</p>

@@ -35,6 +35,7 @@ import {
   type IllegalGenresMaintenanceDto,
   type DuplicateTitlesResultDto,
   type DuplicateTitlePairDto,
+  type LanguageCount,
 } from '@/api/data-management'
 import { useBranches } from '@/api/branches'
 import { useImportPhotosFromZipChunked, type PhotoZipImportResultDto } from '@/api/photos'
@@ -178,6 +179,42 @@ function DuplicateBookCell({
         </div>
       )}
     </td>
+  )
+}
+
+function LanguageBreakdown({
+  title,
+  rows,
+  testId,
+}: {
+  title: string
+  rows?: LanguageCount[]
+  testId: string
+}) {
+  const items = rows ?? []
+  return (
+    <div className="mt-4 text-left" data-test={testId}>
+      <h3 className="text-sm font-medium text-gray-700 mb-2">{title}</h3>
+      {items.length === 0 ? (
+        <p className="text-sm text-gray-500">None</p>
+      ) : (
+        <ul className="flex flex-wrap gap-2">
+          {items.map((row) => {
+            const name = row.language?.trim() ? row.language : 'Unset'
+            return (
+              <li
+                key={name}
+                className="px-2.5 py-1 rounded-full bg-white border border-gray-200 text-sm text-gray-700"
+                data-test={`${testId}-row`}
+              >
+                <span className="font-medium">{name}</span>
+                <span className="text-gray-500"> {row.count}</span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
   )
 }
 
@@ -635,6 +672,16 @@ export function DataManagementPage() {
               <div className="text-sm text-gray-600">Art</div>
             </div>
           </div>
+          <LanguageBreakdown
+            title="Literature by language"
+            rows={dbStats?.literatureByLanguage}
+            testId="literature-by-language"
+          />
+          <LanguageBreakdown
+            title="Music by language"
+            rows={dbStats?.musicByLanguage}
+            testId="music-by-language"
+          />
         </div>
 
         <div className="p-6 grid md:grid-cols-2 gap-6">

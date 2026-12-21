@@ -5,6 +5,10 @@ import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CATALOG_PAGE_SIZE } from '@/api/byIds'
 import { PricesPage } from '../PricesPage'
+
+vi.mock('@/api/languages', () => ({
+  useBookLanguages: () => ({ data: ['English', 'Latin'] }),
+}))
 import { useAuthStore } from '@/stores/authStore'
 import type { BookDto, BookPriceDto } from '@/types/dtos'
 

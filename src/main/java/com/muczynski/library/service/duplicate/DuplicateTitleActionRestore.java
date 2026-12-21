@@ -90,12 +90,12 @@ public class DuplicateTitleActionRestore {
                         reading_difficulty, binding, desire_to_purchase, author_id, library_id,
                         free_text_last_searched, invalid_grokipedia_urls, invalid_free_text_urls,
                         invalid_free_audio_urls, invalid_holdings, related_feast_day, related_feast_day_explanation,
-                        main_character_sex, item_type, additional_authors, liturgical_season, feast_day, mass_part,
+                        main_character_sex, item_type, language, additional_authors, liturgical_season, feast_day, mass_part,
                         chant_mode_meter, metrical_index, tune_copyright_status, lyrics_copyright_status,
                         score_formats_and_notation, satb)
                     VALUES (?, ?, ?, ?, ?, ?, lo_from_bytea(0, ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                             ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """)) {
                 setLong(statement, 1, book.getId());
                 setString(statement, 2, book.getTitle());
@@ -153,16 +153,17 @@ public class DuplicateTitleActionRestore {
                 setString(statement, 54, book.getMainCharacterSex());
                 String itemType = book.getItemType();
                 setString(statement, 55, itemType == null || itemType.isBlank() ? "literature" : itemType);
-                setTextArray(connection, statement, 56, book.getAdditionalAuthors());
-                setTextArray(connection, statement, 57, book.getLiturgicalSeason());
-                setTextArray(connection, statement, 58, book.getFeastDay());
-                setTextArray(connection, statement, 59, book.getMassPart());
-                setTextArray(connection, statement, 60, book.getChantModeMeter());
-                setTextArray(connection, statement, 61, book.getMetricalIndex());
-                setTextArray(connection, statement, 62, book.getTuneCopyrightStatus());
-                setTextArray(connection, statement, 63, book.getLyricsCopyrightStatus());
-                setTextArray(connection, statement, 64, book.getScoreFormatsAndNotation());
-                setTextArray(connection, statement, 65, book.getSatb());
+                setString(statement, 56, book.getLanguage());
+                setTextArray(connection, statement, 57, book.getAdditionalAuthors());
+                setTextArray(connection, statement, 58, book.getLiturgicalSeason());
+                setTextArray(connection, statement, 59, book.getFeastDay());
+                setTextArray(connection, statement, 60, book.getMassPart());
+                setTextArray(connection, statement, 61, book.getChantModeMeter());
+                setTextArray(connection, statement, 62, book.getMetricalIndex());
+                setTextArray(connection, statement, 63, book.getTuneCopyrightStatus());
+                setTextArray(connection, statement, 64, book.getLyricsCopyrightStatus());
+                setTextArray(connection, statement, 65, book.getScoreFormatsAndNotation());
+                setTextArray(connection, statement, 66, book.getSatb());
                 statement.executeUpdate();
             }
             return null;

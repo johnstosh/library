@@ -531,6 +531,14 @@ public class BookController {
         }
     }
 
+    /** Distinct language names for the filter chips. Blank languages are omitted. */
+    @GetMapping("/languages")
+    @PreAuthorize("permitAll()")
+    @Transactional(readOnly = true)
+    public List<String> languages() {
+        return bookService.distinctLanguages();
+    }
+
     /**
      * Summaries for the Books and Prices pages after every active filter.
      * The browser then loads full rows with /by-ids for these ids only.
@@ -547,6 +555,7 @@ public class BookController {
             @RequestParam(required = false) String readingDifficulty,
             @RequestParam(required = false) String binding,
             @RequestParam(required = false) String itemType,
+            @RequestParam(required = false) String language,
             @RequestParam(required = false) String favoriteLists,
             @RequestParam(required = false) String desireToPurchase,
             @RequestParam(defaultValue = "90") int priceOlderDays,
@@ -613,6 +622,10 @@ public class BookController {
             filter.readingDifficulties = ReadingDifficulty.parseFilterValues(readingDifficulty);
             filter.bindings = parseBindings(binding);
             filter.itemTypes = parseItemTypes(itemType);
+            com.muczynski.library.domain.MusicLanguage.Filter languages =
+                    com.muczynski.library.domain.MusicLanguage.parseFilter(language);
+            filter.languages = languages.languages;
+            filter.languageUnset = languages.unset;
             filter.favoriteLists = FavoriteListParams.split(favoriteLists);
             applyDesire(filter, desireToPurchase);
             filter.priceOlderDays = priceOlderDays;

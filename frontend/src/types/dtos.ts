@@ -134,6 +134,8 @@ export interface BookDto {
   title: string
   /** music, literature, or art. Absent on a legacy row means literature. */
   itemType?: ItemType
+  /** Free-form language. Blank or absent means unset. */
+  language?: string
   alternateTitles?: string[]
   additionalAuthors?: string[]
   liturgicalSeason?: string[]

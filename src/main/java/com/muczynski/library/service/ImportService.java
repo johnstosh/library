@@ -1785,10 +1785,12 @@ public class ImportService {
      * {@code priceCount} is unique books with at least one usable listing,
      * not the raw number of {@code book_price} rows.
      * Literature, music, and art counts split {@code bookCount}. A null item
-     * type counts as literature.
+     * type counts as literature. Language breakdowns group by the stored
+     * string, so a combined value such as {@code Latin, English} is one row.
      */
     @Transactional(readOnly = true)
     public DatabaseStatsDto getDatabaseStats() {
+        List<Object[]> byLanguage = bookRepository.countGroupedByTypeAndLanguage();
         return new DatabaseStatsDto(
             branchRepository.count(),
             bookRepository.count(),
@@ -1799,8 +1801,32 @@ public class ImportService {
             bookPriceRepository.countDistinctBooksWithValidPrices(),
             bookRepository.countLiterature(),
             bookRepository.countByItemType(ItemType.MUSIC),
-            bookRepository.countByItemType(ItemType.ART)
+            bookRepository.countByItemType(ItemType.ART),
+            languageCounts(byLanguage, true),
+            languageCounts(byLanguage, false)
         );
+    }
+
+    private static List<DatabaseStatsDto.LanguageCount> languageCounts(List<Object[]> rows, boolean literature) {
+        Map<String, Long> totals = new LinkedHashMap<>();
+        if (rows != null) {
+            for (Object[] row : rows) {
+                ItemType type = (ItemType) row[0];
+                boolean isLiterature = type == null || type == ItemType.LITERATURE;
+                boolean isMusic = type == ItemType.MUSIC;
+                if (literature ? !isLiterature : !isMusic) {
+                    continue;
+                }
+                String language = row[1] == null ? "" : row[1].toString().trim();
+                long count = ((Number) row[2]).longValue();
+                totals.merge(language, count, Long::sum);
+            }
+        }
+        return totals.entrySet().stream()
+                .sorted(Comparator.<Map.Entry<String, Long>>comparingLong(Map.Entry::getValue).reversed()
+                        .thenComparing(Map.Entry::getKey, String.CASE_INSENSITIVE_ORDER))
+                .map(entry -> new DatabaseStatsDto.LanguageCount(entry.getKey(), entry.getValue()))
+                .toList();
     }
 
     /**

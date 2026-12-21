@@ -66,6 +66,7 @@ Parameters:
 - Query `libraryCheckedOlder` (`String`, optional).
 - Query `libraryCheckedOlderDays` (`int`, optional, default `90`).
 - Query `libraryLookupError` (`String`, optional).
+- Query `language` (`String`, optional). Same tokens as `GET /api/books/filtered-summaries`.
 
 Response: `200 OK` body `SearchResponseDto` fields: `books`, `authors`, `bookPage`, `authorPage`.
 

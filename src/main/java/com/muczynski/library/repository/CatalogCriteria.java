@@ -178,6 +178,7 @@ public class CatalogCriteria {
         addBookText(cb, book, null, filter, false, parts);
         parts.add(bookChips(cb, query, book, filter));
         addLabels(cb, query, book, filter, parts);
+        addLanguages(cb, book, filter, parts);
         return and(cb, parts);
     }
 
@@ -205,6 +206,7 @@ public class CatalogCriteria {
         addBookText(cb, book, null, filter, false, bookParts);
         bookParts.add(bookChips(cb, books, book, filter));
         addLabels(cb, books, book, filter, bookParts);
+        addLanguages(cb, book, filter, bookParts);
         books.select(cb.literal(1));
         books.where(and(cb, bookParts));
         parts.add(cb.exists(books));
@@ -494,6 +496,48 @@ public class CatalogCriteria {
         parts.add(match);
     }
 
+    /**
+     * A selected language matches one comma-separated part of the stored value.
+     * Spaces are removed before the comparison, so {@code Old English} does not
+     * match {@code English}. {@code languageUnset} matches null or blank.
+     * The same packing is {@link com.muczynski.library.domain.MusicLanguage#matchesToken}.
+     */
+    private void addLanguages(HibernateCriteriaBuilder cb, Root<Title> book, BookCatalogFilter filter,
+            List<Predicate> parts) {
+        List<String> tokens = filter.languages == null ? List.of() : filter.languages;
+        if (tokens.isEmpty() && !filter.languageUnset) {
+            return;
+        }
+        List<Predicate> matches = new ArrayList<>();
+        if (filter.languageUnset) {
+            matches.add(cb.or(
+                    cb.isNull(book.get("language")),
+                    cb.equal(cb.trim(book.get("language")), "")));
+        }
+        if (!tokens.isEmpty()) {
+            Expression<String> packed = cb.concat(
+                    ",",
+                    cb.concat(
+                            cb.function(
+                                    "replace",
+                                    String.class,
+                                    cb.lower(cb.trim(book.get("language"))),
+                                    cb.literal(" "),
+                                    cb.literal("")),
+                            ","));
+            for (String token : tokens) {
+                if (token == null || token.isBlank()) {
+                    continue;
+                }
+                String needle = "," + com.muczynski.library.domain.MusicLanguage.pack(token) + ",";
+                matches.add(cb.like(packed, "%" + needle.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%", '\\'));
+            }
+        }
+        if (!matches.isEmpty()) {
+            parts.add(matches.size() == 1 ? matches.get(0) : cb.or(matches.toArray(Predicate[]::new)));
+        }
+    }
+
     /** Books and Prices list filters. Omitted entirely when the flag is off. */
     private Predicate listExtras(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Title> book,
             BookCatalogFilter filter) {
@@ -512,6 +556,7 @@ public class CatalogCriteria {
             }
             parts.add(itemTypes);
         }
+        addLanguages(cb, book, filter, parts);
         boolean hasDesire = filter.desireValues != null && !filter.desireValues.isEmpty();
         if (hasDesire || filter.desireUnset) {
             List<Predicate> desire = new ArrayList<>();

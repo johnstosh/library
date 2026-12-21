@@ -8,7 +8,9 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { useSearch, type SearchFilters } from '@/api/search'
 import { BookFilters } from '@/pages/books/components/BookFilters'
 import { BookLabelFilters } from '@/pages/books/components/BookLabelFilters'
+import { LanguageFilters } from '@/pages/books/components/LanguageFilters'
 import { ReadingDifficultyFilters } from '@/pages/books/components/ReadingDifficultyFilters'
+import { useBookLanguages } from '@/api/languages'
 import { StatusFilters } from '@/pages/books/components/StatusFilters'
 import {
   clearGenreSelection,
@@ -24,6 +26,7 @@ import {
   chipsFromSearchParams,
   favoriteListsFromSearchParams,
   labelsFromSearchParams,
+  languagesFromSearchParams,
   libraryCheckedOlderDaysFromSearchParams,
   libraryCheckedOlderFromSearchParams,
   libraryLookupErrorFromSearchParams,
@@ -84,6 +87,8 @@ export function SearchPage() {
   const selectedLabels = labelsFromSearchParams(searchParams)
   const selectedDifficulties = readingDifficultiesFromSearchParams(searchParams)
   const selectedStatuses = bookStatusesFromSearchParams(searchParams)
+  const selectedLanguages = languagesFromSearchParams(searchParams)
+  const { data: languageOptions = [] } = useBookLanguages()
   const selectedFavoriteLists = favoriteListsFromSearchParams(searchParams)
   const libraryCheckedOlder = libraryCheckedOlderFromSearchParams(searchParams)
   const libraryCheckedOlderDays = libraryCheckedOlderDaysFromSearchParams(searchParams)
@@ -104,6 +109,7 @@ export function SearchPage() {
     || selectedLabels.length > 0
     || selectedDifficulties.length > 0
     || selectedStatuses.length > 0
+    || selectedLanguages.length > 0
     || selectedFavoriteLists.length > 0
     || libraryCheckedOlder !== ''
     || libraryLookupError !== ''
@@ -122,6 +128,7 @@ export function SearchPage() {
     libraryCheckedOlder,
     libraryCheckedOlderDays,
     libraryLookupError,
+    selectedLanguages,
   )
 
   const writeUrl = (next: {
@@ -129,6 +136,7 @@ export function SearchPage() {
     labels?: string[]
     readingDifficulties?: string[]
     statuses?: string[]
+    languages?: string[]
     favoriteLists?: string[]
     q?: string
     includeQ?: boolean
@@ -146,6 +154,7 @@ export function SearchPage() {
           labels: next.labels ?? selectedLabels,
           readingDifficulties: next.readingDifficulties ?? selectedDifficulties,
           statuses: next.statuses ?? selectedStatuses,
+          languages: next.languages ?? selectedLanguages,
           favoriteLists: next.favoriteLists ?? selectedFavoriteLists,
           q: next.q !== undefined ? next.q : urlQuery,
           bookPage: next.bookPage ?? 0,
@@ -227,6 +236,7 @@ export function SearchPage() {
     labels: selectedLabels,
     readingDifficulties: selectedDifficulties,
     statuses: selectedStatuses,
+    languages: selectedLanguages,
     favoriteLists: selectedFavoriteLists,
     q: inputValue.trim() || urlQuery,
     libraryCheckedOlder,
@@ -315,6 +325,18 @@ export function SearchPage() {
             selected={selectedStatuses}
             onToggle={handleToggleStatus}
             onClear={handleClearStatuses}
+          />
+          <LanguageFilters
+            options={languageOptions}
+            selected={selectedLanguages}
+            onToggle={(value) => {
+              const key = value.toLowerCase()
+              const next = selectedLanguages.some((item) => item.toLowerCase() === key)
+                ? selectedLanguages.filter((item) => item.toLowerCase() !== key)
+                : [...selectedLanguages, value]
+              writeUrl({ languages: next })
+            }}
+            onClear={() => writeUrl({ languages: [] })}
           />
           <ReadingDifficultyFilters
             selected={selectedDifficulties}

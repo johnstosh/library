@@ -27,6 +27,10 @@ public class ImportBookDto {
      */
     private ItemType itemType;
     /**
+     * Free-form language. Omitted when blank. A missing field leaves the stored value.
+     */
+    private String language;
+    /**
      * Other wordings of this same work. Omitted when empty.
      */
     private List<String> alternateTitles;

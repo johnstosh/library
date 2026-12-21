@@ -1196,6 +1196,16 @@ public class BookService {
         return updateBook(id, dto);
     }
 
+    /** Language names used on any title, one chip each, in alphabetical order. */
+    @Transactional(readOnly = true)
+    public List<String> distinctLanguages() {
+        java.util.Set<String> names = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (String stored : bookRepository.findDistinctLanguages()) {
+            names.addAll(com.muczynski.library.domain.MusicLanguage.tokens(stored));
+        }
+        return new java.util.ArrayList<>(names);
+    }
+
     @Transactional(readOnly = true)
     public List<BookSummaryDto> getAllBookSummaries(boolean includeRequested) {
         return includeRequested ? getAllBookSummaries() : hideRequestedSummaries(getAllBookSummaries());

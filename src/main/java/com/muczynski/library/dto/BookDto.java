@@ -30,6 +30,12 @@ public class BookDto {
     /** {@code music}, {@code literature}, or {@code art}. Null on input means literature. */
     private ItemType itemType;
 
+    /**
+     * Free-form language, for example {@code Latin} or {@code Latin, English}.
+     * Blank means unset.
+     */
+    private String language;
+
     private List<String> alternateTitles;
 
     /** Names besides the representative author. Not foreign keys. */

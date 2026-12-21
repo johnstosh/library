@@ -57,6 +57,11 @@ class ImportServiceTest {
         when(bookRepository.countLiterature()).thenReturn(7L);
         when(bookRepository.countByItemType(com.muczynski.library.domain.ItemType.MUSIC)).thenReturn(2L);
         when(bookRepository.countByItemType(com.muczynski.library.domain.ItemType.ART)).thenReturn(1L);
+        when(bookRepository.countGroupedByTypeAndLanguage()).thenReturn(java.util.List.of(
+                new Object[]{com.muczynski.library.domain.ItemType.LITERATURE, "English", 6L},
+                new Object[]{null, "English", 1L},
+                new Object[]{com.muczynski.library.domain.ItemType.MUSIC, "Latin", 2L},
+                new Object[]{com.muczynski.library.domain.ItemType.ART, "English", 1L}));
 
         DatabaseStatsDto stats = importService.getDatabaseStats();
 
@@ -70,6 +75,11 @@ class ImportServiceTest {
         assertEquals(7L, stats.getLiteratureCount());
         assertEquals(2L, stats.getMusicCount());
         assertEquals(1L, stats.getArtCount());
+        assertEquals(1, stats.getLiteratureByLanguage().size());
+        assertEquals("English", stats.getLiteratureByLanguage().get(0).getLanguage());
+        assertEquals(7L, stats.getLiteratureByLanguage().get(0).getCount());
+        assertEquals("Latin", stats.getMusicByLanguage().get(0).getLanguage());
+        assertEquals(2L, stats.getMusicByLanguage().get(0).getCount());
         verify(bookPriceRepository).countDistinctBooksWithValidPrices();
         verify(bookPriceRepository, never()).count();
         verify(favoriteRepository).count();

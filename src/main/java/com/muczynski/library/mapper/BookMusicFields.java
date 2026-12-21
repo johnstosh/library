@@ -20,6 +20,9 @@ public final class BookMusicFields {
 
     public static void apply(Title book, BookDto dto) {
         book.setItemType(ItemType.orLiterature(dto.getItemType()));
+        if (dto.getLanguage() != null) {
+            book.setLanguage(com.muczynski.library.domain.MusicLanguage.normalizeStored(dto.getLanguage()));
+        }
         book.setAdditionalAuthors(CatalogTextLists.normalize(dto.getAdditionalAuthors()));
         applyLists(book, dto.getLiturgicalSeason(), dto.getFeastDay(), dto.getMassPart(),
                 dto.getChantModeMeter(), dto.getMetricalIndex(), dto.getTuneCopyrightStatus(),
@@ -28,6 +31,7 @@ public final class BookMusicFields {
 
     public static void copyToDto(Title book, BookDto dto) {
         dto.setItemType(ItemType.orLiterature(book.getItemType()));
+        dto.setLanguage(book.getLanguage());
         dto.setAdditionalAuthors(CatalogTextLists.copy(book.getAdditionalAuthors()));
         dto.setLiturgicalSeason(CatalogTextLists.copy(book.getLiturgicalSeason()));
         dto.setFeastDay(CatalogTextLists.copy(book.getFeastDay()));
@@ -42,6 +46,7 @@ public final class BookMusicFields {
 
     public static void copyEntity(Title from, Title to) {
         to.setItemType(ItemType.orLiterature(from.getItemType()));
+        to.setLanguage(from.getLanguage());
         to.setAdditionalAuthors(CatalogTextLists.copy(from.getAdditionalAuthors()));
         to.setLiturgicalSeason(CatalogTextLists.copy(from.getLiturgicalSeason()));
         to.setFeastDay(CatalogTextLists.copy(from.getFeastDay()));
@@ -64,6 +69,9 @@ public final class BookMusicFields {
         } else if (book.getItemType() == null) {
             book.setItemType(ItemType.LITERATURE);
         }
+        if (dto.getLanguage() != null) {
+            book.setLanguage(com.muczynski.library.domain.MusicLanguage.normalizeStored(dto.getLanguage()));
+        }
         applyImportedList(dto.getAdditionalAuthors(), book::setAdditionalAuthors);
         applyImportedList(dto.getLiturgicalSeason(), book::setLiturgicalSeason);
         applyImportedList(dto.getFeastDay(), book::setFeastDay);
@@ -78,6 +86,7 @@ public final class BookMusicFields {
 
     public static void copyToImport(Title book, ImportBookDto dto) {
         dto.setItemType(ItemType.orLiterature(book.getItemType()));
+        dto.setLanguage(book.getLanguage());
         dto.setAdditionalAuthors(CatalogTextLists.copy(book.getAdditionalAuthors()));
         dto.setLiturgicalSeason(CatalogTextLists.copy(book.getLiturgicalSeason()));
         dto.setFeastDay(CatalogTextLists.copy(book.getFeastDay()));

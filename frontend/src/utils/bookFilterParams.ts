@@ -188,6 +188,8 @@ export interface BookFilterUrlState {
   readingDifficulties?: string[]
   bindings?: string[]
   itemTypes?: string[]
+  /** Language chips. `unset` matches a blank language. */
+  languages?: string[]
   statuses?: string[]
   favoriteLists?: string[]
   q: string
@@ -210,6 +212,23 @@ export interface BookFilterUrlState {
   desireToPurchase?: DesireToPurchaseFilter[]
   /** When true, emit `q=` even if the query is blank (Search “has searched”). */
   includeBlankQuery?: boolean
+}
+
+/** Language chips from `language=Latin,unset`. `unset` is kept in lowercase. */
+export function languagesFromSearchParams(params: URLSearchParams): string[] {
+  const raw = params.get('language')
+  if (!raw) return []
+  const seen = new Set<string>()
+  const selected: string[] = []
+  for (const part of raw.split(',')) {
+    const token = part.trim()
+    if (!token) continue
+    const key = token.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    selected.push(key === 'unset' ? 'unset' : token)
+  }
+  return selected
 }
 
 export function bookFilterParamsForUrl(
@@ -237,6 +256,10 @@ export function bookFilterParamsForUrl(
     if (itemTypes.length > 0) {
       params.itemType = itemTypes.join(',')
     }
+  }
+  const languages = state.languages ?? []
+  if (languages.length > 0) {
+    params.language = languages.join(',')
   }
   const statuses = state.statuses ?? []
   if (statuses.length > 0) {
@@ -304,6 +327,7 @@ export function booksPathFromFilters(state: {
   readingDifficulties?: string[]
   bindings?: string[]
   itemTypes?: string[]
+  languages?: string[]
   statuses?: string[]
   favoriteLists?: string[]
   q: string
@@ -332,6 +356,7 @@ export function booksPathFromFilters(state: {
       readingDifficulties: state.readingDifficulties ?? [],
       bindings: state.bindings ?? [],
       itemTypes: state.itemTypes,
+      languages: state.languages,
       statuses: state.statuses ?? [],
       favoriteLists: state.favoriteLists ?? [],
       q: state.q,
@@ -352,6 +377,7 @@ export function pricesPathFromFilters(state: {
   readingDifficulties?: string[]
   bindings?: string[]
   itemTypes?: string[]
+  languages?: string[]
   statuses?: string[]
   favoriteLists?: string[]
   q: string
@@ -368,6 +394,7 @@ export function pricesPathFromFilters(state: {
       readingDifficulties: state.readingDifficulties ?? [],
       bindings: state.bindings ?? [],
       itemTypes: state.itemTypes,
+      languages: state.languages,
       statuses: state.statuses ?? [],
       favoriteLists: state.favoriteLists ?? [],
       q: state.q,
@@ -390,6 +417,7 @@ export function booksPathFromPriceFilters(state: {
   readingDifficulties?: string[]
   bindings?: string[]
   itemTypes?: string[]
+  languages?: string[]
   statuses?: string[]
   favoriteLists?: string[]
   q: string
@@ -405,6 +433,7 @@ export function booksPathFromPriceFilters(state: {
       readingDifficulties: state.readingDifficulties ?? [],
       bindings: state.bindings ?? [],
       itemTypes: state.itemTypes,
+      languages: state.languages,
       statuses: state.statuses ?? [],
       favoriteLists: state.favoriteLists ?? [],
       q: state.q,

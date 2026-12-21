@@ -179,6 +179,8 @@ vi.mock('@/api/data-management', () => ({
       literatureCount: 6,
       musicCount: 3,
       artCount: 1,
+      literatureByLanguage: [{ language: 'English', count: 6 }],
+      musicByLanguage: [{ language: 'Latin', count: 2 }, { language: '', count: 1 }],
     },
   }),
   usePhotoExportStats: () => ({
@@ -395,6 +397,10 @@ describe('DataManagementPage database statistics', () => {
     expect(prices).toHaveTextContent('Prices')
     expect(screen.getByTestId('stat-literature')).toHaveTextContent('6')
     expect(screen.getByTestId('stat-literature')).toHaveTextContent('Literature')
+    expect(screen.getByTestId('literature-by-language')).toHaveTextContent('English')
+    expect(screen.getByTestId('literature-by-language')).toHaveTextContent('6')
+    expect(screen.getByTestId('music-by-language')).toHaveTextContent('Latin')
+    expect(screen.getByTestId('music-by-language')).toHaveTextContent('Unset')
     expect(screen.getByTestId('stat-music')).toHaveTextContent('3')
     expect(screen.getByTestId('stat-music')).toHaveTextContent('Music')
     expect(screen.getByTestId('stat-art')).toHaveTextContent('1')

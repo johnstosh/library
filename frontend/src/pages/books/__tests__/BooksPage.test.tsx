@@ -79,6 +79,10 @@ vi.mock('@/stores/authStore', () => ({
   useIsLibrarian: () => librarianState.current,
 }))
 
+vi.mock('@/api/languages', () => ({
+  useBookLanguages: () => ({ data: ['English', 'Latin'] }),
+}))
+
 vi.mock('@/api/books', () => ({
   useBooks: (filters?: Parameters<typeof filterCatalog>[0]) => {
     const data = filterCatalog(filters)

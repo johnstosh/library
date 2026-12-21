@@ -15,6 +15,8 @@ import { BookPriceFilters } from './components/BookPriceFilters'
 import { BookLabelFilters } from './components/BookLabelFilters'
 import { BindingFilters } from './components/BindingFilters'
 import { ItemTypeFilters } from './components/ItemTypeFilters'
+import { LanguageFilters } from './components/LanguageFilters'
+import { useBookLanguages } from '@/api/languages'
 import { ReadingDifficultyFilters } from './components/ReadingDifficultyFilters'
 import { StatusFilters } from './components/StatusFilters'
 import { FavoriteListFilters } from './components/FavoriteListFilters'
@@ -33,6 +35,7 @@ import {
   labelsFromSearchParams,
   libraryCheckedOlderDaysFromSearchParams,
   libraryCheckedOlderFromSearchParams,
+  languagesFromSearchParams,
   libraryLookupErrorFromSearchParams,
   priceOlderDaysFromSearchParams,
   pricesPathFromFilters,
@@ -74,6 +77,8 @@ export function BooksPage() {
   const selectedDifficulties = readingDifficultiesFromSearchParams(searchParams)
   const selectedBindings = bindingsFromSearchParams(searchParams)
   const selectedItemTypes = itemTypesFromSearchParams(searchParams)
+  const selectedLanguages = languagesFromSearchParams(searchParams)
+  const { data: languageOptions = [] } = useBookLanguages()
   const selectedStatuses = bookStatusesFromSearchParams(searchParams)
   const selectedFavoriteLists = favoriteListsFromSearchParams(searchParams)
   const { data: favoriteSummary } = useFavoriteSummary()
@@ -101,6 +106,7 @@ export function BooksPage() {
     readingDifficulties?: string[]
     bindings?: string[]
     itemTypes?: string[]
+    languages?: string[]
     statuses?: string[]
     favoriteLists?: string[]
     q?: string
@@ -120,6 +126,7 @@ export function BooksPage() {
           readingDifficulties: next.readingDifficulties ?? selectedDifficulties,
           bindings: next.bindings ?? selectedBindings,
           itemTypes: next.itemTypes ?? selectedItemTypes,
+          languages: next.languages ?? selectedLanguages,
           statuses: next.statuses ?? selectedStatuses,
           favoriteLists: next.favoriteLists ?? selectedFavoriteLists,
           q,
@@ -147,6 +154,7 @@ export function BooksPage() {
     readingDifficulties: readingDifficultiesFromSearchParams(searchParams),
     bindings: bindingsFromSearchParams(searchParams),
     itemTypes: itemTypesFromSearchParams(searchParams),
+    languages: languagesFromSearchParams(searchParams),
     favoriteLists: favoriteListsFromSearchParams(searchParams),
     priceOlderDays: priceOlderDaysFromSearchParams(searchParams),
     libraryCheckedOlder: libraryCheckedOlderFromSearchParams(searchParams),
@@ -315,6 +323,7 @@ export function BooksPage() {
                 bindings: selectedBindings,
                 statuses: selectedStatuses,
                 favoriteLists: selectedFavoriteLists,
+                languages: selectedLanguages,
                 q: inputValue.trim() || urlQuery,
                 priceOlderDays,
                 libraryCheckedOlder,
@@ -376,6 +385,18 @@ export function BooksPage() {
             selected={selectedItemTypes}
             onToggle={handleToggleItemType}
             onClear={() => writeUrl({ itemTypes: [] })}
+          />
+          <LanguageFilters
+            options={languageOptions}
+            selected={selectedLanguages}
+            onToggle={(value) => {
+              const key = value.toLowerCase()
+              const next = selectedLanguages.some((item) => item.toLowerCase() === key)
+                ? selectedLanguages.filter((item) => item.toLowerCase() !== key)
+                : [...selectedLanguages, value]
+              writeUrl({ languages: next })
+            }}
+            onClear={() => writeUrl({ languages: [] })}
           />
           <ReadingDifficultyFilters
             selected={selectedDifficulties}

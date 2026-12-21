@@ -670,7 +670,7 @@ class SearchServiceTest {
         searchService.search(query, page, page, size, false, false, false, false,
                 false, false, false, false, false, false, false,
                 false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
-                null, null, null, null, null, null, 90, "msu");
+                null, null, null, null, null, null, 90, "msu", null, false);
 
         BookCatalogFilter filter = capturedBookFilter();
         assertEquals("MSU", filter.libraryLookupError);

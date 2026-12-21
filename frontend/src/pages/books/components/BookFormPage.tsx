@@ -200,6 +200,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
     readingDifficulty: ReadingDifficulty.UNSET as ReadingDifficulty,
     binding: BookCoverType.UNKNOWN as BookCoverType,
     desireToPurchase: null as number | null,
+    language: 'English',
     ...emptyMusicForm(),
   })
   const [invalidGrokipediaUrls, setInvalidGrokipediaUrls] = useState<RejectedUrl[]>([])
@@ -295,6 +296,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
         readingDifficulty: book.readingDifficulty ?? ReadingDifficulty.UNSET,
         binding: book.binding ?? BookCoverType.UNKNOWN,
         desireToPurchase: book.desireToPurchase ?? null,
+        language: book.language ?? '',
         ...musicFormFrom(book),
       })
       setInvalidGrokipediaUrls(book.invalidGrokipediaUrls ?? [])
@@ -345,6 +347,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
         readingDifficulty: ReadingDifficulty.UNSET as ReadingDifficulty,
         binding: BookCoverType.UNKNOWN as BookCoverType,
         desireToPurchase: null as number | null,
+        language: 'English',
         ...emptyMusicForm(),
       }))
       setInvalidGrokipediaUrls([])
@@ -1007,6 +1010,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
       binding: formData.binding,
       mainCharacterSex: formData.mainCharacterSex || undefined,
       desireToPurchase: formData.desireToPurchase,
+      language: formData.language.trim(),
       ...musicPayload(formData),
       authorId: parseInt(formData.authorId),
       libraryId: parseInt(formData.branchId),
@@ -1298,6 +1302,14 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
           options={itemTypeOptions}
           helpText="Literature is the default. Use Music for a hymn or other piece. Score PDFs, images, and recordings go in Free text URLs. Other language titles go in Alternate titles. Lyrics and history go in Detailed description. Related pieces go in Related works."
           data-test="book-item-type"
+        />
+
+        <Input
+          label="Language"
+          value={formData.language}
+          onChange={(e) => handleFieldChange('language', e.target.value)}
+          helpText="Free-form. Several languages are separated by commas, for example Latin, English."
+          data-test="book-language"
         />
 
         <Input

@@ -5,6 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CATALOG_PAGE_SIZE } from '@/api/byIds'
 import type { BookDto } from '@/types/dtos'
 import { SavingsPage } from '../SavingsPage'
+
+vi.mock('@/api/languages', () => ({
+  useBookLanguages: () => ({ data: ['English', 'Latin'] }),
+}))
 import { useAuthStore } from '@/stores/authStore'
 
 const catalog = vi.hoisted(() => {

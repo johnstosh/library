@@ -318,7 +318,8 @@ class ImportControllerTest {
     @WithMockUser(authorities = "LIBRARIAN")
     void testGetDatabaseStats_Success() {
         // Arrange
-        DatabaseStatsDto statsDto = new DatabaseStatsDto(5L, 100L, 50L, 10L, 25L, 7L, 4L, 80L, 15L, 5L);
+        DatabaseStatsDto statsDto = new DatabaseStatsDto(5L, 100L, 50L, 10L, 25L, 7L, 4L, 80L, 15L, 5L,
+                java.util.List.of(), java.util.List.of());
         when(importService.getDatabaseStats()).thenReturn(statsDto);
 
         // Act & Assert
@@ -355,7 +356,8 @@ class ImportControllerTest {
     @WithMockUser(authorities = "LIBRARIAN")
     void testGetDatabaseStats_ZeroCounts() {
         // Arrange - Empty database
-        DatabaseStatsDto statsDto = new DatabaseStatsDto(0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L);
+        DatabaseStatsDto statsDto = new DatabaseStatsDto(0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L,
+                java.util.List.of(), java.util.List.of());
         when(importService.getDatabaseStats()).thenReturn(statsDto);
 
         // Act & Assert

@@ -71,6 +71,8 @@ export interface BookListFilters {
   bindings?: readonly string[]
   /** music, literature, art. Omitted means every item type. */
   itemTypes?: readonly string[]
+  /** Language names, plus `unset` for a blank language. Omitted means every language. */
+  languages?: readonly string[]
   favoriteLists?: readonly string[]
   desireToPurchase?: readonly (string | number)[]
   priceOlderDays?: number
@@ -145,6 +147,7 @@ export function bookListFilterQuery(filters: BookListFilters): string {
   appendList(params, 'readingDifficulty', filters.readingDifficulties)
   appendList(params, 'binding', filters.bindings)
   appendList(params, 'itemType', filters.itemTypes)
+  appendList(params, 'language', filters.languages)
   if (filters.favoriteLists && filters.favoriteLists.length > 0) {
     params.set('favoriteLists', joinFavoriteLists(filters.favoriteLists))
   }

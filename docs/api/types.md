@@ -178,6 +178,7 @@ Enum constants are the Java names. Several filters also accept a lowercase key; 
 - `id` (`Long`)
 - `title` (`String`)
 - `itemType` (`ItemType`) — `music`, `literature`, or `art`. Null on input means literature.
+- `language` (`String`) — Free-form language. Blank means unset. Several languages are separated by commas.
 - `alternateTitles` (`List<String>`)
 - `additionalAuthors` (`List<String>`)
 - `liturgicalSeason` (`List<String>`)
@@ -454,6 +455,11 @@ Enum constants are the Java names. Several filters also accept a lowercase key; 
 - `loanCount` (`Long`)
 - `favoriteCount` (`Long`)
 - `priceCount` (`Long`)
+- `literatureCount` (`Long`) — Literature, including a null item type.
+- `musicCount` (`Long`)
+- `artCount` (`Long`)
+- `literatureByLanguage` (`List<LanguageCount>`) — Grouped by the stored language string. A blank `language` is unset.
+- `musicByLanguage` (`List<LanguageCount>`) — Grouped by the stored language string. A blank `language` is unset.
 
 ## Date
 
@@ -741,6 +747,7 @@ Enum constants are the Java names. Several filters also accept a lowercase key; 
 
 - `title` (`String`)
 - `itemType` (`ItemType`) — `music`, `literature`, or `art`. Missing on import leaves the stored value.
+- `language` (`String`) — Free-form language. Omitted when blank. A missing field leaves the stored value.
 - `alternateTitles` (`List<String>`)
 - `additionalAuthors` (`List<String>`)
 - `liturgicalSeason` (`List<String>`)
@@ -950,6 +957,11 @@ Enum constants are the Java names. Several filters also accept a lowercase key; 
 - `authorities` (`List<String>`)
 - `roles` (`List<String>`)
 - `userIdentifier` (`String`)
+
+## LanguageCount
+
+- `language` (`String`) — Stored language. Blank means unset.
+- `count` (`long`)
 
 ## LabelCountDto
 
