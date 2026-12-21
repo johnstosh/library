@@ -134,7 +134,7 @@ function renderForm(props: { book?: BookDto; onSuccess?: () => void; onCancel?: 
       <QueryClientProvider client={client}>
         <MemoryRouter>
           <BookFormPage
-            title={props.book ? 'Edit Book' : 'Add New Book'}
+            title={props.book ? 'Edit Title' : 'Add New Title'}
             book={props.book}
             onSuccess={props.onSuccess ?? (() => {})}
             onCancel={props.onCancel ?? (() => {})}

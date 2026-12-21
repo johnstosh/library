@@ -381,7 +381,7 @@ class DuplicateTitleServiceTest {
     void blankTitleCannotBeMarked() {
         LibraryException ex = assertThrows(LibraryException.class,
                 () -> service.dismiss("   ", "Augustine", "Confession", "Augustine"));
-        assertEquals("Both books need a title before this pair can be marked.", ex.getMessage());
+        assertEquals("Both titles need a title before this pair can be marked.", ex.getMessage());
     }
 
     @Test

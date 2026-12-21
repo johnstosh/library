@@ -136,7 +136,7 @@ class GrokJobControllerTest {
         JsonNode done = pollUntilDone(startJob(started));
         assertEquals("FAILED", done.get("status").asText());
         assertEquals(400, done.get("httpStatus").asInt());
-        assertEquals("This book has no photos, so Book from First Photo has nothing to read.",
+        assertEquals("This title has no photos, so Title from First Photo has nothing to read.",
                 done.get("error").asText());
     }
 

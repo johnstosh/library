@@ -208,7 +208,7 @@ public class BooksFromFeedService {
             // Get the book
             BookDto tempBook = bookService.getBookById(bookId);
             if (tempBook == null) {
-                throw new LibraryException("Book not found: " + bookId);
+                throw new LibraryException("Title not found: " + bookId);
             }
 
             String originalTitle = tempBook.getTitle();

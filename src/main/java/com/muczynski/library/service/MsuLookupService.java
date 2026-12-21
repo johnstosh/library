@@ -102,7 +102,7 @@ public class MsuLookupService {
      */
     public MsuLookupResultDto lookupAndUpdateBook(Long bookId) {
         Book book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new com.muczynski.library.exception.LibraryException("Book not found: " + bookId));
+                .orElseThrow(() -> new com.muczynski.library.exception.LibraryException("Title not found: " + bookId));
         return performMsuLookup(book);
     }
 
@@ -112,7 +112,7 @@ public class MsuLookupService {
             return MsuLookupResultDto.builder()
                     .bookId(book.getId())
                     .success(false)
-                    .errorMessage("Book has no title")
+                    .errorMessage("Title has no title")
                     .build();
         }
         if (BooksFromFeedService.isTemporaryTitle(book.getTitle())) {

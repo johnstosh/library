@@ -99,7 +99,7 @@ export function useLookupBulkBooksGrokipediaWithProgress(
           )
           results.push(batch[0] ?? {
             bookId,
-            name: `Book ${bookId}`,
+            name: `Title ${bookId}`,
             success: false,
             errorMessage: 'No result returned',
           })
@@ -107,7 +107,7 @@ export function useLookupBulkBooksGrokipediaWithProgress(
         } catch (error) {
           results.push({
             bookId,
-            name: `Book ${bookId}`,
+            name: `Title ${bookId}`,
             success: false,
             errorMessage: error instanceof Error ? error.message : 'Unknown error',
           })

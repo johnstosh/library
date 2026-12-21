@@ -280,11 +280,11 @@ describe('PricesPage', () => {
 
   it('reports books in the table, search results, the library system, and price rows', () => {
     renderPrices('/prices')
-    expect(screen.getByTestId('table-count')).toHaveTextContent('4 books in this table')
-    expect(screen.getByTestId('search-results-count')).toHaveTextContent('4 books in the search results')
-    expect(screen.getByTestId('database-count')).toHaveTextContent('12 books in the Sacred Heart Library System')
+    expect(screen.getByTestId('table-count')).toHaveTextContent('4 titles in this table')
+    expect(screen.getByTestId('search-results-count')).toHaveTextContent('4 titles in the search results')
+    expect(screen.getByTestId('database-count')).toHaveTextContent('12 titles in the Sacred Heart Library System')
     expect(screen.getByTestId('price-row-count')).toHaveTextContent('5 prices in this table')
-    expect(screen.getByText('Showing 4 books')).toBeInTheDocument()
+    expect(screen.getByText('Showing 4 titles')).toBeInTheDocument()
     expect(screen.queryByTestId('prices-load-more')).not.toBeInTheDocument()
     expect(priceHooks.options).toEqual({ pageSize: CATALOG_PAGE_SIZE })
   })
@@ -307,8 +307,8 @@ describe('PricesPage', () => {
     expect(screen.getByTestId('price-total-12')).toHaveTextContent('$45.00')
 
     expect(screen.getByTestId('book-price-filters')).toHaveTextContent('Pricing')
-    expect(screen.getByTestId('filter-with-prices')).toHaveTextContent('Books with Pricing')
-    expect(screen.getByTestId('filter-no-prices')).toHaveTextContent('Books without Pricing')
+    expect(screen.getByTestId('filter-with-prices')).toHaveTextContent('Titles with Pricing')
+    expect(screen.getByTestId('filter-no-prices')).toHaveTextContent('Titles without Pricing')
     expect(screen.getByTestId('filter-price-older')).toBeInTheDocument()
     expect(screen.getByTestId('filter-library-checked-older')).toHaveValue('')
     expect(screen.getByTestId('filter-library-checked-older-days')).toBeDisabled()
@@ -317,7 +317,7 @@ describe('PricesPage', () => {
     expect(screen.getByTestId('filter-price-recent')).toBeInTheDocument()
     expect(screen.getByTestId('filter-price-recent-hours')).toBeInTheDocument()
     expect(screen.getByTestId('desire-to-purchase-filters')).toHaveTextContent('Desire to Purchase')
-    expect(screen.getByTestId('open-in-books')).toHaveTextContent('Open in Books')
+    expect(screen.getByTestId('open-in-books')).toHaveTextContent('Open in Titles')
     expect(screen.getByTestId('open-in-books')).toHaveAttribute('href', '/books')
 
     fireEvent.change(screen.getByTestId('prices-max-total'), { target: { value: '10' } })
@@ -393,7 +393,7 @@ describe('PricesPage', () => {
     expect(screen.queryByTestId('price-status-13')).not.toBeInTheDocument()
   })
 
-  it('Open in Books copies current filters as a URL', () => {
+  it('Open in Titles copies current filters as a URL', () => {
     renderPrices('/prices?q=Pride&status=in-library&lookupErrors=true')
     const link = screen.getByTestId('open-in-books')
     expect(link.tagName).toBe('A')

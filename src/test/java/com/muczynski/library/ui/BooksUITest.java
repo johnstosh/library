@@ -111,12 +111,12 @@ public class BooksUITest {
         page.waitForLoadState(LoadState.NETWORKIDLE);
 
         // Verify page title
-        assertThat(page.locator("h1")).containsText("Books");
+        assertThat(page.locator("h1")).containsText("Titles");
 
         // Verify add book button
         Locator addButton = page.locator("[data-test='add-book']");
         assertThat(addButton).isVisible();
-        assertThat(addButton).containsText("Add Book");
+        assertThat(addButton).containsText("Add Title");
 
         // Title filter only searches on Enter or the Search button
         assertThat(page.locator("[data-test='books-title-filter']")).isVisible();
@@ -158,9 +158,9 @@ public class BooksUITest {
         assertThat(page.locator("[data-test='book-price-filters']")).isVisible();
         assertThat(page.locator("[data-test='book-price-filters']")).containsText("Pricing");
         assertThat(page.locator("[data-test='filter-with-prices']")).isVisible();
-        assertThat(page.locator("[data-test='filter-with-prices']")).containsText("Books with Pricing");
+        assertThat(page.locator("[data-test='filter-with-prices']")).containsText("Titles with Pricing");
         assertThat(page.locator("[data-test='filter-no-prices']")).isVisible();
-        assertThat(page.locator("[data-test='filter-no-prices']")).containsText("Books without Pricing");
+        assertThat(page.locator("[data-test='filter-no-prices']")).containsText("Titles without Pricing");
         assertThat(page.locator("[data-test='filter-lookup-errors']")).isVisible();
         assertThat(page.locator("[data-test='filter-lookup-errors']")).containsText("Lookup Errors");
         assertThat(page.locator("[data-test='filter-price-older']")).isVisible();
@@ -246,7 +246,7 @@ public class BooksUITest {
         page.waitForURL("**/books/new", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Verify we're on the add book page
-        assertThat(page.locator("text=Add New Book")).isVisible();
+        assertThat(page.locator("text=Add New Title")).isVisible();
 
         // Verify all form fields are present
         assertThat(page.locator("[data-test='book-title']")).isVisible();
@@ -359,7 +359,7 @@ public class BooksUITest {
         page.waitForURL("**/books/1/edit", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Wait for form to load
-        page.waitForSelector("text=Edit Book", new Page.WaitForSelectorOptions().setTimeout(10000L));
+        page.waitForSelector("text=Edit Title", new Page.WaitForSelectorOptions().setTimeout(10000L));
 
         // Verify we're editing the right book
         assertThat(page.locator("[data-test='book-title']")).hasValue("Initial Book");
@@ -474,7 +474,7 @@ public class BooksUITest {
         page.click("[data-test='book-view-delete']");
 
         // Wait for confirmation to appear (inline on page, not a modal)
-        page.waitForSelector("text=Are you sure you want to delete this book", new Page.WaitForSelectorOptions().setTimeout(10000L));
+        page.waitForSelector("text=Are you sure you want to delete this title", new Page.WaitForSelectorOptions().setTimeout(10000L));
 
         // Confirm deletion
         page.click("[data-test='confirm-delete-book']");
@@ -668,7 +668,7 @@ public class BooksUITest {
         page.waitForURL("**/books/1/edit", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Wait for edit page to load
-        page.waitForSelector("text=Edit Book", new Page.WaitForSelectorOptions().setTimeout(10000L));
+        page.waitForSelector("text=Edit Title", new Page.WaitForSelectorOptions().setTimeout(10000L));
 
         // Verify LOC lookup button is visible (only for editing)
         assertThat(page.locator("[data-test='lookup-loc-button']")).isVisible();
@@ -715,7 +715,7 @@ public class BooksUITest {
         page.waitForURL("**/books/new", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Wait for form to load
-        page.waitForSelector("text=Add New Book", new Page.WaitForSelectorOptions().setTimeout(10000L));
+        page.waitForSelector("text=Add New Title", new Page.WaitForSelectorOptions().setTimeout(10000L));
 
         // Click cancel button
         page.click("[data-test='book-form-cancel']");
@@ -724,7 +724,7 @@ public class BooksUITest {
         page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Verify we're back on books list page
-        assertThat(page.locator("h1")).containsText("Books");
+        assertThat(page.locator("h1")).containsText("Titles");
     }
 
     @Test
@@ -733,7 +733,7 @@ public class BooksUITest {
         page.waitForLoadState(LoadState.NETWORKIDLE);
 
         // Should show count of books
-        assertThat(page.locator("text=Showing 1 book")).isVisible();
+        assertThat(page.locator("text=Showing 1 title")).isVisible();
     }
 
     @Test
@@ -980,7 +980,7 @@ public class BooksUITest {
         page.waitForURL("**/books/1/edit", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Wait for edit form to load
-        page.waitForSelector("text=Edit Book", new Page.WaitForSelectorOptions().setTimeout(10000L));
+        page.waitForSelector("text=Edit Title", new Page.WaitForSelectorOptions().setTimeout(10000L));
 
         // Verify we're editing the right book
         assertThat(page.locator("[data-test='book-title']")).hasValue("Initial Book");

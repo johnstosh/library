@@ -34,7 +34,7 @@ export function LoanViewPage() {
       setShowReturnConfirm(false)
       navigate('/loans')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to return book')
+      setError(err instanceof Error ? err.message : 'Failed to return title')
       setShowReturnConfirm(false)
     }
   }
@@ -106,7 +106,7 @@ export function LoanViewPage() {
                   leftIcon={<PiCheckCircle />}
                   data-test="loan-view-return"
                 >
-                  Return Book
+                  Return Title
                 </Button>
               )}
               {isLibrarian && (
@@ -152,7 +152,7 @@ export function LoanViewPage() {
           <div className="bg-gray-50 rounded-lg p-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <p className="text-sm font-medium text-gray-500">Book</p>
+                <p className="text-sm font-medium text-gray-500">Title</p>
                 <p className="text-gray-900">
                   <EntityLink to={`/books/${loan.bookId}`}>{loan.bookTitle}</EntityLink>
                 </p>
@@ -219,8 +219,8 @@ export function LoanViewPage() {
         isOpen={showReturnConfirm}
         onClose={() => setShowReturnConfirm(false)}
         onConfirm={handleReturn}
-        title="Return Book"
-        message="Mark this book as returned?"
+        title="Return Title"
+        message="Mark this title as returned?"
         confirmText="Yes, Return"
         variant="primary"
         isLoading={returnBook.isPending}

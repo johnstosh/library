@@ -262,7 +262,7 @@ public class BookPriceService {
         List<String> titles = Book.titlesToSearch(book);
         if (titles.isEmpty()) {
             return new PreparedLookup(null, null,
-                    saveErrorResult(book, "Book has no title", false, null));
+                    saveErrorResult(book, "Title has no title", false, null));
         }
         String primaryTitle = book.getTitle();
         if (BooksFromFeedService.isTemporaryTitle(primaryTitle)) {
@@ -583,7 +583,7 @@ public class BookPriceService {
 
     private Book requireBook(Long bookId) {
         return bookRepository.findById(bookId)
-                .orElseThrow(() -> new LibraryException("Book not found: " + bookId));
+                .orElseThrow(() -> new LibraryException("Title not found: " + bookId));
     }
 
     private AbeBooksCoverListings findWithBackoff(String title, String author) {

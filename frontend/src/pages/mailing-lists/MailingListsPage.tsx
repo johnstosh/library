@@ -22,7 +22,7 @@ const LISTS: { id: MailingListId; label: string; hint?: string }[] = [
   { id: 'LIVES_OF_MEN_SAINTS', label: 'Lives of Men Saints' },
   { id: 'LIVES_OF_WOMEN_SAINTS', label: 'Lives of Women Saints' },
   { id: 'CHILDRENS_FICTION', label: 'Childrens Fiction' },
-  { id: 'READ_ALOUD_BOOKS', label: 'Read-aloud Books' },
+  { id: 'READ_ALOUD_BOOKS', label: 'Read-aloud Titles' },
   { id: 'NEW_CATALOG_ENTRIES', label: 'New Catalog Entries' },
   { id: 'ADULT_FICTION', label: 'Adult Fiction' },
 ]

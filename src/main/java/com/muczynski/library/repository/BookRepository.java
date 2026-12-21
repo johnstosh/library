@@ -5,6 +5,7 @@ package com.muczynski.library.repository;
 
 import com.muczynski.library.domain.Book;
 import com.muczynski.library.domain.BookStatus;
+import com.muczynski.library.domain.ItemType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -284,6 +285,14 @@ public interface BookRepository extends JpaRepository<Book, Long> {
     long countByTag(@Param("tag") String tag);
 
     long countByElectronicResourceTrue();
+
+    /** Rows whose item type is exactly {@code itemType}. Null is not counted. */
+    @Query("SELECT COUNT(b) FROM Book b WHERE b.itemType = :itemType")
+    long countByItemType(@Param("itemType") ItemType itemType);
+
+    /** Literature, including a null item type, which is stored as literature. */
+    @Query("SELECT COUNT(b) FROM Book b WHERE b.itemType IS NULL OR b.itemType = com.muczynski.library.domain.ItemType.LITERATURE")
+    long countLiterature();
 
     /**
      * Count books with a non-blank LOC call number, excluding WITHDRAWN and REQUESTED.

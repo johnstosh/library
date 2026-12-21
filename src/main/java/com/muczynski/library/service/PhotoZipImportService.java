@@ -240,7 +240,7 @@ public class PhotoZipImportService {
                     .status("FAILURE")
                     .entityType("book")
                     .entityName(searchTitle)
-                    .errorMessage("No book found matching: " + searchTitle)
+                    .errorMessage("No title found matching: " + searchTitle)
                     .build();
         }
 

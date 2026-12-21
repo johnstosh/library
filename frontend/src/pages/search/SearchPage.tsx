@@ -243,7 +243,7 @@ export function SearchPage() {
         title="Search Library"
         description={
           <>
-            Search for books and authors by title or name.
+            Search for titles and authors by title or name.
             <br />
             Use the filters to browse.
           </>
@@ -259,7 +259,7 @@ export function SearchPage() {
                 type="search"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                placeholder="Enter book title or author name..."
+                placeholder="Enter a title or author name..."
                 data-test="search-input"
               />
             </div>
@@ -280,7 +280,7 @@ export function SearchPage() {
               leftIcon={<PiBooks />}
               data-test="open-in-books"
             >
-              Open in Books
+              Open in Titles
             </Button>
           )}
 
@@ -351,7 +351,7 @@ export function SearchPage() {
       {/* No Results */}
       {noResults && (
         <EmptyState
-          message={urlQuery ? `No books or authors found for "${urlQuery}"` : 'No books or authors found'}
+          message={urlQuery ? `No titles or authors found for "${urlQuery}"` : 'No titles or authors found'}
         />
       )}
 
@@ -364,7 +364,7 @@ export function SearchPage() {
               <div className="flex items-center gap-2 mb-4">
                 <PiBook className="w-6 h-6 text-primary-600" />
                 <h2 className="text-2xl font-bold text-gray-900">
-                  Books
+                  Titles
                   <span className="ml-2 text-base font-normal text-gray-500">
                     ({data.bookPage.totalElements} {data.bookPage.totalElements === 1 ? 'result' : 'results'})
                   </span>
@@ -492,8 +492,8 @@ function BookResult({ book, isLibrarian }: BookResultProps) {
       await deleteBook.mutateAsync(book.id)
       setShowDeleteConfirm(false)
     } catch (error) {
-      console.error('Failed to delete book:', error)
-      toast.error('Failed to delete book')
+      console.error('Failed to delete title:', error)
+      toast.error('Failed to delete title')
     }
   }
 
@@ -637,8 +637,8 @@ function BookResult({ book, isLibrarian }: BookResultProps) {
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}
         onConfirm={handleDelete}
-        title="Delete Book"
-        message="Are you sure you want to delete this book? This action cannot be undone."
+        title="Delete Title"
+        message="Are you sure you want to delete this title? This action cannot be undone."
         confirmText="Delete"
         variant="danger"
         isLoading={deleteBook.isPending}
@@ -701,7 +701,7 @@ function AuthorResult({ author, isLibrarian }: AuthorResultProps) {
           <div className="flex flex-row flex-wrap sm:flex-col sm:items-end items-center gap-2 sm:gap-1">
             {author.bookCount !== undefined && (
               <StatusBadge tone="emphasis">
-                {author.bookCount} {author.bookCount === 1 ? 'book' : 'books'}
+                {author.bookCount} {author.bookCount === 1 ? 'title' : 'titles'}
               </StatusBadge>
             )}
             <div className="flex items-center gap-1">
@@ -725,7 +725,7 @@ function AuthorResult({ author, isLibrarian }: AuthorResultProps) {
               <IconButton
                 to={`/authors/${author.id}`}
                 icon={<BooksIcon />}
-                label="See Books"
+                label="See Titles"
                 tone="info"
                 data-test={`author-result-see-books-${author.id}`}
               />

@@ -25,7 +25,7 @@ The UI uses a library palette instead of default software blue. Tokens live in `
 | `forest-600` | `#1F4D3A` | Forest green — secondary accents and in-progress states |
 | `charcoal-800` | `#2C2825` | Ink charcoal — secondary buttons and book-icon fills |
 
-The page background is paper with a repeating SVG of small outline book icons (`frontend/public/images/paper-books.svg`) in burgundy, forest green, and charcoal. The marks are the Phosphor `PiBook` outline used for Book Details and, in some places, the `PiBooks` outline used on Open in Books. Positions, rotations, and sizes vary so the 480×480 tile does not read as a regular grid. Cards, tables, and the nav bar stay opaque so the watermark shows in the page chrome around content.
+The page background is paper with a repeating SVG of small outline book icons (`frontend/public/images/paper-books.svg`) in burgundy, forest green, and charcoal. The marks are the Phosphor `PiBook` outline used for Book Details and, in some places, the `PiBooks` outline used on Open in Titles. Positions, rotations, and sizes vary so the 480×480 tile does not read as a regular grid. Cards, tables, and the nav bar stay opaque so the watermark shows in the page chrome around content.
 
 ### State & Data Management
 - **TanStack Query v5** - Server state management with automatic caching
@@ -820,7 +820,7 @@ Headless UI Dialog with consistent structure:
 ### 1. Books Management
 - On a phone (under 640px) the list is a card per book, the same shape as a Search result: cover, title, author, status, and wrapping action icons. The wide table stays on larger screens. `data-test="books-phone-list"` marks the phone list.
 - The book page renders `detailedDescription` as Markdown (`MarkdownText` in `BookViewPage`). `react-markdown` with `remark-gfm` and `remark-breaks`. Raw HTML is dropped (`skipHtml`, no `rehype-raw`). Links are http(s) only and open in a new tab with `rel="noopener noreferrer"`. A `#` heading renders as an `h2` at `text-lg`, smaller than the `text-2xl` page title. Blank lines stay separate paragraphs. A single line break stays a line break. The edit form still shows the source. Plot summary stays plain text.
-- Filter by All, Most Recent Day, Status (including Without LOC), and a bottom Pricing section (Books with Pricing, Books without Pricing; price older than N days, default 90)
+- Filter by All, Most Recent Day, Status (including Without LOC), and a bottom Pricing section (Titles with Pricing, Titles without Pricing; price older than N days, default 90)
 - CRUD operations
 - Bulk delete
 - LOC lookup (single & bulk)

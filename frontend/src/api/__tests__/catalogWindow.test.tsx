@@ -46,7 +46,7 @@ describe('catalog windows', () => {
       posted.push(ids)
       return ids.map((id) => ({
         id,
-        title: `Book ${id}`,
+        title: `Title ${id}`,
         status: 'ACTIVE',
         lastModified: '2026-01-01T00:00:00',
         dateAddedToLibrary: summaries[id - 1].dateAddedToLibrary,

@@ -95,8 +95,8 @@ class MailingListSaintsProdTest {
         assertEquals(male + blank, men.bookCount(), diagnosis);
         assertEquals(female + blank, women.bookCount(), diagnosis);
         assertTrue(both.bookCount() > 0, diagnosis);
-        assertTrue(both.text().contains("Book | Saint | Feast day"), diagnosis);
-        assertTrue(both.html().contains(">Book<") && both.html().contains(">Saint<")
+        assertTrue(both.text().contains("Title | Saint | Feast day"), diagnosis);
+        assertTrue(both.html().contains(">Title<") && both.html().contains(">Saint<")
                 && both.html().contains(">Feast day<"), diagnosis);
         assertTrue(both.text().contains("December 7"), diagnosis);
         assertTrue(both.html().contains("Saint Ambrose"), diagnosis);

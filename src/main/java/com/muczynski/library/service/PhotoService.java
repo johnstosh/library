@@ -94,7 +94,7 @@ public class PhotoService {
     public PhotoDto addPhoto(Long bookId, MultipartFile file) {
         try {
             Book book = bookRepository.findById(bookId)
-                    .orElseThrow(() -> new LibraryException("Book not found"));
+                    .orElseThrow(() -> new LibraryException("Title not found"));
             List<Photo> existingPhotos = photoRepository.findByBookIdOrderByPhotoOrder(bookId);
             int maxOrder = existingPhotos.stream()
                     .mapToInt(Photo::getPhotoOrder)
@@ -218,7 +218,7 @@ public class PhotoService {
         try {
             imageBytes = correctImageOrientation(imageBytes, contentType);
             if (!bookRepository.existsById(bookId)) {
-                throw new LibraryException("Book not found");
+                throw new LibraryException("Title not found");
             }
             // Use getReference to avoid loading the full Book entity into the persistence context.
             // This prevents Hibernate from dirty-checking the book and triggering @PreUpdate,
@@ -704,7 +704,7 @@ public class PhotoService {
             Author author = originalPhoto.getAuthor();
 
             if (book == null && author == null) {
-                throw new LibraryException("Photo must be associated with a book or author");
+                throw new LibraryException("Photo must be associated with a title or author");
             }
 
             int originalOrder = originalPhoto.getPhotoOrder();

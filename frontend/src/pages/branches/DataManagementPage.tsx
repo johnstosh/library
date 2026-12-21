@@ -213,7 +213,7 @@ export function DataManagementPage() {
 
   // Fetch database statistics (total counts from backend)
   const { data: dbStats } = useDatabaseStats()
-  // Fetch label counts for the Books by Label section
+  // Fetch label counts for the Titles by Label section
   const { data: labelCounts = [] } = useLabelCounts()
   const { data: availabilityStats, isLoading: isLoadingAvailabilityStats } = useAvailabilityStats()
   const { data: favoriteStats = [], isLoading: isLoadingFavoriteStats } = useFavoriteStats()
@@ -598,7 +598,7 @@ export function DataManagementPage() {
             </div>
             <div data-test="stat-books">
               <div className="text-2xl font-bold text-gray-900">{dbStats?.bookCount ?? 0}</div>
-              <div className="text-sm text-gray-600">Books</div>
+              <div className="text-sm text-gray-600">Titles</div>
             </div>
             <div data-test="stat-authors">
               <div className="text-2xl font-bold text-gray-900">{dbStats?.authorCount ?? 0}</div>
@@ -621,6 +621,20 @@ export function DataManagementPage() {
               <div className="text-sm text-gray-600">Prices</div>
             </div>
           </div>
+          <div className="grid grid-cols-3 gap-4 text-center mt-4" data-test="title-type-stats">
+            <div data-test="stat-literature">
+              <div className="text-2xl font-bold text-gray-900">{dbStats?.literatureCount ?? 0}</div>
+              <div className="text-sm text-gray-600">Literature</div>
+            </div>
+            <div data-test="stat-music">
+              <div className="text-2xl font-bold text-gray-900">{dbStats?.musicCount ?? 0}</div>
+              <div className="text-sm text-gray-600">Music</div>
+            </div>
+            <div data-test="stat-art">
+              <div className="text-2xl font-bold text-gray-900">{dbStats?.artCount ?? 0}</div>
+              <div className="text-sm text-gray-600">Art</div>
+            </div>
+          </div>
         </div>
 
         <div className="p-6 grid md:grid-cols-2 gap-6">
@@ -634,7 +648,7 @@ export function DataManagementPage() {
                 </h3>
                 <p className="text-sm text-gray-600 mb-4">
                   Download all branch data as a JSON file. Includes branches, authors,
-                  books, users, loans, and favorites. Photos are excluded.
+                  titles, users, loans, and favorites. Photos are excluded.
                 </p>
                 <Button
                   variant="primary"
@@ -696,7 +710,7 @@ export function DataManagementPage() {
             <div>
               <h2 className="text-xl font-bold">Photo Export/Import</h2>
               <p className="text-sm text-purple-100">
-                Export or import book, author, and loan photos as a ZIP file
+                Export or import title, author, and loan photos as a ZIP file
               </p>
             </div>
           </div>
@@ -763,7 +777,7 @@ export function DataManagementPage() {
                   Upload a ZIP file with photos to import. Filenames must follow the format:
                 </p>
                 <ul className="text-xs text-gray-500 mb-4 space-y-1">
-                  <li><code className="bg-gray-100 px-1 rounded">book-{'{title}'}.jpg</code> - Book photo</li>
+                  <li><code className="bg-gray-100 px-1 rounded">book-{'{title}'}.jpg</code> - Title photo</li>
                   <li><code className="bg-gray-100 px-1 rounded">author-{'{name}'}.jpg</code> - Author photo</li>
                   <li><code className="bg-gray-100 px-1 rounded">loan-{'{title}'}-{'{username}'}.jpg</code> - Loan photo</li>
                 </ul>
@@ -880,15 +894,15 @@ export function DataManagementPage() {
         </ul>
       </div>
 
-      {/* Books by Label Section */}
+      {/* Titles by Label Section */}
       <div className="bg-white rounded-lg shadow overflow-hidden mb-6">
         <div className="bg-green-600 px-6 py-4 text-white">
           <div className="flex items-center gap-3">
             <PiTag className="w-8 h-8" />
             <div>
-              <h2 className="text-xl font-bold">Books by Genre</h2>
+              <h2 className="text-xl font-bold">Titles by Genre</h2>
               <p className="text-sm text-green-100">
-                Number of books tagged with each genre, sorted by most popular
+                Number of titles tagged with each genre, sorted by most popular
               </p>
             </div>
           </div>
@@ -916,15 +930,15 @@ export function DataManagementPage() {
         </div>
       </div>
 
-      {/* Books Availability Section */}
+      {/* Titles Availability Section */}
       <div className="bg-white rounded-lg shadow overflow-hidden mb-6" data-test="availability-stats-section">
         <div className="bg-teal-600 px-6 py-4 text-white">
           <div className="flex items-center gap-3">
             <PiBooks className="w-8 h-8" />
             <div>
-              <h2 className="text-xl font-bold">Books Availability</h2>
+              <h2 className="text-xl font-bold">Titles Availability</h2>
               <p className="text-sm text-teal-100">
-                Book counts by resource type, call number, status, and library availability
+                Title counts by resource type, call number, status, and library availability
               </p>
             </div>
           </div>
@@ -966,7 +980,7 @@ export function DataManagementPage() {
             <div>
               <h2 className="text-xl font-bold">Favorites Statistics</h2>
               <p className="text-sm text-rose-100">
-                Favorite-list memberships across all users, books and authors counted separately
+                Favorite-list memberships across all users, titles and authors counted separately
               </p>
             </div>
           </div>
@@ -988,7 +1002,7 @@ export function DataManagementPage() {
                 >
                   <span className="text-sm font-medium text-gray-700 mr-2">{row.listName}</span>
                   <span className="text-sm tabular-nums text-gray-800">
-                    <span data-test={`favorite-stat-books-${row.listName}`}>{row.bookCount} books</span>
+                    <span data-test={`favorite-stat-books-${row.listName}`}>{row.bookCount} {row.bookCount === 1 ? 'title' : 'titles'}</span>
                     <span className="text-gray-400 mx-2">·</span>
                     <span data-test={`favorite-stat-authors-${row.listName}`}>{row.authorCount} authors</span>
                   </span>
@@ -1010,7 +1024,7 @@ export function DataManagementPage() {
               <p className="text-sm text-amber-100">
                 Find near-duplicate titles and alternate titles using keyword overlap and
                 Jaro–Winkler closeness. Copy suffixes like &quot;, c. 2&quot; are collapsed so
-                only one copy is considered. Withdrawn books are left out. Shows the top 100
+                only one copy is considered. Withdrawn titles are left out. Shows the top 100
                 closest pairs. Mark a pair Not a duplicate to hide those titles for that
                 author, including every extra copy. Merge authors, merge titles, or fix
                 titles when both copies have call numbers. The row stays until the next Find.
@@ -1034,7 +1048,7 @@ export function DataManagementPage() {
             </Button>
             {duplicateTitlesResult && !duplicateTitlesResult.error && (
               <span className="text-sm text-gray-600" data-test="duplicate-titles-scan-summary">
-                Scanned {duplicateTitlesResult.booksScanned} books
+                Scanned {duplicateTitlesResult.booksScanned} titles
                 ({duplicateTitlesResult.representativesCompared} representatives).
                 {duplicateTitlesResult.pairs.length > 0
                   ? ` ${duplicateTitlesResult.pairs.length} pairs found.`
@@ -1069,10 +1083,10 @@ export function DataManagementPage() {
                   <thead className="bg-gray-50">
                     <tr>
                       <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Book A
+                        Title A
                       </th>
                       <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Book B
+                        Title B
                       </th>
                       <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Actions
@@ -1271,11 +1285,11 @@ export function DataManagementPage() {
                   <td className="px-6 py-4 text-sm text-gray-600">
                     Fixes genre names that use the wrong plural (for example, histories becomes history,
                     or biographies becomes biography) and other near-miss spellings so they match the
-                    standard list. Drops any genre that is not on that list. Updates books in place.
+                    standard list. Drops any genre that is not on that list. Updates titles in place.
                     Recalc lists every change before anything is saved. Drops are at the top.
                     One, two, or three titles are named. Larger groups are a count, such as
                     "101 titles get children changed to childrens". Undo puts the previous genres back.
-                    The count is how many books still have at least one bad genre tag.
+                    The count is how many titles still have at least one bad genre tag.
                   </td>
                   <td className="px-6 py-4 text-sm" data-test="maintenance-illegal-genres-results">
                     {illegalGenresResult ? (

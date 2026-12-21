@@ -12,7 +12,7 @@ import {
 import type { BookPriceLookupResultDto } from '@/types/dtos'
 
 function ok(bookId: number): BookPriceLookupResultDto {
-  return { bookId, success: true, bookTitle: `Book ${bookId}` }
+  return { bookId, success: true, bookTitle: `Title ${bookId}` }
 }
 
 function rateLimited(bookId: number): BookPriceLookupResultDto {

@@ -100,7 +100,7 @@ export function PhotosPage() {
               ? String((err as { message: unknown }).message)
               : 'Unknown error'
         console.error(
-          `Failed to export photo ${photo.id} (Book: ${photo.bookTitle || 'N/A'}):`,
+          `Failed to export photo ${photo.id} (Title: ${photo.bookTitle || 'N/A'}):`,
           errorMessage
         )
         failedPhotos.push({
@@ -122,7 +122,7 @@ export function PhotosPage() {
       const failedBooks = [...new Set(failedPhotos.map((p) => p.bookTitle).filter(Boolean))]
       const failedBooksSummary =
         failedBooks.length > 0
-          ? ` Failed books: ${failedBooks.slice(0, 3).join(', ')}${failedBooks.length > 3 ? '...' : ''}`
+          ? ` Failed titles: ${failedBooks.slice(0, 3).join(', ')}${failedBooks.length > 3 ? '...' : ''}`
           : ''
       setErrorMessage(
         `Export completed: ${successCount} succeeded, ${failureCount} failed.${failedBooksSummary} Check browser console for details.`
@@ -174,7 +174,7 @@ export function PhotosPage() {
               ? String((err as { message: unknown }).message)
               : 'Unknown error'
         console.error(
-          `Failed to import photo ${photo.id} (Book: ${photo.bookTitle || 'N/A'}):`,
+          `Failed to import photo ${photo.id} (Title: ${photo.bookTitle || 'N/A'}):`,
           errorMessage
         )
         failedPhotos.push({
@@ -196,7 +196,7 @@ export function PhotosPage() {
       const failedBooks = [...new Set(failedPhotos.map((p) => p.bookTitle).filter(Boolean))]
       const failedBooksSummary =
         failedBooks.length > 0
-          ? ` Failed books: ${failedBooks.slice(0, 3).join(', ')}${failedBooks.length > 3 ? '...' : ''}`
+          ? ` Failed titles: ${failedBooks.slice(0, 3).join(', ')}${failedBooks.length > 3 ? '...' : ''}`
           : ''
       setErrorMessage(
         `Import completed: ${successCount} succeeded, ${failureCount} failed.${failedBooksSummary} Check browser console for details.`

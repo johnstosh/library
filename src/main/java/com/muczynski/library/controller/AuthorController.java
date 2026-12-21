@@ -396,7 +396,7 @@ public class AuthorController {
             return ResponseEntity.noContent().build();
         } catch (RuntimeException e) {
             logger.warn("Failed to delete author ID {}: {}", id, e.getMessage(), e);
-            if (e.getMessage().contains("associated books")) {
+            if (e.getMessage().contains("associated titles")) {
                 return ResponseEntity.status(HttpStatus.CONFLICT)
                         .body(Collections.singletonMap("message", e.getMessage()));
             }

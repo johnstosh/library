@@ -103,7 +103,7 @@ public class SearchUITest {
         Locator searchInput = page.locator("[data-test='search-input']");
         assertThat(searchInput).isVisible();
         assertThat(searchInput).hasAttribute("type", "search");
-        assertThat(searchInput).hasAttribute("placeholder", "Enter book title or author name...");
+        assertThat(searchInput).hasAttribute("placeholder", "Enter a title or author name...");
         assertThat(page.locator("[data-test='clear-search']")).hasCount(0);
 
         // Verify search button
@@ -285,10 +285,10 @@ public class SearchUITest {
         page.click("[data-test='search-button']");
 
         // Wait for results to appear
-        page.waitForSelector("h2:has-text('Books')", new Page.WaitForSelectorOptions().setTimeout(10000L));
+        page.waitForSelector("h2:has-text('Titles')", new Page.WaitForSelectorOptions().setTimeout(10000L));
 
         // Verify Books section is displayed
-        assertThat(page.locator("h2:has-text('Books')")).isVisible();
+        assertThat(page.locator("h2:has-text('Titles')")).isVisible();
 
         // Verify at least one book result is shown
         Locator bookResults = page.locator("[data-test^='book-result-']");
@@ -360,7 +360,7 @@ public class SearchUITest {
         page.click("[data-test='search-button']");
 
         // Wait for no results message
-        Locator noResults = page.locator("text=No books or authors found");
+        Locator noResults = page.locator("text=No titles or authors found");
         assertThat(noResults).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10000L));
     }
 
@@ -372,7 +372,7 @@ public class SearchUITest {
 
         page.fill("[data-test='search-input']", "Confessions");
         page.click("[data-test='search-button']");
-        page.waitForSelector("h2:has-text('Books')", new Page.WaitForSelectorOptions().setTimeout(10000L));
+        page.waitForSelector("h2:has-text('Titles')", new Page.WaitForSelectorOptions().setTimeout(10000L));
 
         Locator searchInput = page.locator("[data-test='search-input']");
         assertThat(searchInput).hasAttribute("type", "search");
@@ -411,10 +411,10 @@ public class SearchUITest {
         page.click("[data-test='search-button']");
 
         // Wait for results — blank search returns all books (test data has 10 books)
-        page.waitForSelector("h2:has-text('Books')", new Page.WaitForSelectorOptions().setTimeout(10000L));
+        page.waitForSelector("h2:has-text('Titles')", new Page.WaitForSelectorOptions().setTimeout(10000L));
 
         // Books section should appear
-        Locator booksHeader = page.locator("h2:has-text('Books')");
+        Locator booksHeader = page.locator("h2:has-text('Titles')");
         assertThat(booksHeader).isVisible();
     }
 
@@ -705,7 +705,7 @@ public class SearchUITest {
         page.click("[data-test='status-filter-in-library']");
 
         // Wait for results to appear (filter triggers search; 6 books have loc_number in test data)
-        page.waitForSelector("h2:has-text('Books')", new Page.WaitForSelectorOptions().setTimeout(10000L));
+        page.waitForSelector("h2:has-text('Titles')", new Page.WaitForSelectorOptions().setTimeout(10000L));
 
         // URL should contain the filter param
         String currentUrl = page.url();
@@ -713,7 +713,7 @@ public class SearchUITest {
                 "URL should contain status=in-library filter param, got: " + currentUrl);
 
         // Results should show (test data has books with loc_number)
-        assertThat(page.locator("h2:has-text('Books')")).isVisible();
+        assertThat(page.locator("h2:has-text('Titles')")).isVisible();
         assertThat(page.locator("[data-test='clear-search']")).hasCount(0);
     }
 
@@ -728,14 +728,14 @@ public class SearchUITest {
         page.click("[data-test='filter-audio']");
 
         // Wait for results (book 10 has a LibriVox URL in test data)
-        page.waitForSelector("h2:has-text('Books')", new Page.WaitForSelectorOptions().setTimeout(10000L));
+        page.waitForSelector("h2:has-text('Titles')", new Page.WaitForSelectorOptions().setTimeout(10000L));
 
         // URL should contain audio filter
         Assertions.assertTrue(page.url().contains("audio=true"),
                 "URL should contain audio=true, got: " + page.url());
 
         // Should show exactly the LibriVox book from test data
-        Locator booksHeader = page.locator("h2:has-text('Books')");
+        Locator booksHeader = page.locator("h2:has-text('Titles')");
         assertThat(booksHeader).isVisible();
         Locator bookResults = page.locator("[data-test^='book-result-']");
         assertThat(bookResults.first()).containsText("LibriVox");
@@ -752,14 +752,14 @@ public class SearchUITest {
         page.click("[data-test='filter-free-text']");
 
         // Wait for results (books 9 and 10 both have free_text_url in test data)
-        page.waitForSelector("h2:has-text('Books')", new Page.WaitForSelectorOptions().setTimeout(10000L));
+        page.waitForSelector("h2:has-text('Titles')", new Page.WaitForSelectorOptions().setTimeout(10000L));
 
         // URL should contain freeText filter
         Assertions.assertTrue(page.url().contains("freeText=true"),
                 "URL should contain freeText=true, got: " + page.url());
 
         // Both books 9 (Gutenberg) and 10 (LibriVox) have free_text_url set
-        Locator booksHeader = page.locator("h2:has-text('Books')");
+        Locator booksHeader = page.locator("h2:has-text('Titles')");
         assertThat(booksHeader).isVisible();
 
         // Verify 2 results (both Gutenberg and LibriVox books have free text URLs)
@@ -779,7 +779,7 @@ public class SearchUITest {
         page.waitForSelector("#root:has(*)", new Page.WaitForSelectorOptions().setTimeout(30000L));
 
         // Wait for results to load (book 10 has a LibriVox URL, satisfying both AND conditions)
-        page.waitForSelector("h2:has-text('Books')", new Page.WaitForSelectorOptions().setTimeout(10000L));
+        page.waitForSelector("h2:has-text('Titles')", new Page.WaitForSelectorOptions().setTimeout(10000L));
 
         // Filter chips should reflect the URL state (active chips have distinct styling)
         // We check via aria or class—simplest is to verify the data-test buttons are active

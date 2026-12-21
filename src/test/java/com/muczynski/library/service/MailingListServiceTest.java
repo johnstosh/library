@@ -236,7 +236,7 @@ class MailingListServiceTest {
         assertEquals(1, active.size());
         assertEquals(MailingListTopic.READ_ALOUD_BOOKS, active.get(0).getList());
         assertEquals(MailingFrequency.WEEKLY, active.get(0).getFrequency());
-        assertEquals("Read-aloud Books", active.get(0).getDisplayName());
+        assertEquals("Read-aloud Titles", active.get(0).getDisplayName());
 
         MailingListUnsubscribe again = service.unsubscribeAccount("patron@example.com", MailingListTopic.ADULT_FICTION);
         assertEquals(MailingListUnsubscribe.Kind.ALREADY, again.kind());

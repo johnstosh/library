@@ -35,7 +35,7 @@ class DuplicateTitleDifferenceTest {
         String text = DuplicateTitleDifference.titles(
                 "The Confessions", "the confessions", "alternate title", "alternate title",
                 List.of("The Confessions"), List.of("the confessions"));
-        assertTrue(text.startsWith("Compared Book A alternate title with Book B alternate title. "));
+        assertTrue(text.startsWith("Compared Title A alternate title with Title B alternate title. "));
         assertTrue(text.endsWith("Titles match case-insensitively."));
     }
 
@@ -50,7 +50,7 @@ class DuplicateTitleDifferenceTest {
         assertEquals("Authors match except for spacing or punctuation.",
                 DuplicateTitleDifference.authors(1L, "J.R.R. Tolkien", List.of(), 2L, "J R R Tolkien", List.of()));
         assertEquals(
-                "Authors differ by a middle name: \"Paul\" is present on Book A author name and absent on Book B author name.",
+                "Authors differ by a middle name: \"Paul\" is present on Title A author name and absent on Title B author name.",
                 DuplicateTitleDifference.authors(
                         1L, "John Paul Smith", List.of(), 2L, "John Smith", List.of()));
     }
@@ -60,6 +60,6 @@ class DuplicateTitleDifferenceTest {
         String text = DuplicateTitleDifference.authors(
                 1L, "John Smith", List.of("Augustine"),
                 2L, "Someone Else", List.of("augustine"));
-        assertTrue(text.contains("Book A alternate name matches Book B alternate name \"Augustine\" case-insensitively."));
+        assertTrue(text.contains("Title A alternate name matches Title B alternate name \"Augustine\" case-insensitively."));
     }
 }

@@ -19,13 +19,13 @@ describe('buildExportFilename', () => {
     expect(
       buildExportFilename({ ...base, hostname: 'library-dev.muczynskifamily.com' }),
     ).toBe(
-      '2026-09-26-DEV-st-martin-de-porres-10-books-5-authors-3-users-2-loans-7-favorites-4-prices-1-photos.json',
+      '2026-09-26-DEV-st-martin-de-porres-10-titles-5-authors-3-users-2-loans-7-favorites-4-prices-1-photos.json',
     )
   })
 
   it('omits DEV on production hostnames', () => {
     expect(buildExportFilename({ ...base, hostname: 'library.muczynskifamily.com' })).toBe(
-      '2026-09-26-st-martin-de-porres-10-books-5-authors-3-users-2-loans-7-favorites-4-prices-1-photos.json',
+      '2026-09-26-st-martin-de-porres-10-titles-5-authors-3-users-2-loans-7-favorites-4-prices-1-photos.json',
     )
   })
 })

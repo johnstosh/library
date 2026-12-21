@@ -133,7 +133,7 @@ export function AuthorFilters({ chips, onToggle }: AuthorFiltersProps) {
           label="Recent Arrivals"
           active={chips.mostRecent}
           onClick={() => onToggle('mostRecent')}
-          tooltip="Only authors of books added on the most recent day"
+          tooltip="Only authors of titles added on the most recent day"
           dataTest="filter-most-recent"
         />
         <FilterChip
@@ -158,10 +158,10 @@ export function AuthorFilters({ chips, onToggle }: AuthorFiltersProps) {
           dataTest="filter-with-grokipedia"
         />
         <FilterChip
-          label="Zero Books"
+          label="Zero Titles"
           active={chips.zeroBooks}
           onClick={() => onToggle('zeroBooks')}
-          tooltip="Only authors with no books in the catalog"
+          tooltip="Only authors with no titles in the catalog"
           dataTest="filter-zero-books"
         />
         <FilterChip

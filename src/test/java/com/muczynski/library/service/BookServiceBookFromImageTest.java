@@ -95,7 +95,7 @@ class BookServiceBookFromImageTest {
         BookHasNoPhotosException ex = assertThrows(BookHasNoPhotosException.class,
                 () -> bookService.generateTempBook(2115L));
 
-        assertEquals("This book has no photos, so Book from Image has nothing to read.", ex.getMessage());
+        assertEquals("This title has no photos, so Title from Image has nothing to read.", ex.getMessage());
         assertEquals("The Real Title", book.getTitle());
         verify(bookRepository, never()).save(any());
         verifyNoInteractions(authorRepository);
@@ -110,7 +110,7 @@ class BookServiceBookFromImageTest {
         BookHasNoPhotosException ex = assertThrows(BookHasNoPhotosException.class,
                 () -> bookService.generateBookFromFirstPhoto(2115L));
 
-        assertEquals("This book has no photos, so Book from First Photo has nothing to read.", ex.getMessage());
+        assertEquals("This title has no photos, so Title from First Photo has nothing to read.", ex.getMessage());
         assertEquals("The Real Title", book.getTitle());
         verify(bookRepository, never()).save(any());
         verifyNoInteractions(authorRepository);

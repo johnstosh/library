@@ -16,7 +16,7 @@ export function BookNewPage() {
   return (
     <div className="max-w-4xl mx-auto">
       <BookFormPage
-        title="Add New Book"
+        title="Add New Title"
         onSuccess={handleSuccess}
         onCancel={handleCancel}
       />

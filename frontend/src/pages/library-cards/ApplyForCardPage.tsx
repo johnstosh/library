@@ -226,7 +226,7 @@ export function ApplyForCardPage() {
           <li>A librarian will review your application</li>
           <li>If you included an email, we will notify you when it is reviewed</li>
           <li>Log in to access your library card</li>
-          <li>Start borrowing books!</li>
+          <li>Start borrowing titles!</li>
         </ol>
       </div>
     </div>

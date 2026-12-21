@@ -63,7 +63,7 @@ export function MsuLookupResultsModal({ isOpen, onClose, results }: MsuLookupRes
             <thead className="bg-gray-50 sticky top-0">
               <tr>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style={{ width: '40%' }}>
-                  Book
+                  Title
                 </th>
                 <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider" style={{ width: '13%' }}>
                   Audio
@@ -85,7 +85,7 @@ export function MsuLookupResultsModal({ isOpen, onClose, results }: MsuLookupRes
                   <td className="px-4 py-3 overflow-hidden text-sm text-gray-900">
                     <div className="truncate" title={result.matchedTitle}>
                       <EntityLink to={`/books/${result.bookId}`}>
-                        {result.matchedTitle || `Book #${result.bookId}`}
+                        {result.matchedTitle || `Title #${result.bookId}`}
                       </EntityLink>
                     </div>
                   </td>

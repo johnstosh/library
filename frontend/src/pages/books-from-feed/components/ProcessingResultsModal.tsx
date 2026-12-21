@@ -51,7 +51,7 @@ export function ProcessingResultsModal({
 
           <h3 className="text-2xl font-bold text-gray-900 mb-2">
             {results.processedCount === results.totalBooks
-              ? 'All Books Processed Successfully!'
+              ? 'All Titles Processed Successfully!'
               : results.processedCount > 0
               ? 'Processing Completed with Some Failures'
               : 'Processing Failed'}
@@ -66,7 +66,7 @@ export function ProcessingResultsModal({
         <div className="bg-gray-50 rounded-lg p-6">
           <div className="grid grid-cols-3 gap-6">
             <div className="text-center">
-              <p className="text-sm font-medium text-gray-500 mb-1">Total Books</p>
+              <p className="text-sm font-medium text-gray-500 mb-1">Total Titles</p>
               <p className="text-3xl font-bold text-gray-900">{results.totalBooks}</p>
             </div>
             <div className="text-center">
@@ -120,18 +120,18 @@ export function ProcessingResultsModal({
           <h4 className="text-sm font-semibold text-primary-900 mb-2">Next Steps</h4>
           <ul className="text-sm text-primary-800 space-y-1 list-disc list-inside">
             <li>
-              Successfully processed books are now available in the Books page
+              Successfully processed titles are now available in the Titles page
             </li>
             <li>
-              Review book details and edit any information as needed
+              Review title details and edit any information as needed
             </li>
             {results.failedCount > 0 && (
               <>
                 <li>
-                  Failed books remain in the saved books list for retry
+                  Failed titles remain in the saved titles list for retry
                 </li>
                 <li>
-                  You can try processing individual books or upload different photos
+                  You can try processing individual titles or upload different photos
                 </li>
               </>
             )}

@@ -147,7 +147,7 @@ export function LoginPage() {
             {librarySystemName}
           </h1>
           <p className="text-gray-600 text-lg" data-test="login-welcome">
-            Welcome to our digital library. Access your borrowed books and discover new reads.
+            Welcome to our digital library. Access your borrowed titles and discover new reads.
           </p>
         </div>
       </div>

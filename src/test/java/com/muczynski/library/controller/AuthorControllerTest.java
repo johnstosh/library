@@ -215,7 +215,7 @@ class AuthorControllerTest {
     @Test
     @WithMockUser(authorities = "LIBRARIAN")
     void deleteAuthor_WithAssociatedBooks_ReturnsConflict() throws Exception {
-        doThrow(new RuntimeException("Cannot delete author because it has 3 associated books."))
+        doThrow(new RuntimeException("Cannot delete author because it has 3 associated titles."))
                 .when(authorService).deleteAuthor(1L);
 
         mockMvc.perform(delete("/api/authors/1"))
@@ -233,7 +233,7 @@ class AuthorControllerTest {
                 .failures(List.of(BulkDeleteResultDto.BulkDeleteFailureDto.builder()
                         .id(2L)
                         .title("Kept Author")
-                        .errorMessage("Cannot delete author because it has 3 associated books.")
+                        .errorMessage("Cannot delete author because it has 3 associated titles.")
                         .build()))
                 .build();
         when(authorService.deleteBulkAuthors(authorIds)).thenReturn(result);

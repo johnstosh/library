@@ -97,7 +97,7 @@ public class LoanChangeEmailService implements EmailChangeHandler {
         boolean removed = after == null;
         LoanMailSnapshot shown = after != null ? after : before;
         List<String> lines = ChangeDescription.lines(created, removed,
-                new ChangeDescription.Field("Book", title(before), title(after)),
+                new ChangeDescription.Field("Title", title(before), title(after)),
                 new ChangeDescription.Field("Borrower", name(before), name(after)),
                 new ChangeDescription.Field("Borrower email", email(before), email(after)),
                 new ChangeDescription.Field("Loan date", date(before == null ? null : before.loanDate()),

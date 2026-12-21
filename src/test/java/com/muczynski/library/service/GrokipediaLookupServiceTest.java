@@ -229,7 +229,7 @@ class GrokipediaLookupServiceTest {
         GrokipediaLookupResultDto result = grokipediaLookupService.lookupBook(1L);
 
         assertFalse(result.isSuccess());
-        assertEquals("Book has no title", result.getErrorMessage());
+        assertEquals("Title has no title", result.getErrorMessage());
     }
 
     @Test

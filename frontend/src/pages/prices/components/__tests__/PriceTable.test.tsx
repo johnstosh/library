@@ -39,7 +39,7 @@ describe('PriceTable column widths', () => {
     const headers = screen.getAllByRole('columnheader')
     const header = (name: string) => headers.find((cell) => cell.textContent === name)
 
-    expect(header('Book')).toHaveStyle({ width: '32.75%' })
+    expect(header('Title')).toHaveStyle({ width: '32.75%' })
     expect(header('Seller')).toHaveStyle({ width: '19.65%' })
     expect(header('Cover')).toHaveStyle({ width: '8.8%' })
     expect(header('Condition')).toHaveStyle({ width: '6.2%' })

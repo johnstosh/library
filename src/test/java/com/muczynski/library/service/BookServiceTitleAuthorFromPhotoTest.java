@@ -142,7 +142,7 @@ class BookServiceTitleAuthorFromPhotoTest {
 
         BookHasNoPhotosException ex = assertThrows(BookHasNoPhotosException.class,
                 () -> bookService.getTitleAuthorFromPhoto(1L));
-        assertEquals("This book has no photos, so Title & Author from Photo has nothing to read.", ex.getMessage());
+        assertEquals("This title has no photos, so Title & Author from Photo has nothing to read.", ex.getMessage());
         verify(bookRepository, never()).save(any());
     }
 

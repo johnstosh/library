@@ -187,7 +187,7 @@ export function AuthorViewPage() {
           {/* Books */}
           <div>
             <h2 className="text-lg font-semibold text-gray-900 mb-4" data-test="author-books-heading">
-              Books by {author.name}
+              Titles by {author.name}
             </h2>
             <AuthorBooksTable books={authorBooks} isLoading={booksLoading} />
           </div>

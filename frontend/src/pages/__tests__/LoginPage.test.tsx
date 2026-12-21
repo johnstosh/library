@@ -31,7 +31,7 @@ describe('LoginPage', () => {
     )
 
     const welcome = screen.getByTestId('login-welcome')
-    expect(welcome).toHaveTextContent('Access your borrowed books and discover new reads')
+    expect(welcome).toHaveTextContent('Access your borrowed titles and discover new reads')
     expect(welcome.textContent?.toLowerCase()).not.toContain('renew')
   })
 

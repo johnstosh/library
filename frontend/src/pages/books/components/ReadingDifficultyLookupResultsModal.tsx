@@ -45,7 +45,7 @@ export function ReadingDifficultyLookupResultsModal({
           <>
             <div className="bg-primary-50 border border-primary-200 rounded-lg p-3">
               <p className="text-primary-800 font-medium">
-                {successCount} {successCount === 1 ? 'book' : 'books'} processed successfully
+                {successCount} {successCount === 1 ? 'title' : 'titles'} processed successfully
                 {failedCount > 0 && `, ${failedCount} skipped or failed`}
               </p>
             </div>
@@ -63,7 +63,7 @@ export function ReadingDifficultyLookupResultsModal({
                     <div className="flex-1">
                       <p className="font-medium">
                         <EntityLink to={`/books/${result.bookId}`}>
-                          {result.title || `Book #${result.bookId}`}
+                          {result.title || `Title #${result.bookId}`}
                         </EntityLink>
                       </p>
                       {result.success && result.suggestedDifficulty ? (

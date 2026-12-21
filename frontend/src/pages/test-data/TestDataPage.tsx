@@ -125,7 +125,7 @@ export function TestDataPage() {
           ) : (
             <div className="grid grid-cols-4 gap-4">
               <div className="bg-primary-50 rounded-lg p-4">
-                <p className="text-sm font-medium text-primary-900">Books</p>
+                <p className="text-sm font-medium text-primary-900">Titles</p>
                 <p className="text-3xl font-bold text-primary-600 mt-2" data-test="books-count">
                   {stats?.books || 0}
                 </p>
@@ -152,17 +152,17 @@ export function TestDataPage() {
           )}
         </div>
 
-        {/* Generate Books */}
+        {/* Generate Titles */}
         <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Generate Books & Authors</h2>
+          <h2 className="text-xl font-semibold text-gray-900 mb-4">Generate Titles & Authors</h2>
           <p className="text-sm text-gray-600 mb-4">
-            Creates random books with authors, assigns them to libraries, and optionally adds LOC call numbers.
+            Creates random titles with authors, assigns them to libraries, and optionally adds LOC call numbers.
           </p>
 
           <div className="flex items-end gap-4">
             <div className="flex-1">
               <Input
-                label="Number of Books"
+                label="Number of Titles"
                 type="number"
                 min="1"
                 max="1000"
@@ -177,7 +177,7 @@ export function TestDataPage() {
               isLoading={generateBooks.isPending}
               data-test="generate-books"
             >
-              Generate Books
+              Generate Titles
             </Button>
           </div>
         </div>
@@ -186,7 +186,7 @@ export function TestDataPage() {
         <div className="bg-white rounded-lg shadow p-6">
           <h2 className="text-xl font-semibold text-gray-900 mb-4">Generate Loans</h2>
           <p className="text-sm text-gray-600 mb-4">
-            Creates random loan records for existing books and users.
+            Creates random loan records for existing titles and users.
           </p>
 
           <div className="flex items-end gap-4">
@@ -250,7 +250,7 @@ export function TestDataPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-900">Delete All Test Data</p>
-                <p className="text-xs text-gray-500">Removes all generated test books, authors, loans, and users</p>
+                <p className="text-xs text-gray-500">Removes all generated test titles, authors, loans, and users</p>
               </div>
               <Button
                 variant="danger"
@@ -286,7 +286,7 @@ export function TestDataPage() {
         onClose={() => setShowDeleteConfirm(false)}
         onConfirm={handleDeleteAll}
         title="Delete All Test Data"
-        message="Are you sure you want to delete all test data? This will remove all generated books, authors, loans, and users. This action cannot be undone."
+        message="Are you sure you want to delete all test data? This will remove all generated titles, authors, loans, and users. This action cannot be undone."
         confirmText="Delete All"
         variant="danger"
         isLoading={deleteAll.isPending}
@@ -298,7 +298,7 @@ export function TestDataPage() {
         onClose={() => setShowPurgeConfirm(false)}
         onConfirm={handleTotalPurge}
         title="Total Database Purge"
-        message="⚠️ WARNING: This will delete ALL data from the database including users, libraries, books, authors, and loans. This action cannot be undone. Are you absolutely sure?"
+        message="⚠️ WARNING: This will delete ALL data from the database including users, libraries, titles, authors, and loans. This action cannot be undone. Are you absolutely sure?"
         confirmText="I understand, purge everything"
         variant="danger"
         isLoading={totalPurge.isPending}

@@ -74,7 +74,7 @@ public final class DuplicateTitlePlans {
     public static AuthorMergePlan authorMerge(AuthorSide a, AuthorSide b) {
         if (a == null || b == null || a.id() <= 0 || b.id() <= 0) {
             return new AuthorMergePlan(false, null, null, null, List.of(),
-                    "One book has no author, so Merge authors is not offered.");
+                    "One title has no author, so Merge authors is not offered.");
         }
         if (a.id() == b.id()) {
             return new AuthorMergePlan(false, a.id(), null, a.name(), List.of(),
@@ -213,14 +213,14 @@ public final class DuplicateTitlePlans {
                                      String leftTitle, String rightTitle,
                                      List<String> leftAlternate, List<String> rightAlternate) {
         StringBuilder text = new StringBuilder();
-        text.append("Fix titles does not delete either book. ");
+        text.append("Fix titles does not delete either title. ");
         text.append(titleChange(left.id(), left.title(), leftTitle));
         text.append(titleChange(right.id(), right.title(), rightTitle));
         text.append(alternateChange(left.id(), left.alternateTitles(), leftAlternate));
         text.append(alternateChange(right.id(), right.alternateTitles(), rightAlternate));
-        text.append("Call number \"").append(quote(left.locNumber())).append("\" stays on book #")
+        text.append("Call number \"").append(quote(left.locNumber())).append("\" stays on title #")
                 .append(left.id()).append(". Call number \"").append(quote(right.locNumber()))
-                .append("\" stays on book #").append(right.id())
+                .append("\" stays on title #").append(right.id())
                 .append(". Free-text URLs stay. No call number is combined into one field.");
         return text.toString();
     }
@@ -257,39 +257,39 @@ public final class DuplicateTitlePlans {
         }
         text.append("The longer biography, religious affiliation, birth country, nationality, and Grokipedia URL are kept. ");
         text.append("A missing birth or death date is filled from the deleted author. ");
-        text.append("Books, portraits, and favorites move to author #").append(keeper.id()).append(".");
+        text.append("Titles, portraits, and favorites move to author #").append(keeper.id()).append(".");
         return text.toString();
     }
 
     private static String mergeSummary(TitleSide keeper, TitleSide dropped, String urls,
                                         boolean electronic, String alternateNote) {
         StringBuilder text = new StringBuilder();
-        text.append("Merge titles keeps book #").append(keeper.id())
+        text.append("Merge titles keeps title #").append(keeper.id())
                 .append(" \"").append(quote(keeper.title()))
-                .append("\" and deletes book #").append(dropped.id())
+                .append("\" and deletes title #").append(dropped.id())
                 .append(" \"").append(quote(dropped.title())).append("\". ");
         if (DuplicateCatalogLabels.hasCallNumber(keeper.locNumber())) {
             text.append("Call number \"").append(keeper.locNumber().trim())
-                    .append("\" stays on book #").append(keeper.id()).append(". ");
+                    .append("\" stays on title #").append(keeper.id()).append(". ");
         } else {
-            text.append("Neither book has a call number. ");
+            text.append("Neither title has a call number. ");
         }
         text.append("No second call number is written. ");
         if (urls == null || urls.isBlank()) {
-            text.append("Neither book has a free-text URL. ");
+            text.append("Neither title has a free-text URL. ");
         } else {
-            text.append("Free-text URL on book #").append(keeper.id())
+            text.append("Free-text URL on title #").append(keeper.id())
                     .append(" becomes \"").append(urls).append("\". ");
         }
         if (electronic && !keeper.electronic()) {
-            text.append("Book #").append(keeper.id()).append(" is marked as an electronic resource. ");
+            text.append("Title #").append(keeper.id()).append(" is marked as an electronic resource. ");
         }
         text.append(alternateNote);
         if (alternateNote.length() > 0 && !alternateNote.endsWith(" ")) {
             text.append(' ');
         }
-        text.append("Loans, photos, prices, and favorites move to book #").append(keeper.id())
-                .append(" when that book does not already have the same one. A colliding price, loan, or favorite is removed with the deleted book and put back on Undo.");
+        text.append("Loans, photos, prices, and favorites move to title #").append(keeper.id())
+                .append(" when that title does not already have the same one. A colliding price, loan, or favorite is removed with the deleted title and put back on Undo.");
         return text.toString().replaceAll(" +", " ").trim();
     }
 
@@ -314,7 +314,7 @@ public final class DuplicateTitlePlans {
             }
             return "Alternate titles stay " + quoted(combined) + ".";
         }
-        return "Alternate titles on book #" + keeper.id() + " are combined as " + quoted(combined) + ".";
+        return "Alternate titles on title #" + keeper.id() + " are combined as " + quoted(combined) + ".";
     }
 
     private static String quoted(List<String> titles) {
@@ -374,9 +374,9 @@ public final class DuplicateTitlePlans {
 
     private static String titleChange(long id, String before, String after) {
         if (same(before, after)) {
-            return "Book #" + id + " title stays \"" + quote(before) + "\". ";
+            return "Title #" + id + " title stays \"" + quote(before) + "\". ";
         }
-        return "Book #" + id + " title changes from \"" + quote(before) + "\" to \"" + quote(after) + "\". ";
+        return "Title #" + id + " title changes from \"" + quote(before) + "\" to \"" + quote(after) + "\". ";
     }
 
     private static String alternateChange(long id, List<String> before, List<String> after) {
@@ -384,10 +384,10 @@ public final class DuplicateTitlePlans {
             return "";
         }
         if ((before == null || before.isEmpty()) && after != null && !after.isEmpty()) {
-            return "Book #" + id + " alternate titles are set to " + quoted(after)
+            return "Title #" + id + " alternate titles are set to " + quoted(after)
                     + " so the previous title is kept. ";
         }
-        return "Book #" + id + " alternate titles change from " + quoted(before)
+        return "Title #" + id + " alternate titles change from " + quoted(before)
                 + " to " + quoted(after) + ". ";
     }
 

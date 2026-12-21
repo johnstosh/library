@@ -250,17 +250,17 @@ export function BooksPage() {
   return (
     <div>
       <PageHeader
-        title="Books"
+        title="Titles"
         actions={
           isLibrarian ? (
             <>
               <Link to="/books-from-feed">
                 <Button variant="outline" data-test="books-from-feed">
-                  Books from Feed
+                  Titles from Feed
                 </Button>
               </Link>
               <Button variant="primary" onClick={handleAddBook} data-test="add-book">
-                Add Book
+                Add Title
               </Button>
             </>
           ) : undefined
@@ -437,8 +437,8 @@ export function BooksPage() {
         <TableSummary
           count={books.length}
           total={total}
-          singular="book"
-          plural="books"
+          singular="title"
+          plural="titles"
           isLoading={isLoading}
         />
       </PageCard>

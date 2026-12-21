@@ -62,7 +62,7 @@ public class GrokipediaLookupService {
      */
     public GrokipediaLookupResultDto lookupBook(Long bookId, boolean slow) {
         Book book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new LibraryException("Book not found: " + bookId));
+                .orElseThrow(() -> new LibraryException("Title not found: " + bookId));
 
         return performBookLookup(book, slow);
     }
@@ -223,7 +223,7 @@ public class GrokipediaLookupService {
                     .bookId(book.getId())
                     .name(book.getTitle())
                     .success(false)
-                    .errorMessage("Book has no title")
+                    .errorMessage("Title has no title")
                     .build();
         }
 

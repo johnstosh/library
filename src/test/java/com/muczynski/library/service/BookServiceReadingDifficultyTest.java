@@ -75,7 +75,7 @@ class BookServiceReadingDifficultyTest {
         assertEquals("Already has a reading difficulty", results.get(1).getErrorMessage());
         assertEquals(ReadingDifficulty.DEMANDING, results.get(1).getSuggestedDifficulty());
         assertFalse(results.get(2).isSuccess());
-        assertEquals("Book not found", results.get(2).getErrorMessage());
+        assertEquals("Title not found", results.get(2).getErrorMessage());
         assertEquals(ReadingDifficulty.CHILDREN, unset.getReadingDifficulty());
         verify(bookRepository).save(unset);
         verify(bookRepository, never()).save(already);

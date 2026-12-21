@@ -99,7 +99,7 @@ class MaintenanceServiceTest {
         IllegalGenresMaintenanceDto cleaned = service.cleanupIllegalGenres();
         assertNotNull(cleaned.getActionId());
         assertEquals(bookRepository.count(), cleaned.getBooksScanned());
-        assertTrue(cleaned.getMessage().startsWith("Looked at " + cleaned.getBooksScanned() + " books."));
+        assertTrue(cleaned.getMessage().startsWith("Looked at " + cleaned.getBooksScanned() + " titles."));
         assertEquals(expected.corrections, cleaned.getPluralCorrections());
         assertEquals(expected.removed, cleaned.getIllegalRemoved());
         assertEquals(List.of("childrens"), bookRepository.findById(renamed.getId()).orElseThrow().getTagsList());

@@ -160,7 +160,7 @@ class TestDataControllerTest {
         Map<String, Integer> payload = new HashMap<>();
         payload.put("numLoans", 5);
 
-        doThrow(new RuntimeException("No books available")).when(testDataService).generateLoanData(anyInt());
+        doThrow(new RuntimeException("No titles available")).when(testDataService).generateLoanData(anyInt());
 
         // Act & Assert
         mockMvc.perform(post("/api/test-data/generate-loans")
@@ -168,7 +168,7 @@ class TestDataControllerTest {
                         .content(objectMapper.writeValueAsString(payload)))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("No books available"));
+                .andExpect(jsonPath("$.message").value("No titles available"));
     }
 
     // ==================== POST /api/test-data/generate-users Tests ====================

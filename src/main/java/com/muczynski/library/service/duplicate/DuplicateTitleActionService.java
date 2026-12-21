@@ -117,7 +117,7 @@ public class DuplicateTitleActionService {
         if (DuplicateCatalogLabels.hasCallNumber(bookA.getLocNumber())
                 && DuplicateCatalogLabels.hasCallNumber(bookB.getLocNumber())) {
             throw new LibraryException(
-                    "Both books have call numbers. Use Fix titles on this Duplicate Titles row instead of merging.");
+                    "Both titles have call numbers. Use Fix titles on this Duplicate Titles row instead of merging.");
         }
         TitlePlan plan = DuplicateTitlePlans.titles(side(bookA), side(bookB));
         if (!DuplicateTitlePlans.MERGE_TITLES.equals(plan.actionKind())) {
@@ -164,7 +164,7 @@ public class DuplicateTitleActionService {
         if (!DuplicateCatalogLabels.hasCallNumber(bookA.getLocNumber())
                 || !DuplicateCatalogLabels.hasCallNumber(bookB.getLocNumber())) {
             throw new LibraryException(
-                    "Fix titles is only for a Duplicate Titles pair where both books have call numbers.");
+                    "Fix titles is only for a Duplicate Titles pair where both titles have call numbers.");
         }
         TitlePlan plan = DuplicateTitlePlans.titles(side(bookA), side(bookB));
         if (!plan.changeNeeded()) {
@@ -225,7 +225,7 @@ public class DuplicateTitleActionService {
         restore.pointPhotosAtAuthor(payload.getMovedAuthorPhotoIds(), source.getId());
         restore.pointFavoritesAtAuthor(payload.getMovedAuthorFavoriteIds(), source.getId());
         String summary = "Undo merge authors restores author #" + source.getId()
-                + " \"" + source.getName() + "\" and moves its books, portraits, and favorites back.";
+                + " \"" + source.getName() + "\" and moves its titles, portraits, and favorites back.";
         log.info("Duplicate Titles undid author merge action {}", action.getId());
         return record(DuplicateTitleAction.UNDO_MERGE_AUTHORS, action.getBookAId(), action.getBookBId(),
                 summary, null, action.getId());
@@ -238,10 +238,10 @@ public class DuplicateTitleActionService {
         BookState deleted = payload.getDeletedBook();
         BookState before = payload.getKeeperBook();
         if (bookRepository.existsById(deleted.getId())) {
-            throw new LibraryException("Book #" + deleted.getId() + " is already in the catalog.");
+            throw new LibraryException("Title #" + deleted.getId() + " is already in the catalog.");
         }
         Book keeper = bookRepository.findById(before.getId())
-                .orElseThrow(() -> new LibraryException("Kept book #" + before.getId() + " was not found."));
+                .orElseThrow(() -> new LibraryException("Kept title #" + before.getId() + " was not found."));
         applyKeeperBook(keeper, before);
         bookRepository.saveAndFlush(keeper);
         restore.insertBook(deleted);
@@ -258,8 +258,8 @@ public class DuplicateTitleActionService {
         for (FavoriteState favorite : payload.getRemovedFavorites()) {
             restore.insertFavorite(favorite);
         }
-        String summary = "Undo merge titles restores book #" + deleted.getId()
-                + " \"" + deleted.getTitle() + "\" and puts book #" + before.getId()
+        String summary = "Undo merge titles restores title #" + deleted.getId()
+                + " \"" + deleted.getTitle() + "\" and puts title #" + before.getId()
                 + " back the way it was, including its call number and free-text URL.";
         log.info("Duplicate Titles undid title merge action {}", action.getId());
         return record(DuplicateTitleAction.UNDO_MERGE_TITLES, action.getBookAId(), action.getBookBId(),
@@ -280,9 +280,9 @@ public class DuplicateTitleActionService {
         bookB.setTitle(payload.getFixBookBTitle());
         bookB.setAlternateTitles(storedTitles(payload.getFixBookBAlternate()));
         bookRepository.flush();
-        String summary = "Undo fix titles puts book #" + bookA.getId()
+        String summary = "Undo fix titles puts title #" + bookA.getId()
                 + " title back to \"" + payload.getFixBookATitle()
-                + "\" and book #" + bookB.getId() + " title back to \""
+                + "\" and title #" + bookB.getId() + " title back to \""
                 + payload.getFixBookBTitle() + "\". Call numbers were not changed.";
         log.info("Duplicate Titles undid title fix action {}", action.getId());
         return record(DuplicateTitleAction.UNDO_FIX_TITLES, action.getBookAId(), action.getBookBId(),
@@ -409,15 +409,15 @@ public class DuplicateTitleActionService {
 
     private Book book(Long id) {
         if (id == null) {
-            throw new LibraryException("Choose both books on the Duplicate Titles row.");
+            throw new LibraryException("Choose both titles on the Duplicate Titles row.");
         }
         return bookRepository.findById(id)
-                .orElseThrow(() -> new LibraryException("Book #" + id + " was not found."));
+                .orElseThrow(() -> new LibraryException("Title #" + id + " was not found."));
     }
 
     private void requireDistinct(Book bookA, Book bookB) {
         if (bookA.getId().equals(bookB.getId())) {
-            throw new LibraryException("Choose two different books on the Duplicate Titles row.");
+            throw new LibraryException("Choose two different titles on the Duplicate Titles row.");
         }
     }
 

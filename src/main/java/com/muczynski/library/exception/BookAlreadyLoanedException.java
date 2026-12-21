@@ -8,7 +8,7 @@ package com.muczynski.library.exception;
  */
 public class BookAlreadyLoanedException extends RuntimeException {
     public BookAlreadyLoanedException(Long bookId) {
-        super("Book with ID " + bookId + " is already on loan");
+        super("Title with ID " + bookId + " is already on loan");
     }
 
     public BookAlreadyLoanedException(String message) {

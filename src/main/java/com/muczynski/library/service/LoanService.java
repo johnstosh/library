@@ -64,13 +64,13 @@ public class LoanService {
     @Transactional(readOnly = true)
     public TitleLoanedDto getTitleLoaned(Long bookId) {
         Book book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new ResourceNotFoundException("Book", bookId));
+                .orElseThrow(() -> new ResourceNotFoundException("Title", bookId));
         long activeLoans = loanRepository.countByBookIdAndReturnDateIsNull(bookId);
         return new TitleLoanedDto(book.getId(), book.getTitle(), activeLoans > 0);
     }
 
     public LoanDto checkoutBook(LoanDto loanDto) {
-        Book book = bookRepository.findById(loanDto.getBookId()).orElseThrow(() -> new LibraryException("Book not found: " + loanDto.getBookId()));
+        Book book = bookRepository.findById(loanDto.getBookId()).orElseThrow(() -> new LibraryException("Title not found: " + loanDto.getBookId()));
         User user = userRepository.findById(loanDto.getUserId()).orElseThrow(() -> new LibraryException("User not found: " + loanDto.getUserId()));
 
         // Check if book is already on loan (has an active loan with no return date)
@@ -85,7 +85,7 @@ public class LoanService {
         List<Loan> existingLoans = loanRepository.findAllByBookIdAndUserIdAndLoanDateOrderByIdAsc(
                 book.getId(), user.getId(), loanDate);
         if (!existingLoans.isEmpty()) {
-            throw new LibraryException("A loan already exists for book '" + book.getTitle()
+            throw new LibraryException("A loan already exists for title '" + book.getTitle()
                     + "' and user '" + user.getUsername() + "' on " + loanDate);
         }
 
@@ -112,7 +112,7 @@ public class LoanService {
         if (!existing.isEmpty()) {
             return existing.get(0);
         }
-        Book book = bookRepository.findById(bookId).orElseThrow(() -> new LibraryException("Book not found: " + bookId));
+        Book book = bookRepository.findById(bookId).orElseThrow(() -> new LibraryException("Title not found: " + bookId));
         User user = userRepository.findById(userId).orElseThrow(() -> new LibraryException("User not found: " + userId));
         Loan loan = new Loan();
         loan.setBook(book);
@@ -132,7 +132,7 @@ public class LoanService {
      * @return The created loan DTO with photo information
      */
     public LoanDto checkoutBookWithPhoto(LoanDto loanDto, byte[] imageBytes, String contentType) {
-        Book book = bookRepository.findById(loanDto.getBookId()).orElseThrow(() -> new LibraryException("Book not found: " + loanDto.getBookId()));
+        Book book = bookRepository.findById(loanDto.getBookId()).orElseThrow(() -> new LibraryException("Title not found: " + loanDto.getBookId()));
         User user = userRepository.findById(loanDto.getUserId()).orElseThrow(() -> new LibraryException("User not found: " + loanDto.getUserId()));
 
         // Check if book is already on loan (has an active loan with no return date)
@@ -147,7 +147,7 @@ public class LoanService {
         List<Loan> existingLoans = loanRepository.findAllByBookIdAndUserIdAndLoanDateOrderByIdAsc(
                 book.getId(), user.getId(), loanDate);
         if (!existingLoans.isEmpty()) {
-            throw new LibraryException("A loan already exists for book '" + book.getTitle()
+            throw new LibraryException("A loan already exists for title '" + book.getTitle()
                     + "' and user '" + user.getUsername() + "' on " + loanDate);
         }
 
@@ -305,7 +305,7 @@ public class LoanService {
             loan.setReturnDate(loanDto.getReturnDate());
         }
         if (loanDto.getBookId() != null) {
-            loan.setBook(bookRepository.findById(loanDto.getBookId()).orElseThrow(() -> new LibraryException("Book not found: " + loanDto.getBookId())));
+            loan.setBook(bookRepository.findById(loanDto.getBookId()).orElseThrow(() -> new LibraryException("Title not found: " + loanDto.getBookId())));
         }
         if (loanDto.getUserId() != null) {
             loan.setUser(userRepository.findById(loanDto.getUserId()).orElseThrow(() -> new LibraryException("User not found: " + loanDto.getUserId())));

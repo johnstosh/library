@@ -112,7 +112,7 @@ public class AclaLookupService {
      */
     public AclaLookupResultDto lookupAndUpdateBook(Long bookId) {
         Book book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new com.muczynski.library.exception.LibraryException("Book not found: " + bookId));
+                .orElseThrow(() -> new com.muczynski.library.exception.LibraryException("Title not found: " + bookId));
 
         return performAclaLookup(book);
     }

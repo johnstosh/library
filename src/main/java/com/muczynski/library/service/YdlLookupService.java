@@ -94,7 +94,7 @@ public class YdlLookupService {
      */
     public YdlLookupResultDto lookupAndUpdateBook(Long bookId) {
         Book book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new com.muczynski.library.exception.LibraryException("Book not found: " + bookId));
+                .orElseThrow(() -> new com.muczynski.library.exception.LibraryException("Title not found: " + bookId));
 
         return performYdlLookup(book);
     }
@@ -105,7 +105,7 @@ public class YdlLookupService {
             return YdlLookupResultDto.builder()
                     .bookId(book.getId())
                     .success(false)
-                    .errorMessage("Book has no title")
+                    .errorMessage("Title has no title")
                     .build();
         }
         // Temporary-title skip on primary only

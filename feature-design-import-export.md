@@ -48,7 +48,10 @@ Photo metadata is now included in JSON export for complete backup:
 ### Database Statistics Display
 The Data Management page displays real-time database statistics showing:
 - **Branches** - Total number of library branches
-- **Books** - Total number of books in the catalog
+- **Titles** - Total number of titles in the catalog
+- **Literature** - Titles whose type is literature, including a missing type
+- **Music** - Titles whose type is music
+- **Art** - Titles whose type is art
 - **Authors** - Total number of authors
 - **Users** - Total number of user accounts
 - **Loans** - Total number of loan records
@@ -57,9 +60,9 @@ The Data Management page displays real-time database statistics showing:
 
 These statistics are fetched from the `/api/import/stats` endpoint which returns actual database counts (not cached/paginated data from the frontend). The statistics are displayed in a grid format below the "Database Export/Import" header, providing a quick overview of the database contents before export. The same counts are used in the export filename.
 
-### Books Availability (Data Management)
+### Titles Availability (Data Management)
 
-The Data Management page (`/data-management`) includes a **Books Availability** section with named counts from `GET /api/import/availability-stats`.
+The Data Management page (`/data-management`) includes a **Titles Availability** section with named counts from `GET /api/import/availability-stats`.
 
 - **Layout**: Availability chips are a **single column on phone** (`grid-cols-1`) so labels such as "In-library materials" can be read in full. Labels wrap (no `truncate`). From `sm` the grid uses 2 columns, and from `md` it uses 3.
 - **In-library materials** (`hasCallNumber`): books with a non-blank LOC call number, **excluding** status `WITHDRAWN` and `REQUESTED`. Other statuses with a call number (ACTIVE, LOST, ON_ORDER) are counted.
@@ -73,7 +76,10 @@ The Data Management page (`/data-management`) includes a **Books Availability** 
   "userCount": 25,
   "loanCount": 50,
   "favoriteCount": 18,
-  "priceCount": 12
+  "priceCount": 12,
+  "literatureCount": 280,
+  "musicCount": 15,
+  "artCount": 5
 }
 ```
 
@@ -85,7 +91,7 @@ The Data Management page (`/data-management`) includes a **Books Availability** 
   - Loans: Use `bookTitle`, `bookAuthorName`, `username` instead of embedded book/user objects
   - Photos: Use `imageChecksum` (SHA-256) for photo identification
 - **Filename Format**: `{date}-{library-name}-{book-count}-books-{author-count}-authors-{user-count}-users-{loan-count}-loans-{photo-count}-photos.json`
-  - Example: `2025-12-29-st-martin-de-porres-125-books-47-authors-12-users-18-loans-42-photos.json`
+  - Example: `2025-12-29-st-martin-de-porres-125-titles-47-authors-12-users-18-loans-42-photos.json`
   - Library name is sanitized (lowercase, special chars replaced with hyphens)
   - Photo count represents the total photo records in the database (photo-metadata, not binary data which is stored in Google Photos)
 

@@ -568,12 +568,12 @@ public class ImportService {
         if (authorNameToLookup != null) {
             author = authorMap.get(authorNameToLookup);
             if (author == null) {
-                throw new LibraryException("Author not found for book: " + bDto.getTitle() + " - " + authorNameToLookup);
+                throw new LibraryException("Author not found for title: " + bDto.getTitle() + " - " + authorNameToLookup);
             }
         }
         Library branch = branchMap.get(bDto.getLibraryName());
         if (branch == null) {
-            throw new LibraryException("Branch not found for book: " + bDto.getTitle() + " - " + bDto.getLibraryName());
+            throw new LibraryException("Branch not found for title: " + bDto.getTitle() + " - " + bDto.getLibraryName());
         }
 
         // Match by title only (uk_book_title uniquely constrains title). Take lowest id if any.
@@ -692,7 +692,7 @@ public class ImportService {
         if (book == null) {
             List<Book> books = bookRepository.findAllByTitleOrderByIdAsc(bookTitle);
             if (books.isEmpty()) {
-                logger.warn("Book not found for loan: {}", bookTitle);
+                logger.warn("Title not found for loan: {}", bookTitle);
                 return;
             }
             book = books.get(0);
@@ -755,7 +755,7 @@ public class ImportService {
                 }
             }
             if (book == null) {
-                logger.warn("Book not found for favorite: title={}, author={}", bookTitle, bookAuthorName);
+                logger.warn("Title not found for favorite: title={}, author={}", bookTitle, bookAuthorName);
                 return;
             }
         } else if (fDto.getAuthorName() != null && !fDto.getAuthorName().isBlank()) {
@@ -799,7 +799,7 @@ public class ImportService {
 
         List<Book> books = bookRepository.findAllByTitleOrderByIdAsc(pDto.getBookTitle());
         if (books.isEmpty()) {
-            logger.warn("Book not found for price: {}", pDto.getBookTitle());
+            logger.warn("Title not found for price: {}", pDto.getBookTitle());
             return;
         }
 
@@ -858,7 +858,7 @@ public class ImportService {
         }
         List<Book> books = bookRepository.findAllByTitleOrderByIdAsc(dto.getBookTitle());
         if (books.isEmpty()) {
-            logger.warn("Book not found for listing: {}", dto.getBookTitle());
+            logger.warn("Title not found for listing: {}", dto.getBookTitle());
             return;
         }
         BookListing row = listingRepository.findByAbeListingId(dto.getAbeListingId()).orElseGet(BookListing::new);
@@ -1784,6 +1784,8 @@ public class ImportService {
      * rather than cached/paginated data from the frontend.
      * {@code priceCount} is unique books with at least one usable listing,
      * not the raw number of {@code book_price} rows.
+     * Literature, music, and art counts split {@code bookCount}. A null item
+     * type counts as literature.
      */
     @Transactional(readOnly = true)
     public DatabaseStatsDto getDatabaseStats() {
@@ -1794,7 +1796,10 @@ public class ImportService {
             userRepository.count(),
             loanRepository.count(),
             favoriteRepository.count(),
-            bookPriceRepository.countDistinctBooksWithValidPrices()
+            bookPriceRepository.countDistinctBooksWithValidPrices(),
+            bookRepository.countLiterature(),
+            bookRepository.countByItemType(ItemType.MUSIC),
+            bookRepository.countByItemType(ItemType.ART)
         );
     }
 

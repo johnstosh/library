@@ -222,8 +222,8 @@ class OutgoingEmailTest {
 
         outgoingEmail.composeMailingList(message, "Adult Fiction",
                 "Frequency: monthly. To change frequency, unsubscribe and sign up again.",
-                "There are no books in this issue.",
-                "<p>There are no books in this issue.</p>",
+                "There are no titles in this issue.",
+                "<p>There are no titles in this issue.</p>",
                 "https://library-dev.example/mailing-lists/unsubscribe/abc");
 
         String html = message.getHtmlBody();

@@ -76,7 +76,7 @@ export function PriceLookupResultsModal({
                   Status
                 </th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style={{ width: '22%' }}>
-                  Book
+                  Title
                 </th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style={{ width: '21%' }}>
                   Hardcover
@@ -100,7 +100,7 @@ export function PriceLookupResultsModal({
                     )}
                   </td>
                   <td className="px-4 py-3 truncate">
-                    <EntityLink to={`/books/${result.bookId}`}>{result.bookTitle ?? `Book ${result.bookId}`}</EntityLink>
+                    <EntityLink to={`/books/${result.bookId}`}>{result.bookTitle ?? `Title ${result.bookId}`}</EntityLink>
                     {result.errorMessage && !result.success && (
                       <p className="text-xs text-gray-500 truncate">{result.errorMessage}</p>
                     )}

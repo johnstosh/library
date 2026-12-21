@@ -127,7 +127,7 @@ export function SellersPage() {
     },
     {
       key: 'additional',
-      header: 'Each extra book',
+      header: 'Each extra title',
       accessor: (seller) => (
         <span data-test={`seller-additional-${seller.id}`}>{additionalRateLabel(seller)}</span>
       ),
@@ -205,10 +205,10 @@ export function SellersPage() {
               dataTest="filter-not-published"
             />
             <FilterChip
-              label="Multi-book discount"
+              label="Multi-title discount"
               active={multiBookOnly}
               onClick={toggleMultiBook}
-              tooltip="Sellers whose extra book ships for less than the first book."
+              tooltip="Sellers whose extra title ships for less than the first title."
               dataTest="filter-multi-book"
             />
           </div>
@@ -232,7 +232,7 @@ export function SellersPage() {
             keyExtractor={(seller) => seller.id}
             emptyMessage={
               multiBookOnly
-                ? 'No sellers with a multi-book shipping discount.'
+                ? 'No sellers with a multi-title shipping discount.'
                 : sellers.length > 0
                   ? 'No sellers with a published extra-book rate.'
                   : 'No sellers yet. Look up prices to capture AbeBooks sellers.'

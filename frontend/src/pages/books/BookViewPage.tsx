@@ -148,7 +148,7 @@ export function BookViewPage() {
       await deleteBook.mutateAsync(bookId)
       navigate('/books')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete book')
+      setError(err instanceof Error ? err.message : 'Failed to delete title')
       setShowDeleteConfirm(false)
     }
   }
@@ -173,10 +173,10 @@ export function BookViewPage() {
   if (!book || !canView) {
     return (
       <EntityNotFound
-        title="Book Not Found"
-        entityLabel="book"
+        title="Title Not Found"
+        entityLabel="title"
         onBack={handleBack}
-        backLabel={isAuthenticated ? 'Return to Books' : 'Return to Search'}
+        backLabel={isAuthenticated ? 'Return to Titles' : 'Return to Search'}
       />
     )
   }
@@ -185,7 +185,7 @@ export function BookViewPage() {
     <div className="max-w-4xl mx-auto">
       {isAuthenticated ? (
         <BackLink onClick={handleBack} data-test="back-to-books">
-          Back to Books
+          Back to Titles
         </BackLink>
       ) : (
         <BackLink onClick={handleBack} data-test="back-to-search">
@@ -215,7 +215,7 @@ export function BookViewPage() {
                     leftIcon={<PiBookOpen />}
                     data-test="checkout-this-book"
                   >
-                    Checkout this book
+                    Checkout this title
                   </Button>
                 )}
                 {isLibrarian && (
@@ -802,8 +802,8 @@ export function BookViewPage() {
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}
         onConfirm={handleDelete}
-        title="Delete Book"
-        message="Are you sure you want to delete this book? This action cannot be undone."
+        title="Delete Title"
+        message="Are you sure you want to delete this title? This action cannot be undone."
         confirmText="Yes, Delete"
         variant="danger"
         isLoading={deleteBook.isPending}

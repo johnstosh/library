@@ -62,7 +62,7 @@ function renderCheckoutForm() {
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
-        <LoanFormPage title="Checkout Book" onSuccess={() => {}} onCancel={() => {}} />
+        <LoanFormPage title="Checkout Title" onSuccess={() => {}} onCancel={() => {}} />
       </MemoryRouter>
     </QueryClientProvider>,
   )

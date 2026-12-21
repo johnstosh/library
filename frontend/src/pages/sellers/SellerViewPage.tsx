@@ -100,7 +100,7 @@ export function SellerViewPage() {
                 <dd>{seller.starRating ?? '—'}</dd>
               </div>
               <div>
-                <dt className="text-gray-500">First book, standard / priority</dt>
+                <dt className="text-gray-500">First title, standard / priority</dt>
                 <dd>
                   {formatUsd(seller.sampleStandardShipping)} / {formatUsd(seller.samplePriorityShipping)}
                 </dd>
@@ -150,13 +150,13 @@ export function SellerViewPage() {
             )}
           </PageCard>
           <PageCard>
-            <h2 className="text-lg font-semibold text-gray-900">Extra book shipping</h2>
+            <h2 className="text-lg font-semibold text-gray-900">Extra title shipping</h2>
             <p className="mt-1 text-sm text-gray-600">
               AbeBooks usually applies this only in the basket. Enter the amount from the seller&apos;s terms, or clear it to read those terms again.
             </p>
             <div className="mt-4 max-w-xs">
               <Input
-                label="Each additional book (USD)"
+                label="Each additional title (USD)"
                 inputMode="decimal"
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}

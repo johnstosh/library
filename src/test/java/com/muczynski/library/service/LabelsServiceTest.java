@@ -155,7 +155,7 @@ class LabelsServiceTest {
             labelsService.generateLabelsPdf(null);
         });
 
-        assertEquals("No books selected for labels", exception.getMessage());
+        assertEquals("No titles selected for labels", exception.getMessage());
     }
 
     @Test
@@ -165,7 +165,7 @@ class LabelsServiceTest {
             labelsService.generateLabelsPdf(Collections.emptyList());
         });
 
-        assertEquals("No books selected for labels", exception.getMessage());
+        assertEquals("No titles selected for labels", exception.getMessage());
     }
 
     @Test
@@ -178,7 +178,7 @@ class LabelsServiceTest {
             labelsService.generateLabelsPdf(List.of(999L));
         });
 
-        assertEquals("No books found for the given IDs", exception.getMessage());
+        assertEquals("No titles found for the given IDs", exception.getMessage());
     }
 
     @Test

@@ -61,7 +61,7 @@ export function LocLookupResultsModal({
                   Status
                 </th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style={{ width: '25%' }}>
-                  Book Title
+                  Title
                 </th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style={{ width: '25%' }}>
                   LOC Call Number
@@ -82,7 +82,7 @@ export function LocLookupResultsModal({
                     )}
                   </td>
                   <td className="px-4 py-3 overflow-hidden truncate text-sm text-gray-900">
-                    <EntityLink to={`/books/${result.bookId}`}>Book ID: {result.bookId}</EntityLink>
+                    <EntityLink to={`/books/${result.bookId}`}>Title ID: {result.bookId}</EntityLink>
                   </td>
                   <td className="px-4 py-3 overflow-hidden truncate text-sm font-mono text-gray-900">
                     {result.locNumber || '—'}

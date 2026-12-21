@@ -196,7 +196,7 @@ public class OutgoingEmail {
                                   String issueText,
                                   String unsubscribeUrl) {
         String books = issueText == null || issueText.isBlank()
-                ? "There are no books in this issue."
+                ? "There are no titles in this issue."
                 : stripTrailingNewlines(issueText);
         StringBuilder letter = new StringBuilder();
         String header = plainHeader(name, subName);
@@ -223,7 +223,7 @@ public class OutgoingEmail {
         String site = website == null ? "" : website;
         String unsub = unsubscribeUrl == null ? "" : unsubscribeUrl;
         String books = issueHtml == null || issueHtml.isBlank()
-                ? "<p>There are no books in this issue.</p>"
+                ? "<p>There are no titles in this issue.</p>"
                 : issueHtml;
         String link = "color:" + BURGUNDY + ";";
         return "<div style=\"font-family:" + FONT + ";background-color:" + PAPER + ";padding:24px 12px;\">"

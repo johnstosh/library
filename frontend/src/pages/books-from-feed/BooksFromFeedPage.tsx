@@ -104,8 +104,8 @@ export function BooksFromFeedPage() {
   return (
     <div>
       <PageHeader
-        title="Books from Google Photos"
-        description="Import book photos from Google Photos and process them using AI"
+        title="Titles from Google Photos"
+        description="Import photos from Google Photos and process them using AI"
         actions={
           <>
             <Button
@@ -148,7 +148,7 @@ export function BooksFromFeedPage() {
         <div className="bg-forest-50 border border-forest-200 rounded-lg p-4 mb-6" data-test="processing-progress">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-forest-900">
-              Processing book {progress.current} of {progress.total}...
+              Processing title {progress.current} of {progress.total}...
             </span>
             <span className="text-sm font-bold text-forest-900">
               {Math.round((progress.current / progress.total) * 100)}%
@@ -174,43 +174,45 @@ export function BooksFromFeedPage() {
             <span className="font-bold">1.</span>
             <p>
               <strong>Select Photos:</strong> Click "Select Photos" to open Google Photos Picker
-              and choose book cover images from your library.
+              and choose cover images from your library.
             </p>
           </div>
           <div className="flex items-start gap-2">
             <span className="font-bold">2.</span>
             <p>
-              <strong>Save to Database:</strong> Selected photos are saved as placeholder books
+              <strong>Save to Database:</strong> Selected photos are saved as placeholder titles
               with temporary titles based on upload timestamps.
             </p>
           </div>
           <div className="flex items-start gap-2">
             <span className="font-bold">3.</span>
             <p>
-              <strong>AI Processing:</strong> Click "Process All" to use AI to extract book
-              information (title, author, ISBN) from the cover images and update the book records.
+              <strong>AI Processing:</strong> Click "Process All" to use AI to extract title
+              information (title, author, ISBN) from the cover images and update the title records.
             </p>
           </div>
           <div className="flex items-start gap-2">
             <span className="font-bold">4.</span>
             <p>
-              <strong>Review & Edit:</strong> After processing, review the books in the main Books
+              <strong>Review & Edit:</strong> After processing, review the titles in the main Titles
               page and edit any details as needed.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Saved Books Table */}
+      {/* Saved Titles Table */}
       <div className="bg-white rounded-lg shadow">
         <div className="px-6 py-4 border-b border-gray-200">
           <h2 className="text-xl font-semibold text-gray-900">
-            Saved Books ({savedBooks.length})
+            Saved Titles ({savedBooks.length})
           </h2>
           {booksNeedingProcessing.length > 0 && (
             <p className="text-sm text-gray-600 mt-1">
-              {booksNeedingProcessing.length} book{booksNeedingProcessing.length === 1 ? '' : 's'}{' '}
-              need{booksNeedingProcessing.length === 1 ? 's' : ''} AI processing
+              {booksNeedingProcessing.length === 1
+                ? '1 title needs'
+                : `${booksNeedingProcessing.length} titles need`}{' '}
+              AI processing
             </p>
           )}
         </div>

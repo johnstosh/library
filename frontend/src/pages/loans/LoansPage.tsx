@@ -61,8 +61,8 @@ export function LoansPage() {
       await returnBook.mutateAsync(returnLoanId)
       setReturnLoanId(null)
     } catch (error) {
-      console.error('Failed to return book:', error)
-      toast.error('Failed to return book')
+      console.error('Failed to return title:', error)
+      toast.error('Failed to return title')
     }
   }
 
@@ -81,7 +81,7 @@ export function LoansPage() {
   const columns: Column<LoanDto>[] = [
     {
       key: 'bookTitle',
-      header: 'Book',
+      header: 'Title',
       accessor: (loan) => (
         <div>
           <EntityLink to={`/books/${loan.bookId}`} className="font-medium" data-test={`view-loan-book-${loan.id}`}>
@@ -156,7 +156,7 @@ export function LoansPage() {
               Checkout by Camera
             </Button>
             <Button variant="primary" onClick={handleCheckout} data-test="checkout-book">
-              Checkout Book
+              Checkout Title
             </Button>
           </>
         }
@@ -193,7 +193,7 @@ export function LoansPage() {
                 {isLibrarian && !loan.returnDate && (
                   <IconButton
                     icon={<ReturnIcon />}
-                    label="Return Book"
+                    label="Return Title"
                     tone="success"
                     onClick={() => setReturnLoanId(loan.id)}
                     data-test={`return-loan-${loan.id}`}
@@ -223,8 +223,8 @@ export function LoansPage() {
         isOpen={returnLoanId !== null}
         onClose={() => setReturnLoanId(null)}
         onConfirm={handleReturn}
-        title="Return Book"
-        message="Mark this book as returned?"
+        title="Return Title"
+        message="Mark this title as returned?"
         confirmText="Return"
         variant="primary"
         isLoading={returnBook.isPending}

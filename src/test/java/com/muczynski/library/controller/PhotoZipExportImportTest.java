@@ -483,7 +483,7 @@ class PhotoZipExportImportTest {
 
         assertEquals(1, finalResult.getFailureCount());
         assertEquals("FAILURE", finalResult.getItems().get(0).getStatus());
-        assertTrue(finalResult.getItems().get(0).getErrorMessage().contains("No book found"));
+        assertTrue(finalResult.getItems().get(0).getErrorMessage().contains("No title found"));
     }
 
     @Test
@@ -809,7 +809,7 @@ class PhotoZipExportImportTest {
                 Book book = bookRepository.findAll().stream()
                         .filter(b -> b.getTitle().equals(title))
                         .findFirst()
-                        .orElseThrow(() -> new AssertionError("Book not found: " + title));
+                        .orElseThrow(() -> new AssertionError("Title not found: " + title));
                 var photos = photoRepository.findByBookIdOrderByPhotoOrder(book.getId());
                 assertEquals(1, photos.size(), "Book should have 1 photo: " + title);
             }

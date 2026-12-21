@@ -136,7 +136,7 @@ public class ThumbnailPersistenceUITest {
                 "Expected at least 3 thumbnail images, but found " + thumbnailCount);
 
         // Verify showing correct book count
-        assertThat(page.locator("text=Showing 5 books")).isVisible();
+        assertThat(page.locator("text=Showing 5 titles")).isVisible();
 
         // Trigger a background refetch by dispatching 'online' event.
         // TanStack Query's refetchOnReconnect fires for all stale queries

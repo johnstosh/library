@@ -31,7 +31,7 @@ import java.util.regex.Pattern;
  */
 public final class MailingListIssues {
 
-    public static final String NO_BOOKS = "There are no books in this issue.";
+    public static final String NO_BOOKS = "There are no titles in this issue.";
 
     private static final String CELL =
             "padding:8px 10px;background-color:#FFFFFF;color:#3E3B36;font-size:14px;vertical-align:top;border:1px solid #DCC4C9;";
@@ -178,11 +178,11 @@ public final class MailingListIssues {
      */
     private static Issue renderSaintTable(List<Book> books, String baseUrl) {
         String base = baseUrl == null ? "" : baseUrl;
-        StringBuilder text = new StringBuilder("Book | Saint | Feast day");
+        StringBuilder text = new StringBuilder("Title | Saint | Feast day");
         StringBuilder html = new StringBuilder();
         html.append("<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;margin:0;\">");
         html.append("<tr>");
-        headerCell(html, "Book");
+        headerCell(html, "Title");
         headerCell(html, "Saint");
         headerCell(html, "Feast day");
         html.append("</tr>");

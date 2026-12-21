@@ -87,18 +87,18 @@ describe('BulkActionsToolbar stats', () => {
     ]
     renderToolbar()
 
-    expect(screen.getByTestId('table-count')).toHaveTextContent('100 books in this table')
-    expect(screen.getByTestId('search-results-count')).toHaveTextContent('312 books in the search results')
+    expect(screen.getByTestId('table-count')).toHaveTextContent('100 titles in this table')
+    expect(screen.getByTestId('search-results-count')).toHaveTextContent('312 titles in the search results')
     expect(screen.getByTestId('database-count')).toHaveTextContent(
-      '2,433 books in the Sacred Heart Library System',
+      '2,433 titles in the Sacred Heart Library System',
     )
   })
 
   it('uses the singular book noun when the search-results count is one', () => {
     renderToolbar({ tableCount: 1, searchResultsCount: 1, totalCount: 1 })
 
-    expect(screen.getByTestId('search-results-count')).toHaveTextContent('1 book in the search results')
-    expect(screen.getByTestId('database-count')).toHaveTextContent('1 book in the Sacred Heart Library System')
+    expect(screen.getByTestId('search-results-count')).toHaveTextContent('1 title in the search results')
+    expect(screen.getByTestId('database-count')).toHaveTextContent('1 title in the Sacred Heart Library System')
   })
 
   it('hides the search-results count when it is undefined', () => {
@@ -128,7 +128,7 @@ describe('BulkActionsToolbar stats', () => {
     branchState.current = []
     renderToolbar({ tableCount: 2, searchResultsCount: 2, totalCount: 9 })
 
-    expect(screen.getByTestId('database-count')).toHaveTextContent('9 books in the Sacred Heart Library System')
+    expect(screen.getByTestId('database-count')).toHaveTextContent('9 titles in the Sacred Heart Library System')
     expect(screen.queryByTestId('table-branch-name')).not.toBeInTheDocument()
   })
 })

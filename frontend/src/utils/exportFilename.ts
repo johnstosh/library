@@ -33,5 +33,5 @@ export function buildExportFilename(stats: ExportFilenameStats): string {
   const date = stats.date ?? new Date().toISOString().split('T')[0]
   const branch = sanitizeExportBranchName(stats.branchName || 'branch') || 'branch'
   const envTag = isDevSite(stats.hostname) ? 'DEV-' : ''
-  return `${date}-${envTag}${branch}-${stats.bookCount}-books-${stats.authorCount}-authors-${stats.userCount}-users-${stats.loanCount}-loans-${stats.favoriteCount}-favorites-${stats.priceCount}-prices-${stats.photoCount}-photos.json`
+  return `${date}-${envTag}${branch}-${stats.bookCount}-titles-${stats.authorCount}-authors-${stats.userCount}-users-${stats.loanCount}-loans-${stats.favoriteCount}-favorites-${stats.priceCount}-prices-${stats.photoCount}-photos.json`
 }

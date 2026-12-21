@@ -194,9 +194,9 @@ export function BulkActionsToolbar({
         setShowDeleteResults(true)
       }
     } catch (error) {
-      console.error('Failed to delete books:', error)
+      console.error('Failed to delete titles:', error)
       setShowDeleteConfirm(false)
-      toast.error('Failed to delete books')
+      toast.error('Failed to delete titles')
     }
   }
 
@@ -391,8 +391,8 @@ export function BulkActionsToolbar({
           tableCount={tableCount}
           searchResultsCount={searchResultsCount}
           totalCount={totalCount}
-          singular="book"
-          plural="books"
+          singular="title"
+          plural="titles"
           isLoading={isLoading}
           branchName={firstBranch?.branchName}
           librarySystemName={firstBranch?.librarySystemName}
@@ -407,8 +407,8 @@ export function BulkActionsToolbar({
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full min-w-0">
           <SelectionSummary
             count={selectedIds.size}
-            singular="book"
-            plural="books"
+            singular="title"
+            plural="titles"
             onClear={onClearSelection}
           />
           <ActionCarousel>
@@ -495,7 +495,7 @@ export function BulkActionsToolbar({
               data-test="bulk-book-from-images"
             >
               {progressLabel(
-                'Book from Images',
+                'Title from Images',
                 'Images...',
                 bulkBookFromImage.isPending,
                 bookFromImageProgress,
@@ -512,7 +512,7 @@ export function BulkActionsToolbar({
               data-test="bulk-book-from-title-author"
             >
               {progressLabel(
-                'Book from Title & Author',
+                'Title from Title & Author',
                 'Catalog...',
                 bulkBookFromTitleAuthor.isPending,
                 bookFromTitleAuthorProgress,
@@ -683,9 +683,9 @@ export function BulkActionsToolbar({
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}
         onConfirm={handleBulkDelete}
-        title="Delete Books"
+        title="Delete Titles"
         message={`Are you sure you want to delete ${selectedIds.size} ${
-          selectedIds.size === 1 ? 'book' : 'books'
+          selectedIds.size === 1 ? 'title' : 'titles'
         }? This action cannot be undone.`}
         confirmText="Delete"
         variant="danger"
@@ -715,7 +715,7 @@ export function BulkActionsToolbar({
         isOpen={showBookFromTitleAuthorResults}
         onClose={() => setShowBookFromTitleAuthorResults(false)}
         results={bookFromTitleAuthorResults}
-        title="Book from Title & Author Results"
+        title="Title from Title & Author Results"
       />
 
       <FreeTextLookupResultsModal
@@ -789,14 +789,14 @@ export function BulkActionsToolbar({
             {deleteResults.deletedCount > 0 && (
               <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                 <p className="text-green-800 font-medium">
-                  {deleteResults.deletedCount} {deleteResults.deletedCount === 1 ? 'book' : 'books'} deleted successfully
+                  {deleteResults.deletedCount} {deleteResults.deletedCount === 1 ? 'title' : 'titles'} deleted successfully
                 </p>
               </div>
             )}
             {deleteResults.failedCount > 0 && (
               <div className="bg-red-50 border border-red-200 rounded-lg p-3">
                 <p className="text-red-800 font-medium mb-2">
-                  {deleteResults.failedCount} {deleteResults.failedCount === 1 ? 'book' : 'books'} could not be deleted:
+                  {deleteResults.failedCount} {deleteResults.failedCount === 1 ? 'title' : 'titles'} could not be deleted:
                 </p>
                 <ul className="list-disc list-inside space-y-1">
                   {deleteResults.failures.map((failure) => (

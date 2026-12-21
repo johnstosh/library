@@ -80,13 +80,13 @@ public class LabelsService {
      */
     public byte[] generateLabelsPdf(List<Long> bookIds) {
         if (bookIds == null || bookIds.isEmpty()) {
-            throw new LibraryException("No books selected for labels");
+            throw new LibraryException("No titles selected for labels");
         }
 
         List<Book> books = new java.util.ArrayList<>(bookRepository.findAllById(bookIds));
 
         if (books.isEmpty()) {
-            throw new LibraryException("No books found for the given IDs");
+            throw new LibraryException("No titles found for the given IDs");
         }
 
         // Sort by dateAddedToLibrary descending (most recent first)

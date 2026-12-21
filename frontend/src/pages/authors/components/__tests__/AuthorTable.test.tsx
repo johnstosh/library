@@ -56,7 +56,7 @@ describe('AuthorTable column widths', () => {
     const name = headers.find((header) => header.textContent === 'Name')
     const biography = headers.find((header) => header.textContent === 'Biography')
     const affiliation = headers.find((header) => header.textContent === 'Religious Affiliation')
-    const books = headers.find((header) => header.textContent === 'Books')
+    const books = headers.find((header) => header.textContent === 'Titles')
 
     expect(name).toHaveStyle({ width: '48%' })
     expect(biography).toHaveStyle({ width: '7%' })

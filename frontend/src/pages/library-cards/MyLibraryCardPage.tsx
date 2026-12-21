@@ -175,7 +175,7 @@ export function MyLibraryCardPage() {
       <div className="mt-6 bg-primary-50 border border-primary-200 rounded-lg p-4">
         <h3 className="text-sm font-medium text-primary-900 mb-2">Using Your Library Card:</h3>
         <ul className="text-sm text-primary-800 space-y-1 list-disc list-inside">
-          <li>Present your card when checking out books</li>
+          <li>Present your card when checking out titles</li>
           <li>Keep your card in a safe place</li>
           <li>Report lost or stolen cards to a librarian immediately</li>
           <li>Your card is non-transferable</li>

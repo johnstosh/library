@@ -249,7 +249,7 @@ function CatalogToolRow({ tool }: { tool: ToolCopy }) {
                 className="text-sm text-gray-500 break-words"
                 data-test={`maintenance-${tool.testKey}-skipped-${change.bookId ?? change.authorId}`}
               >
-                {(change.title || change.before || `Book ${change.bookId ?? change.authorId}`)}: {change.reason}
+                {(change.title || change.before || `Title ${change.bookId ?? change.authorId}`)}: {change.reason}
               </p>
             ))}
           </div>
@@ -314,21 +314,21 @@ async function previewInBatches(
 }
 
 function bookLabel(change: CatalogToolChangeDto): string {
-  return change.title || `Book ${change.bookId}`
+  return change.title || `Title ${change.bookId}`
 }
 
 const grokipediaTool: ToolCopy = {
   testKey: 'grokipedia',
   name: 'Quick Grokipedia lookup',
   description:
-    'Checks every book, including withdrawn copies and books that already have a Grokipedia URL. Looks up the primary title and each alternate title. Adds any new Grokipedia page it finds. Does not replace or remove a stored URL, and does not store a dash when no page is found. Recalc lists every URL that would be added. Do It writes that list. Undo removes only those added URLs.',
+    'Checks every title, including withdrawn copies and titles that already have a Grokipedia URL. Looks up the primary title and each alternate title. Adds any new Grokipedia page it finds. Does not replace or remove a stored URL, and does not store a dash when no page is found. Recalc lists every URL that would be added. Do It writes that list. Undo removes only those added URLs.',
   formatChange: (change) => `${bookLabel(change)}: add ${change.added || change.after}`,
   recalc: (onProgress) => previewInBatches(
     fetchGrokipediaCandidateIds,
     previewGrokipedia,
     GROKIPEDIA_BATCH,
-    'No books to check.',
-    (count) => `${count} ${count === 1 ? 'book would gain a Grokipedia link.' : 'books would gain a Grokipedia link.'}`,
+    'No titles to check.',
+    (count) => `${count} ${count === 1 ? 'title would gain a Grokipedia link.' : 'titles would gain a Grokipedia link.'}`,
     onProgress,
   ),
   apply: applyGrokipedia,
@@ -359,7 +359,7 @@ const chicagoTool: ToolCopy = {
   testKey: 'chicago',
   name: 'Chicago Title Case',
   description:
-    'Rewrites every book title that is not already in Chicago title case, including withdrawn copies. Recalc lists each title that will change, with the current wording and the wording Do It will save. A title is left alone when the Chicago form is already used by another book. Undo puts the previous titles back.',
+    'Rewrites every title that is not already in Chicago title case, including withdrawn copies. Recalc lists each title that will change, with the current wording and the wording Do It will save. A title is left alone when the Chicago form is already used by another title. Undo puts the previous titles back.',
   formatChange: (change) => `${change.before} → ${change.after}`,
   recalc: async (onProgress) => {
     onProgress('Checking every title…')
@@ -407,7 +407,7 @@ export function FreeTextMaintenanceRow() {
       const candidates = await fetchFreeTextCandidateIds(limit)
       const ids = candidates.bookIds ?? []
       if (ids.length === 0) {
-        setMessage('No books to check.')
+        setMessage('No titles to check.')
         setCount(0)
         return
       }
@@ -439,7 +439,7 @@ export function FreeTextMaintenanceRow() {
       setSkipped(left)
       setCount(found.length)
       setMessage(
-        `${found.length} ${found.length === 1 ? 'book gained a free-text link.' : 'books gained a free-text link.'}`,
+        `${found.length} ${found.length === 1 ? 'title gained a free-text link.' : 'titles gained a free-text link.'}`,
       )
     } catch (err) {
       setChanges([...found])
@@ -474,7 +474,7 @@ export function FreeTextMaintenanceRow() {
               disabled={busy}
               className="px-2 py-1 border border-gray-300 rounded-md text-sm bg-white"
               data-test="free-text-limit"
-              aria-label="How many books to search"
+              aria-label="How many titles to search"
             >
               {FREE_TEXT_LIMITS.map((size) => (
                 <option key={size} value={size}>{size}</option>
@@ -496,10 +496,10 @@ export function FreeTextMaintenanceRow() {
         </div>
       </td>
       <td className="px-6 py-4 text-sm text-gray-600">
-        Searches the books that have never been searched, then the ones searched longest ago.
+        Searches the titles that have never been searched, then the ones searched longest ago.
         Blank and temporary titles are skipped. Each search tries the primary title and each
         alternate title. Adds any new links onto the links already stored. Does not replace or
-        remove a link. A finished search is stored before the next book, including a miss.
+        remove a link. A finished search is stored before the next title, including a miss.
       </td>
       <td className="px-6 py-4 text-sm" data-test="maintenance-free-text-results">
         {error ? <ErrorMessage message={error} /> : null}
@@ -530,13 +530,13 @@ export function FreeTextMaintenanceRow() {
                 className="text-sm text-gray-500 break-words"
                 data-test={`maintenance-free-text-skipped-${change.bookId}`}
               >
-                {(change.title || `Book ${change.bookId}`)}: {change.reason}
+                {(change.title || `Title ${change.bookId}`)}: {change.reason}
               </p>
             ))}
           </div>
         ) : null}
         {!error && !progress && changes.length === 0 && skipped.length === 0 && count === null ? (
-          <span className="text-gray-400 text-sm">Choose how many books, then Search.</span>
+          <span className="text-gray-400 text-sm">Choose how many titles, then Search.</span>
         ) : null}
       </td>
     </tr>

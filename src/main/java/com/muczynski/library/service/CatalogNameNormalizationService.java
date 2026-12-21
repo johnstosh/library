@@ -79,7 +79,7 @@ public class CatalogNameNormalizationService {
                         .after(after)
                         .changed(false)
                         .success(false)
-                        .errorMessage("Title \"" + after + "\" is already used by another book")
+                        .errorMessage("Title \"" + after + "\" is already used by another title")
                         .build());
                 continue;
             }
@@ -255,7 +255,7 @@ public class CatalogNameNormalizationService {
                 .bookId(id)
                 .changed(false)
                 .success(false)
-                .errorMessage("Book not found")
+                .errorMessage("Title not found")
                 .build();
     }
 }

@@ -169,7 +169,7 @@ public class MaintenanceController {
 
     /**
      * Merge the two books on one Duplicate Titles row by combining free-text URLs.
-     * Refuses when both books have call numbers. Not a general book merge.
+     * Refuses when both titles have call numbers. Not a general book merge.
      */
     @PostMapping("/duplicate-titles/title-merges")
     @PreAuthorize("hasAuthority('LIBRARIAN')")

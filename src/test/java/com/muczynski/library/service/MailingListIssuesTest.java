@@ -82,7 +82,7 @@ class MailingListIssuesTest {
                 List.of(march, blank, leap, escaped, late), window, BASE);
 
         assertEquals(3, issue.bookCount());
-        assertTrue(issue.text().startsWith("Book | Saint | Feast day"));
+        assertTrue(issue.text().startsWith("Title | Saint | Feast day"));
         assertTrue(issue.text().indexOf("Tom & <Jerry>") < issue.text().indexOf("February 28"));
         assertTrue(issue.text().indexOf("February 28 |  | February 28") < issue.text().indexOf("Leap Saint"));
         assertTrue(issue.text().contains("Tom & <Jerry> | a <note> & more | February 2\n" + BASE + "/books/5"));
@@ -91,7 +91,7 @@ class MailingListIssuesTest {
         assertFalse(issue.text().contains("March Saint"));
         assertFalse(issue.text().contains("no title"));
         assertFalse(issue.text().contains("kept in\nordinary"));
-        assertTrue(issue.html().contains(">Book<"));
+        assertTrue(issue.html().contains(">Title<"));
         assertTrue(issue.html().contains(">Saint<"));
         assertTrue(issue.html().contains(">Feast day<"));
         assertTrue(issue.html().contains("Tom &amp; &lt;Jerry&gt;"));

@@ -27,4 +27,10 @@ public class DatabaseStatsDto {
      * ({@code priceDollars} present and no {@code lookupError}).
      */
     private Long priceCount;
+    /** Catalog titles whose item type is literature, including a null type. */
+    private Long literatureCount;
+    /** Catalog titles whose item type is music. */
+    private Long musicCount;
+    /** Catalog titles whose item type is art. */
+    private Long artCount;
 }

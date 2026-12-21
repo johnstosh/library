@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 public class LoanDto {
     private Long id;
 
-    @NotNull(message = "Book ID is required")
+    @NotNull(message = "Title ID is required")
     private Long bookId;
 
     private String bookTitle;

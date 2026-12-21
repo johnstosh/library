@@ -16,7 +16,7 @@ export function BookFromImageResultsModal({
   isOpen,
   onClose,
   results,
-  title = 'Book from Images Results',
+  title = 'Title from Images Results',
 }: BookFromImageResultsModalProps) {
   const successCount = results.filter((r) => r.success).length
   const failureCount = results.length - successCount
@@ -69,7 +69,7 @@ export function BookFromImageResultsModal({
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   style={{ width: '15%' }}
                 >
-                  Book ID
+                  Title ID
                 </th>
                 <th
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"

@@ -173,7 +173,7 @@ public class LoansUITest {
         page.waitForURL("**/loans/new", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Verify we're on the checkout page
-        assertThat(page.locator("text=Checkout Book")).isVisible();
+        assertThat(page.locator("text=Checkout Title")).isVisible();
 
         // Verify form fields. The borrower name lives in a select option, which is not a visible element.
         assertThat(page.locator("[data-test='loan-book-select']")).isVisible();
@@ -466,7 +466,7 @@ public class LoansUITest {
         page.click("[data-test='loan-view-return']");
 
         // Confirm dialog should appear (inline on page)
-        page.waitForSelector("text=Mark this book as returned?", new Page.WaitForSelectorOptions().setTimeout(10000L));
+        page.waitForSelector("text=Mark this title as returned?", new Page.WaitForSelectorOptions().setTimeout(10000L));
 
         // Click confirm
         page.click("[data-test='confirm-return-loan']");
@@ -548,14 +548,14 @@ public class LoansUITest {
         page.click("[data-test='loan-view-return']");
 
         // Wait for confirm dialog (inline on page)
-        page.waitForSelector("text=Mark this book as returned?", new Page.WaitForSelectorOptions().setTimeout(10000L));
+        page.waitForSelector("text=Mark this title as returned?", new Page.WaitForSelectorOptions().setTimeout(10000L));
 
         // Click cancel
         page.click("[data-test='cancel-return-loan']");
 
         // Confirmation should disappear
         page.waitForTimeout(1000);
-        assertThat(page.locator("text=Mark this book as returned?")).not().isVisible();
+        assertThat(page.locator("text=Mark this title as returned?")).not().isVisible();
 
         // Navigate back to loans page
         page.click("[data-test='back-to-loans']");

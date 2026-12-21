@@ -322,7 +322,7 @@ public class BookService {
 
     @Transactional
     public BookDto updateBook(Long id, BookDto bookDto) {
-        Book book = bookRepository.findById(id).orElseThrow(() -> new LibraryException("Book not found: " + id));
+        Book book = bookRepository.findById(id).orElseThrow(() -> new LibraryException("Title not found: " + id));
         book.setTitle(ensureUniqueTitle(bookDto.getTitle(), id));
         book.setAlternateTitles(com.muczynski.library.domain.BookTitles.normalize(
                 bookDto.getTitle(), bookDto.getAlternateTitles()));
@@ -407,11 +407,11 @@ public class BookService {
     @Transactional
     public void deleteBook(Long id) {
         if (!bookRepository.existsById(id)) {
-            throw new LibraryException("Book not found: " + id);
+            throw new LibraryException("Title not found: " + id);
         }
         long loanCount = loanRepository.countByBookId(id);
         if (loanCount > 0) {
-            throw new LibraryException("Cannot delete book because it is currently checked out with " + loanCount + " loan(s).");
+            throw new LibraryException("Cannot delete title because it is currently checked out with " + loanCount + " loan(s).");
         }
         bookRepository.deleteById(id);
     }
@@ -454,7 +454,7 @@ public class BookService {
     @Transactional
     public BookDto cloneBook(Long id) {
         Book original = bookRepository.findById(id)
-                .orElseThrow(() -> new LibraryException("Book not found: " + id));
+                .orElseThrow(() -> new LibraryException("Title not found: " + id));
 
         // Generate unique title — since the original exists, this naturally produces ", c. 2"
         String newTitle = ensureUniqueTitle(original.getTitle(), null);
@@ -694,7 +694,7 @@ public class BookService {
         PhotoCatalogPrep prep = inNewTransaction(() -> {
             BookDto dto = getBookById(id);
             if (dto == null) {
-                throw new LibraryException("Book not found: " + id);
+                throw new LibraryException("Title not found: " + id);
             }
 
             // No photos: nothing to read. Leave the book exactly as it is (never invent a
@@ -901,7 +901,7 @@ public class BookService {
 
             if (coverImage != null) {
                 try {
-                    Book book = bookRepository.findById(id).orElseThrow(() -> new LibraryException("Book not found: " + id));
+                    Book book = bookRepository.findById(id).orElseThrow(() -> new LibraryException("Title not found: " + id));
                     Photo coverPhoto = new Photo();
                     coverPhoto.setBook(book);
                     coverPhoto.setImage(coverImage.bytes());
@@ -944,7 +944,7 @@ public class BookService {
         PhotoCatalogPrep prep = inNewTransaction(() -> {
             BookDto dto = getBookById(id);
             if (dto == null) {
-                throw new LibraryException("Book not found: " + id);
+                throw new LibraryException("Title not found: " + id);
             }
 
             List<Photo> photos = photoRepository.findByBookIdOrderByPhotoOrder(id);
@@ -1008,7 +1008,7 @@ public class BookService {
         BookDto dto = inNewTransaction(() -> {
             BookDto existing = getBookById(id);
             if (existing == null) {
-                throw new LibraryException("Book not found: " + id);
+                throw new LibraryException("Title not found: " + id);
             }
             return existing;
         });
@@ -1371,7 +1371,7 @@ public class BookService {
             return GenrePrep.early(GenreLookupResultDto.builder()
                     .bookId(bookId)
                     .success(false)
-                    .errorMessage("Book not found")
+                    .errorMessage("Title not found")
                     .build());
         }
 
@@ -1381,7 +1381,7 @@ public class BookService {
                     .bookId(bookId)
                     .title(book.getTitle())
                     .success(false)
-                    .errorMessage("Book has no description - cannot suggest genres")
+                    .errorMessage("Title has no description - cannot suggest genres")
                     .build());
         }
 
@@ -1408,7 +1408,7 @@ public class BookService {
             }
             return GenrePrep.ready(book.getTitle(), bookJson, authorJson);
         } catch (Exception e) {
-            throw new LibraryException("Failed to serialize book for genre lookup: " + e.getMessage(), e);
+            throw new LibraryException("Failed to serialize title for genre lookup: " + e.getMessage(), e);
         }
     }
 
@@ -1434,7 +1434,7 @@ public class BookService {
                     .bookId(bookId)
                     .title(title)
                     .success(false)
-                    .errorMessage("Book not found")
+                    .errorMessage("Title not found")
                     .build();
         }
 
@@ -1535,7 +1535,7 @@ public class BookService {
                 byId.put(bookId, ReadingDifficultyLookupResultDto.builder()
                         .bookId(bookId)
                         .success(false)
-                        .errorMessage("Book not found")
+                        .errorMessage("Title not found")
                         .build());
                 continue;
             }

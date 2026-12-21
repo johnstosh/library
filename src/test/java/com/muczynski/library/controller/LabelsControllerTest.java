@@ -94,7 +94,7 @@ class LabelsControllerTest {
     void testGenerateLabelsPdf_EmptyBookIds() {
         // Arrange
         when(labelsService.generateLabelsPdf(anyList()))
-                .thenThrow(new LibraryException("No books selected for labels"));
+                .thenThrow(new LibraryException("No titles selected for labels"));
 
         // Act & Assert
         given()
@@ -111,7 +111,7 @@ class LabelsControllerTest {
     void testGenerateLabelsPdf_InvalidBookIds() {
         // Arrange
         when(labelsService.generateLabelsPdf(anyList()))
-                .thenThrow(new LibraryException("No books found for the given IDs"));
+                .thenThrow(new LibraryException("No titles found for the given IDs"));
 
         // Act & Assert
         given()

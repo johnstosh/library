@@ -24,7 +24,7 @@ import java.util.List;
 public class BookDto {
     private Long id;
 
-    @NotBlank(message = "Book title is required")
+    @NotBlank(message = "Title is required")
     private String title;
 
     /** {@code music}, {@code literature}, or {@code art}. Null on input means literature. */

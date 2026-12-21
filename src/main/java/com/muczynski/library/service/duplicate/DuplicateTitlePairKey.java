@@ -28,7 +28,7 @@ public record DuplicateTitlePairKey(String titleA, String authorA, String titleB
         String titleB = foldTitle(rawTitleB);
         String authorB = DuplicateTitleService.normalizeAuthor(rawAuthorB);
         if (titleA.isEmpty() || titleB.isEmpty()) {
-            throw new LibraryException("Both books need a title before this pair can be marked.");
+            throw new LibraryException("Both titles need a title before this pair can be marked.");
         }
         if (compare(titleA, authorA, titleB, authorB) > 0) {
             return new DuplicateTitlePairKey(titleB, authorB, titleA, authorA);

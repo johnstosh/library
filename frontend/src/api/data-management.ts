@@ -54,6 +54,12 @@ export interface DatabaseStatsDto {
   favoriteCount: number
   /** Unique books with at least one usable AbeBooks listing. */
   priceCount: number
+  /** Titles whose type is literature, including a missing type. */
+  literatureCount?: number
+  /** Titles whose type is music. */
+  musicCount?: number
+  /** Titles whose type is art. */
+  artCount?: number
 }
 
 // Label count from backend

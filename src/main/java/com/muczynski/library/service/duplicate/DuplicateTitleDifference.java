@@ -44,7 +44,7 @@ public final class DuplicateTitleDifference {
         if (!alternate) {
             return body;
         }
-        return "Compared Book A " + left + " with Book B " + right + ". " + body;
+        return "Compared Title A " + left + " with Title B " + right + ". " + body;
     }
 
     public static String authors(Long authorAId, String nameA, List<String> alternatesA,
@@ -55,10 +55,10 @@ public final class DuplicateTitleDifference {
         List<String> altsA = clean(alternatesA);
         List<String> altsB = clean(alternatesB);
         if (!notBlank(nameA) && !notBlank(nameB) && altsA.isEmpty() && altsB.isEmpty()) {
-            return "Neither book has an author.";
+            return "Neither title has an author.";
         }
         String primary = compareAuthorFields(
-                nameA, nameB, "Book A author name", "Book B author name");
+                nameA, nameB, "Title A author name", "Title B author name");
         if (altsA.isEmpty() && altsB.isEmpty()) {
             return primary;
         }
@@ -66,7 +66,7 @@ public final class DuplicateTitleDifference {
         if (match != null) {
             return primary + " " + match;
         }
-        return primary + " Compared Book A author name with Book B author name.";
+        return primary + " Compared Title A author name with Title B author name.";
     }
 
     static String compareTitles(String left, String right) {
@@ -124,8 +124,8 @@ public final class DuplicateTitleDifference {
 
     private static String bestAlternateMatch(String nameA, List<String> altsA,
                                               String nameB, List<String> altsB) {
-        List<NamedField> left = fields("Book A", nameA, altsA);
-        List<NamedField> right = fields("Book B", nameB, altsB);
+        List<NamedField> left = fields("Title A", nameA, altsA);
+        List<NamedField> right = fields("Title B", nameB, altsB);
         String middle = null;
         for (NamedField a : left) {
             for (NamedField b : right) {

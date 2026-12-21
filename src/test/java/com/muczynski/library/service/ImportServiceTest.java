@@ -54,6 +54,9 @@ class ImportServiceTest {
         when(loanRepository.count()).thenReturn(2L);
         when(favoriteRepository.count()).thenReturn(7L);
         when(bookPriceRepository.countDistinctBooksWithValidPrices()).thenReturn(4L);
+        when(bookRepository.countLiterature()).thenReturn(7L);
+        when(bookRepository.countByItemType(com.muczynski.library.domain.ItemType.MUSIC)).thenReturn(2L);
+        when(bookRepository.countByItemType(com.muczynski.library.domain.ItemType.ART)).thenReturn(1L);
 
         DatabaseStatsDto stats = importService.getDatabaseStats();
 
@@ -64,6 +67,9 @@ class ImportServiceTest {
         assertEquals(2L, stats.getLoanCount());
         assertEquals(7L, stats.getFavoriteCount());
         assertEquals(4L, stats.getPriceCount());
+        assertEquals(7L, stats.getLiteratureCount());
+        assertEquals(2L, stats.getMusicCount());
+        assertEquals(1L, stats.getArtCount());
         verify(bookPriceRepository).countDistinctBooksWithValidPrices();
         verify(bookPriceRepository, never()).count();
         verify(favoriteRepository).count();

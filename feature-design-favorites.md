@@ -61,7 +61,7 @@ Logged-in users see a **Favorites** chip row on Search, Books, and Authors. Each
 - **Authors** count/filter = authors only.
 - Multiple favorite-list chips **OR** together.
 - Favorite lists **AND** with the other filters on the page.
-- Search **Open in Books** copies selected favorite lists onto `/books?favoriteLists=`.
+- Search **Open in Titles** copies selected favorite lists onto `/books?favoriteLists=`.
 - List names are one comma-separated `favoriteLists` value. A name that contains a comma, or that starts with `~`, is written as `~` plus a percent-encoded name so the comma stays inside that name. `Have Read,Saints` stays plain.
 
 ## Data Management

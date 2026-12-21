@@ -299,7 +299,7 @@ class BookControllerTest {
         BulkDeleteResultDto.BulkDeleteFailureDto failure = BulkDeleteResultDto.BulkDeleteFailureDto.builder()
                 .id(2L)
                 .title("Book with Loan")
-                .errorMessage("Cannot delete book because it is currently checked out with 1 loan(s).")
+                .errorMessage("Cannot delete title because it is currently checked out with 1 loan(s).")
                 .build();
         BulkDeleteResultDto result = BulkDeleteResultDto.builder()
                 .deletedCount(2)
@@ -863,8 +863,8 @@ class BookControllerTest {
 
         mockMvc.perform(put("/api/books/1/book-by-photo"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("This book has no photos, so Book from Image has nothing to read."))
-                .andExpect(jsonPath("$.message").value("This book has no photos, so Book from Image has nothing to read."));
+                .andExpect(jsonPath("$.error").value("This title has no photos, so Title from Image has nothing to read."))
+                .andExpect(jsonPath("$.message").value("This title has no photos, so Title from Image has nothing to read."));
     }
 
     @Test
@@ -875,6 +875,6 @@ class BookControllerTest {
 
         mockMvc.perform(put("/api/books/1/book-from-first-photo"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("This book has no photos, so Book from First Photo has nothing to read."));
+                .andExpect(jsonPath("$.error").value("This title has no photos, so Title from First Photo has nothing to read."));
     }
 }

@@ -383,7 +383,7 @@ export function SavingsPage() {
               Compute savings
             </Button>
             <Checkbox
-              label="Show single books in the results"
+              label="Show single titles in the results"
               checked={showSingleBooks}
               onChange={(event) => setShowSingleBooks(event.target.checked)}
               data-test="savings-show-singles"
@@ -407,8 +407,8 @@ export function SavingsPage() {
               tableCount={books.length}
               searchResultsCount={total}
               totalCount={bookCount?.count}
-              singular="book"
-              plural="books"
+              singular="title"
+              plural="titles"
               isLoading={isLoading}
               branchName={firstBranch?.branchName}
               librarySystemName={firstBranch?.librarySystemName}
@@ -441,8 +441,8 @@ export function SavingsPage() {
         <TableSummary
           count={books.length}
           total={total}
-          singular="book"
-          plural="books"
+          singular="title"
+          plural="titles"
           isLoading={isLoading}
         />
       </PageCard>
@@ -458,7 +458,7 @@ function SavingsReportView({ report, showSingleBooks }: { report: SavingsReport;
         <h2 className="text-lg font-semibold text-gray-900">Total savings</h2>
         <p className="mt-1 text-2xl font-semibold" data-test="savings-total">{formatUsd(report.totalSavings)}</p>
         <p className="mt-1 text-sm text-gray-600">
-          Compared with buying each book on its own at the cheapest stored good-or-better total.
+          Compared with buying each title on its own at the cheapest stored good-or-better total.
         </p>
       </PageCard>
       <section>
@@ -482,8 +482,8 @@ function SavingsReportView({ report, showSingleBooks }: { report: SavingsReport;
                 </p>
               </div>
               <p className="mt-1 text-sm text-gray-600">
-                First book {formatUsd(seller.firstShippingDollars)}, then {formatUsd(seller.additionalShippingDollars)} each.
-                {seller.shippingEstimated && ' First-book rates differ, so shipping uses the highest of them and is an estimate.'}
+                First title {formatUsd(seller.firstShippingDollars)}, then {formatUsd(seller.additionalShippingDollars)} each.
+                {seller.shippingEstimated && ' First-title rates differ, so shipping uses the highest of them and is an estimate.'}
                 {seller.storefrontUrl && (
                   <>
                     {' '}

@@ -58,8 +58,8 @@ public class MaintenanceService {
     public IllegalGenresMaintenanceDto countIllegalGenres() {
         Plan plan = buildPlan(bookRepository.findGenreMaintenanceRows());
         String message = plan.books.isEmpty()
-                ? "All genres are clean. No books have illegal or mismatched tags."
-                : plan.books.size() + " book(s) have illegal or mismatched genre tags.";
+                ? "All genres are clean. No titles have illegal or mismatched tags."
+                : plan.books.size() + " title(s) have illegal or mismatched genre tags.";
         return IllegalGenresMaintenanceDto.builder()
                 .booksAffected(plan.books.size())
                 .booksScanned(plan.scanned)
@@ -105,14 +105,14 @@ public class MaintenanceService {
         Long actionId = null;
         if (!written.isEmpty()) {
             actionId = record(CatalogMaintenanceAction.GENRE_CLEANUP,
-                    "Cleaned genres on " + written.size() + (written.size() == 1 ? " book." : " books."),
+                    "Cleaned genres on " + written.size() + (written.size() == 1 ? " title." : " titles."),
                     GenreCleanupSnapshotDto.builder().books(written).build(),
                     null);
         }
 
         long removed = illegalRemoved.get();
         String message = String.format(
-                "Looked at %d books. Updated %d. Corrected %d plural or spelling %s. Removed %d %s that %s not on the standard list.",
+                "Looked at %d titles. Updated %d. Corrected %d plural or spelling %s. Removed %d %s that %s not on the standard list.",
                 plan.scanned, booksUpdated.get(), pluralCorrections.get(),
                 pluralCorrections.get() == 1 ? "variant" : "variants",
                 removed, removed == 1 ? "tag" : "tags", removed == 1 ? "was" : "were");
@@ -168,9 +168,9 @@ public class MaintenanceService {
                     .changes(List.of())
                     .build();
         }
-        String message = "Restored " + restored.size() + (restored.size() == 1 ? " book." : " books.");
+        String message = "Restored " + restored.size() + (restored.size() == 1 ? " title." : " titles.");
         if (skipped > 0) {
-            message += " " + skipped + (skipped == 1 ? " book was" : " books were") + " left alone.";
+            message += " " + skipped + (skipped == 1 ? " title was" : " titles were") + " left alone.";
         }
         Long undoId = record(CatalogMaintenanceAction.UNDO_GENRE_CLEANUP, message,
                 GenreCleanupSnapshotDto.builder().books(restored).build(), actionId);
@@ -223,7 +223,7 @@ public class MaintenanceService {
             if (sameContents(original, cleaned)) {
                 continue;
             }
-            String title = book.title == null || book.title.isBlank() ? "Book " + book.id : book.title;
+            String title = book.title == null || book.title.isBlank() ? "Title " + book.id : book.title;
             books.add(new BookChange(book.id, title, new ArrayList<>(original), cleaned));
             Set<String> seen = new HashSet<>();
             for (String tag : original) {

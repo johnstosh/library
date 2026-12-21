@@ -105,7 +105,7 @@ describe('collectJsonImportChunks', () => {
 
   it('splits books by byte budget into multiple POSTs', async () => {
     const books = Array.from({ length: 10 }, (_, i) => ({
-      title: `Book ${i} with enough padding ______________________________`,
+      title: `Title ${i} with enough padding ______________________________`,
       libraryName: 'Lib',
       authorName: 'Auth',
     }))
@@ -208,7 +208,7 @@ describe('collectJsonImportChunks', () => {
     // Need fileSize/33 > 64KiB => fileSize > 2112KiB so the /33 budget (not the floor) applies
     const pad = 'x'.repeat(2000)
     const books = Array.from({ length: 1500 }, (_, i) => ({
-      title: `Book ${i} ${pad}`,
+      title: `Title ${i} ${pad}`,
       libraryName: 'Lib',
       authorName: 'Auth',
     }))

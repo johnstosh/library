@@ -116,10 +116,10 @@ describe('SavingsPage', () => {
     expect(screen.queryByTestId('filter-library-lookup-error')).not.toBeInTheDocument()
     expect(screen.getByTestId('filter-with-prices')).toBeInTheDocument()
     expect(screen.getByTestId('book-label-filters')).toBeInTheDocument()
-    expect(screen.getByTestId('table-count')).toHaveTextContent('2 books in this table')
-    expect(screen.getByTestId('search-results-count')).toHaveTextContent('5 books in the search results')
-    expect(screen.getByTestId('database-count')).toHaveTextContent('12 books in the Sacred Heart Library System')
-    expect(screen.getByText('Showing 2 of 5 books')).toBeInTheDocument()
+    expect(screen.getByTestId('table-count')).toHaveTextContent('2 titles in this table')
+    expect(screen.getByTestId('search-results-count')).toHaveTextContent('5 titles in the search results')
+    expect(screen.getByTestId('database-count')).toHaveTextContent('12 titles in the Sacred Heart Library System')
+    expect(screen.getByText('Showing 2 of 5 titles')).toBeInTheDocument()
 
     fireEvent.click(screen.getByTestId('savings-load-more'))
     expect(catalog.loadMore).toHaveBeenCalledTimes(1)
@@ -167,7 +167,7 @@ describe('SavingsPage', () => {
 
     const showSingles = screen.getByTestId('savings-show-singles')
     expect(showSingles).not.toBeChecked()
-    expect(screen.getByText('Show single books in the results')).toBeInTheDocument()
+    expect(screen.getByText('Show single titles in the results')).toBeInTheDocument()
 
     fireEvent.click(screen.getByTestId('select-checkbox-1'))
     fireEvent.click(screen.getByTestId('savings-compute'))

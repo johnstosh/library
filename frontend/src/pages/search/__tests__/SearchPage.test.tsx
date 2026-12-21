@@ -124,7 +124,7 @@ describe('SearchPage header', () => {
   it('tells patrons they can search by name or browse with filters', () => {
     renderSearch('/search')
 
-    const description = screen.getByText(/Search for books and authors by title or name/)
+    const description = screen.getByText(/Search for titles and authors by title or name/)
     expect(description).toHaveTextContent('Use the filters to browse.')
     expect(description.querySelector('br')).toBeInTheDocument()
   })
@@ -225,7 +225,7 @@ describe('SearchPage No genres', () => {
 })
 
 describe('SearchPage librarian controls', () => {
-  it('renders Open in Books below the search row, not in the same flex container as the input', () => {
+  it('renders Open in Titles below the search row, not in the same flex container as the input', () => {
     librarianState.current = true
     renderSearch('/search')
 
@@ -235,7 +235,7 @@ describe('SearchPage librarian controls', () => {
     const searchControls = screen.getByTestId('search-controls')
     const form = searchInput.closest('form')
 
-    expect(openInBooks).toHaveTextContent('Open in Books')
+    expect(openInBooks).toHaveTextContent('Open in Titles')
     expect(searchControls).toContainElement(searchInput)
     expect(searchControls).toContainElement(searchButton)
     expect(searchControls).not.toContainElement(openInBooks)

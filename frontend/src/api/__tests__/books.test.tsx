@@ -185,7 +185,7 @@ describe('useBulkBookFromImage', () => {
     queryClient.setQueryData(queryKeys.books.detail(1), originalBook)
     queryClient.setQueryData(queryKeys.books.detail(2), { ...originalBook, id: 2 })
 
-    const noPhotos = 'This book has no photos, so Book from Image has nothing to read.'
+    const noPhotos = 'This title has no photos, so Title from Image has nothing to read.'
     const outOfCredits =
       'Grok is out of credits. Add credits or raise the spending limit at console.x.ai, then try again.'
     // Book 1: job runs, then fails with 400 (no photos). Book 2: job fails at once with 402.

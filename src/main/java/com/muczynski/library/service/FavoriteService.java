@@ -283,7 +283,7 @@ public class FavoriteService {
 
     private void requireBookExists(Long itemId) {
         if (itemId == null || !bookRepository.existsById(itemId)) {
-            throw new ResourceNotFoundException("Book", itemId);
+            throw new ResourceNotFoundException("Title", itemId);
         }
     }
 

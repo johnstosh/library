@@ -77,7 +77,7 @@ export function AuthorTable({
     },
     {
       key: 'bookCount',
-      header: 'Books',
+      header: 'Titles',
       accessor: (author) => (
         <StatusBadge tone="neutral">{author.bookCount || 0}</StatusBadge>
       ),
@@ -121,7 +121,7 @@ export function AuthorTable({
             <IconButton
               to={`/authors/${author.id}`}
               icon={<BooksIcon />}
-              label="See Books"
+              label="See Titles"
               tone="info"
               onClick={(e) => e.stopPropagation()}
               data-test={`see-books-${author.id}`}

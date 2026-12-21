@@ -26,10 +26,10 @@ export function BookEditPage() {
   if (!book) {
     return (
       <EntityNotFound
-        title="Book Not Found"
-        entityLabel="book"
+        title="Title Not Found"
+        entityLabel="title"
         onBack={() => navigate('/books')}
-        backLabel="Return to Books"
+        backLabel="Return to Titles"
       />
     )
   }
@@ -37,7 +37,7 @@ export function BookEditPage() {
   return (
     <div className="max-w-4xl mx-auto">
       <BookFormPage
-        title="Edit Book"
+        title="Edit Title"
         book={book}
         onSuccess={handleSuccess}
         onCancel={handleCancel}

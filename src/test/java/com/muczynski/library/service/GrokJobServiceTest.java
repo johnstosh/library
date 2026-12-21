@@ -140,7 +140,7 @@ class GrokJobServiceTest {
 
         GrokJobDto noPhotosDone = awaitFinished(noPhotos.getJobId());
         assertEquals(400, noPhotosDone.getHttpStatus());
-        assertEquals("This book has no photos, so Book from Image has nothing to read.", noPhotosDone.getError());
+        assertEquals("This title has no photos, so Title from Image has nothing to read.", noPhotosDone.getError());
 
         GrokJobDto otherDone = awaitFinished(other.getJobId());
         assertEquals(500, otherDone.getHttpStatus());

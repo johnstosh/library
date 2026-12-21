@@ -48,12 +48,15 @@ Returns database statistics with total counts for each entity type.
 
 **Response:** DatabaseStatsDto containing:
 - `branchCount` - Total number of branches
-- `bookCount` - Total number of books
+- `bookCount` - Total number of titles
 - `authorCount` - Total number of authors
 - `userCount` - Total number of users
 - `loanCount` - Total number of loans
 - `favoriteCount` - Total number of favorite-list membership rows
-- `priceCount` - Unique books with at least one usable AbeBooks listing (`priceDollars` present and no `lookupError`). Failed lookups (no matching listing, timeout, rate limit, other errors) are excluded. Multiple valid rows for the same book count as one.
+- `priceCount` - Unique titles with at least one usable AbeBooks listing (`priceDollars` present and no `lookupError`). Failed lookups (no matching listing, timeout, rate limit, other errors) are excluded. Multiple valid rows for the same title count as one.
+- `literatureCount` - Titles whose type is literature. A null type counts as literature.
+- `musicCount` - Titles whose type is music.
+- `artCount` - Titles whose type is art.
 
 **Example Response:**
 ```json
@@ -64,7 +67,10 @@ Returns database statistics with total counts for each entity type.
   "userCount": 25,
   "loanCount": 50,
   "favoriteCount": 18,
-  "priceCount": 12
+  "priceCount": 12,
+  "literatureCount": 280,
+  "musicCount": 15,
+  "artCount": 5
 }
 ```
 
@@ -83,7 +89,7 @@ Returns favorite-list membership counts for the Data Management **Favorites Stat
 ---
 
 ### GET /api/import/availability-stats
-Returns named book-count statistics for the Data Management Books Availability section.
+Returns named book-count statistics for the Data Management Titles Availability section.
 
 **Authentication:** Librarian only
 

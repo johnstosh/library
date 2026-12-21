@@ -27,7 +27,7 @@ describe('paper-books background', () => {
     expect(svg).not.toContain('width="17" height="28"')
   })
 
-  it('sometimes uses the Open in Books stacked-books outline', () => {
+  it('sometimes uses the Open in Titles stacked-books outline', () => {
     expect(svg).toContain('id="books"')
     expect(svg).toContain(booksPath)
     expect(svg).toContain('href="#books"')

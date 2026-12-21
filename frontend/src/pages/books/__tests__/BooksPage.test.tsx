@@ -205,7 +205,7 @@ describe('BooksPage Pricing filters', () => {
     renderBooksPage('/books?mostRecent=false')
     expect(screen.getByTestId('book-price-filters')).toHaveTextContent('Pricing')
     expect(screen.getByTestId('filter-with-prices')).toBeInTheDocument()
-    expect(screen.getByTestId('filter-no-prices')).toHaveTextContent('Books without Pricing')
+    expect(screen.getByTestId('filter-no-prices')).toHaveTextContent('Titles without Pricing')
     expect(screen.getByTestId('filter-lookup-errors')).toHaveTextContent('Lookup Errors')
     expect(screen.getByTestId('filter-price-older')).toBeInTheDocument()
     expect(screen.getByTestId('filter-library-checked-older')).toBeInTheDocument()
@@ -364,7 +364,7 @@ describe('BooksPage binding filter', () => {
     expect(screen.queryByTestId('book-row-2')).not.toBeInTheDocument()
   })
 
-  it('keeps Unknown books when Unknown is selected', () => {
+  it('keeps Unknown titles when Unknown is selected', () => {
     renderBooksPage('/books?binding=UNKNOWN')
     expect(screen.queryByTestId('book-row-1')).not.toBeInTheDocument()
     expect(screen.getByTestId('book-row-2')).toBeInTheDocument()

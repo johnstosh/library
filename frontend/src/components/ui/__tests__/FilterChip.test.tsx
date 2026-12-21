@@ -11,7 +11,7 @@ describe('FilterChip', () => {
         label="In-library materials"
         active={false}
         onClick={onClick}
-        tooltip="Only books with a Library of Congress call number"
+        tooltip="Only titles with a Library of Congress call number"
         dataTest="filter-in-library"
       />,
     )
@@ -29,7 +29,7 @@ describe('FilterChip', () => {
         label="Without LOC"
         active={false}
         onClick={() => {}}
-        tooltip="Only books without a Library of Congress call number"
+        tooltip="Only titles without a Library of Congress call number"
         dataTest="filter-without-loc"
       />,
     )
@@ -40,7 +40,7 @@ describe('FilterChip', () => {
 
     const tooltip = screen.getByTestId('filter-without-loc-tooltip')
     expect(tooltip).toBeInTheDocument()
-    expect(tooltip).toHaveTextContent('Only books without a Library of Congress call number')
+    expect(tooltip).toHaveTextContent('Only titles without a Library of Congress call number')
     expect(screen.getByTestId('filter-without-loc-info')).toHaveAttribute('aria-expanded', 'true')
   })
 

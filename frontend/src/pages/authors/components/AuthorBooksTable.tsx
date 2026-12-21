@@ -88,7 +88,7 @@ export function AuthorBooksTable({ books, isLoading = false }: AuthorBooksTableP
           </>
         )}
         isLoading={isLoading}
-        emptyMessage="No books found for this author."
+        emptyMessage="No titles found for this author."
       />
     </div>
   )

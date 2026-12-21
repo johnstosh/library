@@ -358,7 +358,7 @@ describe('pricesPathFromFilters', () => {
     ).toBe('/prices?lookupErrors=true')
   })
 
-  it('copies Books with Pricing onto /prices', () => {
+  it('copies Titles with Pricing onto /prices', () => {
     expect(
       pricesPathFromFilters({
         chips: chips({ withPrices: true }),

@@ -520,7 +520,7 @@ public class PhotoExportService {
             if (description.length() > 0) {
                 description.append(" - ");
             }
-            description.append("Book: ").append(photo.getBook().getTitle());
+            description.append("Title: ").append(photo.getBook().getTitle());
             if (photo.getBook().getAuthor() != null) {
                 description.append(" by ").append(photo.getBook().getAuthor().getName());
             }
@@ -813,7 +813,7 @@ public class PhotoExportService {
 
         // Log photo details for debugging
         String bookInfo = photo.getBook() != null
-            ? String.format("Book ID: %d, Title: '%s'", photo.getBook().getId(), photo.getBook().getTitle())
+            ? String.format("Title ID: %d, Title: '%s'", photo.getBook().getId(), photo.getBook().getTitle())
             : "No book";
         String authorInfo = photo.getAuthor() != null
             ? String.format("Author ID: %d, Name: '%s'", photo.getAuthor().getId(), photo.getAuthor().getName())

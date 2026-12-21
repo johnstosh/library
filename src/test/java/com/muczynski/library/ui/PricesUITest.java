@@ -97,9 +97,9 @@ public class PricesUITest {
         assertThat(page.locator("[data-test='book-price-filters']")).containsText("Pricing");
         assertThat(page.locator("[data-test='prices-max-total']")).isVisible();
         assertThat(page.locator("[data-test='filter-with-prices']")).isVisible();
-        assertThat(page.locator("[data-test='filter-with-prices']")).containsText("Books with Pricing");
+        assertThat(page.locator("[data-test='filter-with-prices']")).containsText("Titles with Pricing");
         assertThat(page.locator("[data-test='filter-no-prices']")).isVisible();
-        assertThat(page.locator("[data-test='filter-no-prices']")).containsText("Books without Pricing");
+        assertThat(page.locator("[data-test='filter-no-prices']")).containsText("Titles without Pricing");
         assertThat(page.locator("[data-test='filter-price-older']")).isVisible();
         assertThat(page.locator("[data-test='filter-library-checked-older']")).isVisible();
         assertThat(page.locator("[data-test='filter-library-checked-older-days']")).isVisible();
@@ -113,7 +113,7 @@ public class PricesUITest {
         assertThat(page.locator("[data-test='desire-to-purchase-filters']")).containsText("Desire to Purchase");
         assertThat(page.locator("[data-test='desire-to-purchase-filter-unset']")).containsText("Unset");
         assertThat(page.locator("[data-test='open-in-books']")).isVisible();
-        assertThat(page.locator("[data-test='open-in-books']")).containsText("Open in Books");
+        assertThat(page.locator("[data-test='open-in-books']")).containsText("Open in Titles");
         assertThat(page.locator("[data-test='open-in-books']")).hasAttribute("href",
                 java.util.regex.Pattern.compile(".*/books.*"));
         assertThat(page.locator("[data-test='prices-search-button']")).containsText("Search");
@@ -173,7 +173,7 @@ public class PricesUITest {
         page.click("[data-test='open-in-books']");
         page.waitForURL("**/books**", new Page.WaitForURLOptions().setTimeout(10000L));
         assertThat(page).hasURL(java.util.regex.Pattern.compile(".*[?&]q=Initial.*"));
-        assertThat(page.locator("h1")).containsText("Books");
+        assertThat(page.locator("h1")).containsText("Titles");
         assertThat(page.locator("[data-test='books-title-filter']")).hasValue("Initial");
     }
 

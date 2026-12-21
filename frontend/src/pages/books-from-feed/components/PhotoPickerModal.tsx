@@ -328,7 +328,7 @@ export function PhotoPickerModal({ isOpen, onClose, onSuccess }: PhotoPickerModa
         {step === 'idle' && !error && (
           <div className="text-center py-8">
             <p className="text-gray-600 mb-4">
-              Click the button below to open Google Photos Picker and select book cover images.
+              Click the button below to open Google Photos Picker and select cover images.
             </p>
             <p className="text-sm text-gray-500">
               You can select multiple photos at once. The picker will open in a popup window.

@@ -15,7 +15,7 @@ const subscriptions = vi.hoisted(() => ({
     },
     {
       list: 'READ_ALOUD_BOOKS',
-      displayName: 'Read-aloud Books',
+      displayName: 'Read-aloud Titles',
       frequency: 'WEEKLY',
     },
   ] as MailingListSubscription[],
@@ -50,7 +50,7 @@ describe('MailingListsPage', () => {
     unsubscribe.mockReset()
     subscriptions.rows = [
       { list: 'ADULT_FICTION', displayName: 'Adult Fiction', frequency: 'MONTHLY' },
-      { list: 'READ_ALOUD_BOOKS', displayName: 'Read-aloud Books', frequency: 'WEEKLY' },
+      { list: 'READ_ALOUD_BOOKS', displayName: 'Read-aloud Titles', frequency: 'WEEKLY' },
     ]
     unsubscribe.mockImplementation(async (list: MailingListSubscription['list']) => {
       const row = subscriptions.rows.find((item) => item.list === list)

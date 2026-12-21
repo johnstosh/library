@@ -46,7 +46,7 @@ export function PriceTable({ prices, isLoading }: PriceTableProps) {
   const columns: Column<BookPriceDto>[] = [
     {
       key: 'bookTitle',
-      header: 'Book',
+      header: 'Title',
       accessor: (price) => (
         <div className="break-words">
           <EntityLink
@@ -54,7 +54,7 @@ export function PriceTable({ prices, isLoading }: PriceTableProps) {
             className="font-medium"
             data-test={`price-book-${price.id}`}
           >
-            {price.bookTitle ?? 'Unknown book'}
+            {price.bookTitle ?? 'Unknown title'}
           </EntityLink>
           {price.author && <div className="text-sm text-gray-500">{price.author}</div>}
         </div>

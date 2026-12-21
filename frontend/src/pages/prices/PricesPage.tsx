@@ -313,14 +313,14 @@ export function PricesPage() {
             leftIcon={<PiBooks />}
             data-test="open-in-books"
           >
-            Open in Books
+            Open in Titles
           </Button>
           <Button
             variant="outline"
             to="/sellers?multiBook=1"
             data-test="find-multi-book-discounts"
           >
-            Multi-book discounts
+            Multi-title discounts
           </Button>
           <BookFilters
             chips={chips}
@@ -427,8 +427,8 @@ export function PricesPage() {
               tableCount={displayedBookCount}
               searchResultsCount={searchResultsCount}
               totalCount={bookCount?.count}
-              singular="book"
-              plural="books"
+              singular="title"
+              plural="titles"
               isLoading={isLoading}
               branchName={firstBranch?.branchName}
               librarySystemName={firstBranch?.librarySystemName}
@@ -456,8 +456,8 @@ export function PricesPage() {
         <TableSummary
           count={matchingBookIdsList.length}
           total={searchResultsCount}
-          singular="book"
-          plural="books"
+          singular="title"
+          plural="titles"
           isLoading={isLoading}
         />
         <PriceStatisticsSummary stats={priceStatistics} isLoading={isLoading} />

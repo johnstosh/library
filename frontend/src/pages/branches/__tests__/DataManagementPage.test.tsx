@@ -73,7 +73,7 @@ const {
     booksScanned: 2,
     changeCount: 1,
     changes: [{ bookId: 7, title: 'the hobbit', before: 'the hobbit', after: 'The Hobbit' }],
-    skipped: [{ bookId: 8, title: 'the silmarillion', before: 'the silmarillion', after: 'The Silmarillion', reason: 'Chicago form "The Silmarillion" is already used by another book' }],
+    skipped: [{ bookId: 8, title: 'the silmarillion', before: 'the silmarillion', after: 'The Silmarillion', reason: 'Chicago form "The Silmarillion" is already used by another title' }],
     message: '1 title will change. 1 title was left alone because the Chicago form is already used.',
   }),
   applyChicago: vi.fn().mockResolvedValue({
@@ -156,7 +156,7 @@ const {
     changeCount: 1,
     changes: [{ bookId: 9, title: 'The Hobbit', before: 'https://a.example/old', after: 'https://a.example/old https://b.example/new', added: 'https://b.example/new' }],
     skipped: [],
-    message: '1 book gained a free-text link.',
+    message: '1 title gained a free-text link.',
   }),
 }))
 
@@ -176,6 +176,9 @@ vi.mock('@/api/data-management', () => ({
       loanCount: 2,
       favoriteCount: 7,
       priceCount: 4,
+      literatureCount: 6,
+      musicCount: 3,
+      artCount: 1,
     },
   }),
   usePhotoExportStats: () => ({
@@ -224,7 +227,7 @@ vi.mock('@/api/data-management', () => ({
   useRecalcIllegalGenres: () => ({
     mutateAsync: vi.fn().mockResolvedValue({
       booksAffected: 3,
-      message: '3 book(s) have illegal or mismatched genre tags.',
+      message: '3 title(s) have illegal or mismatched genre tags.',
       changes: [
         { kind: 'DROP', summary: '4 titles drop not-a-genre' },
         { kind: 'CHANGE', summary: 'The Hobbit and The Silmarillion get children changed to childrens' },
@@ -350,7 +353,7 @@ function renderPage() {
   )
 }
 
-describe('DataManagementPage Books Availability', () => {
+describe('DataManagementPage Titles Availability', () => {
   it('uses a single column on phone and does not truncate in-library labels', () => {
     renderPage()
 
@@ -373,7 +376,7 @@ describe('DataManagementPage Favorites Statistics', () => {
 
     expect(screen.getByTestId('favorite-stats-section')).toHaveTextContent('Favorites Statistics')
     expect(screen.getByTestId('favorite-stat-Have Read')).toHaveTextContent('Have Read')
-    expect(screen.getByTestId('favorite-stat-books-Have Read')).toHaveTextContent('4 books')
+    expect(screen.getByTestId('favorite-stat-books-Have Read')).toHaveTextContent('4 titles')
     expect(screen.getByTestId('favorite-stat-authors-Have Read')).toHaveTextContent('1 authors')
   })
 })
@@ -390,6 +393,12 @@ describe('DataManagementPage database statistics', () => {
     expect(favorites).toHaveTextContent('Favorites')
     expect(prices).toHaveTextContent('4')
     expect(prices).toHaveTextContent('Prices')
+    expect(screen.getByTestId('stat-literature')).toHaveTextContent('6')
+    expect(screen.getByTestId('stat-literature')).toHaveTextContent('Literature')
+    expect(screen.getByTestId('stat-music')).toHaveTextContent('3')
+    expect(screen.getByTestId('stat-music')).toHaveTextContent('Music')
+    expect(screen.getByTestId('stat-art')).toHaveTextContent('1')
+    expect(screen.getByTestId('stat-art')).toHaveTextContent('Art')
 
     expect(loans.compareDocumentPosition(favorites) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(favorites.compareDocumentPosition(prices) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -440,7 +449,7 @@ describe('DataManagementPage Maintenance Section (Issue #347 / #366)', () => {
     fireEvent.click(screen.getByTestId('recalc-illegal-genres'))
 
     const success = await screen.findByTestId('maintenance-illegal-genres-success')
-    expect(success).toHaveTextContent('3 book(s) have illegal or mismatched genre tags.')
+    expect(success).toHaveTextContent('3 title(s) have illegal or mismatched genre tags.')
     expect(success.querySelector('svg')).toBeNull()
     const results = screen.getByTestId('maintenance-illegal-genres-results')
     expect(results.textContent?.match(/Looked at/g) ?? []).toHaveLength(0)
@@ -516,7 +525,7 @@ describe('DataManagementPage Duplicate catalog entries (Issue #351)', () => {
     renderPage()
 
     expect(screen.getByTestId('duplicate-titles-section')).toHaveTextContent('Duplicate Titles')
-    expect(screen.getByTestId('duplicate-titles-section')).toHaveTextContent('Withdrawn books are left out')
+    expect(screen.getByTestId('duplicate-titles-section')).toHaveTextContent('Withdrawn titles are left out')
     expect(screen.getByTestId('find-duplicate-titles')).toHaveTextContent('Find')
     expect(screen.getByText(/Click Find to scan the catalog for near-duplicate titles/)).toBeInTheDocument()
   })

@@ -14,7 +14,7 @@ public enum MailingListTopic {
     LIVES_OF_MEN_SAINTS("Lives of Men Saints"),
     LIVES_OF_WOMEN_SAINTS("Lives of Women Saints"),
     CHILDRENS_FICTION("Childrens Fiction"),
-    READ_ALOUD_BOOKS("Read-aloud Books"),
+    READ_ALOUD_BOOKS("Read-aloud Titles"),
     NEW_CATALOG_ENTRIES("New Catalog Entries"),
     ADULT_FICTION("Adult Fiction");
 

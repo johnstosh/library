@@ -60,7 +60,7 @@ export function useLookupBulkFreeTextWithProgress(
         } catch (error) {
           results.push({
             bookId,
-            bookTitle: `Book ${bookId}`,
+            bookTitle: `Title ${bookId}`,
             success: false,
             errorMessage: error instanceof Error ? error.message : 'Unknown error',
             providersSearched: [],

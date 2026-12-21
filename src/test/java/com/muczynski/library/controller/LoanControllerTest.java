@@ -96,7 +96,7 @@ class LoanControllerTest {
 
     @Test
     void testGetTitleLoaned_NotFound() throws Exception {
-        when(loanService.getTitleLoaned(999L)).thenThrow(new ResourceNotFoundException("Book", 999L));
+        when(loanService.getTitleLoaned(999L)).thenThrow(new ResourceNotFoundException("Title", 999L));
 
         mockMvc.perform(get("/api/loans/title-loaned").param("bookId", "999"))
                 .andExpect(status().isNotFound());

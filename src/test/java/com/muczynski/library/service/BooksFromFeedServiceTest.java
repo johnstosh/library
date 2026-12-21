@@ -161,7 +161,7 @@ class BooksFromFeedServiceTest {
         assertEquals(false, result.get("success"));
         assertEquals(999L, result.get("bookId"));
         String error = (String) result.get("error");
-        assertTrue(error.contains("Book not found"));
+        assertTrue(error.contains("Title not found"));
     }
 
     @Test

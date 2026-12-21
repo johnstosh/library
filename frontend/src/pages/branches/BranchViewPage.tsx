@@ -105,7 +105,7 @@ export function BranchViewPage() {
               {stats && (
                 <>
                   <div>
-                    <p className="text-sm font-medium text-gray-500">Total Books</p>
+                    <p className="text-sm font-medium text-gray-500">Total Titles</p>
                     <p className="text-gray-900">{stats.bookCount.toLocaleString()}</p>
                   </div>
                   <div>

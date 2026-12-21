@@ -605,7 +605,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
       setShowDeleteConfirm(false)
       navigate('/books')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete book')
+      setError(err instanceof Error ? err.message : 'Failed to delete title')
       setShowDeleteConfirm(false)
     }
   }
@@ -618,7 +618,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
 
     try {
       const cloned = await cloneBook.mutateAsync(book.id)
-      setSuccessMessage('Book cloned successfully')
+      setSuccessMessage('Title cloned successfully')
       // Navigate to the cloned book's edit page
       navigate(`/books/${cloned.id}/edit`)
     } catch (err) {
@@ -736,9 +736,9 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
         desireToPurchase: formData.desireToPurchase,
       })
       setHasUnsavedChanges(true)
-      setSuccessMessage('Book metadata extracted from image')
+      setSuccessMessage('Title metadata extracted from image')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to extract book from image')
+      setError(err instanceof Error ? err.message : 'Failed to extract title from image')
     }
   }
 
@@ -791,9 +791,9 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
         desireToPurchase: formData.desireToPurchase,
       })
       setHasUnsavedChanges(true)
-      setSuccessMessage('Book metadata extracted from first photo')
+      setSuccessMessage('Title metadata extracted from first photo')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to extract book from first photo')
+      setError(err instanceof Error ? err.message : 'Failed to extract title from first photo')
     }
   }
 
@@ -826,7 +826,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
     setSuccessMessage('')
 
     if (!formData.title) {
-      setError('Title is required to generate book metadata')
+      setError('Title is required to generate title metadata')
       return
     }
 
@@ -878,9 +878,9 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
         desireToPurchase: formData.desireToPurchase,
       })
       setHasUnsavedChanges(true)
-      setSuccessMessage('Book metadata generated from title and author')
+      setSuccessMessage('Title metadata generated from title and author')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to generate book metadata')
+      setError(err instanceof Error ? err.message : 'Failed to generate title metadata')
     }
   }
 
@@ -1161,7 +1161,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
               leftIcon={<PiCamera />}
               data-test="book-operation-book-from-first-photo"
             >
-              Book from First Photo
+              Title from First Photo
             </Button>
             <Button
               type="button"
@@ -1173,7 +1173,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
               leftIcon={<PiCamera />}
               data-test="book-operation-book-from-all-photos"
             >
-              Book from Images
+              Title from Images
             </Button>
             <Button
               type="button"
@@ -1197,7 +1197,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
               leftIcon={<AiIcon />}
               data-test="book-operation-book-from-title-author"
             >
-              Book from Title & Author
+              Title from Title & Author
             </Button>
             <Button
               type="button"
@@ -2183,7 +2183,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
             value={formData.statusReason}
             onChange={(e) => handleFieldChange('statusReason', e.target.value)}
             rows={2}
-            placeholder="Optional reason for status (e.g., why book is withdrawn)"
+            placeholder="Optional reason for status (e.g., why the title is withdrawn)"
             data-test="book-status-reason"
           />
 
@@ -2239,8 +2239,8 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}
         onConfirm={handleDelete}
-        title="Delete Book"
-        message="Are you sure you want to delete this book? This action cannot be undone."
+        title="Delete Title"
+        message="Are you sure you want to delete this title? This action cannot be undone."
         confirmText="Delete"
         variant="danger"
         isLoading={deleteBook.isPending}

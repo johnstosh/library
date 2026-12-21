@@ -94,7 +94,7 @@ public class CatalogToolMaintenanceService {
                         .title(before)
                         .before(before)
                         .after(after)
-                        .reason("Chicago form \"" + after + "\" is already used by another book")
+                        .reason("Chicago form \"" + after + "\" is already used by another title")
                         .build());
                 continue;
             }
@@ -132,7 +132,7 @@ public class CatalogToolMaintenanceService {
     @Transactional(readOnly = true)
     public CatalogToolCandidatesDto freeTextCandidateIds(int limit) {
         if (!FREE_TEXT_LIMITS.contains(limit)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search 100, 200, 400, or 800 books.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search 100, 200, 400, or 800 titles.");
         }
         List<Long> ids = new ArrayList<>();
         for (BookRepository.FreeTextCandidateRow row : bookRepository.findFreeTextCandidates()) {
@@ -152,10 +152,10 @@ public class CatalogToolMaintenanceService {
     public CatalogToolPreviewDto previewGrokipedia(List<Long> bookIds) {
         List<Long> ids = distinctIds(bookIds);
         if (ids.isEmpty()) {
-            return preview(0, List.of(), List.of(), "No books in this batch.");
+            return preview(0, List.of(), List.of(), "No titles in this batch.");
         }
         if (ids.size() > GROKIPEDIA_BATCH_LIMIT) {
-            return errorPreview("Preview at most " + GROKIPEDIA_BATCH_LIMIT + " books at a time.");
+            return errorPreview("Preview at most " + GROKIPEDIA_BATCH_LIMIT + " titles at a time.");
         }
         List<CatalogToolChangeDto> changes = new ArrayList<>();
         List<CatalogToolChangeDto> skipped = new ArrayList<>();
@@ -217,10 +217,10 @@ public class CatalogToolMaintenanceService {
     public CatalogToolPreviewDto searchFreeText(List<Long> bookIds) {
         List<Long> ids = distinctIds(bookIds);
         if (ids.isEmpty()) {
-            return preview(0, List.of(), List.of(), "No books in this batch.");
+            return preview(0, List.of(), List.of(), "No titles in this batch.");
         }
         if (ids.size() > FREE_TEXT_BATCH_LIMIT) {
-            return errorPreview("Search at most " + FREE_TEXT_BATCH_LIMIT + " books at a time.");
+            return errorPreview("Search at most " + FREE_TEXT_BATCH_LIMIT + " titles at a time.");
         }
         Map<Long, BookRepository.FreeTextSearchRow> rows = new LinkedHashMap<>();
         for (BookRepository.FreeTextSearchRow row : bookRepository.findFreeTextSearchRows(ids)) {
@@ -347,7 +347,7 @@ public class CatalogToolMaintenanceService {
                 continue;
             }
             if (claimed.contains(after) || bookRepository.existsByTitleAndIdNot(after, book.getId())) {
-                skipped.add(skip(book, "Chicago form \"" + after + "\" is already used by another book"));
+                skipped.add(skip(book, "Chicago form \"" + after + "\" is already used by another title"));
                 continue;
             }
             book.setTitle(after);
@@ -467,7 +467,7 @@ public class CatalogToolMaintenanceService {
                         return "Previous title was blank";
                     }
                     if (bookRepository.existsByTitleAndIdNot(previous, book.getId())) {
-                        return "Previous title \"" + previous + "\" is already used by another book";
+                        return "Previous title \"" + previous + "\" is already used by another title";
                     }
                     book.setTitle(previous);
                     bookRepository.saveAndFlush(book);
@@ -875,7 +875,7 @@ public class CatalogToolMaintenanceService {
     private static CatalogToolChangeDto missing(Long bookId) {
         return CatalogToolChangeDto.builder()
                 .bookId(bookId)
-                .reason("Book not found")
+                .reason("Title not found")
                 .build();
     }
 
@@ -922,7 +922,7 @@ public class CatalogToolMaintenanceService {
             message = message.substring(0, message.length() - 2) + ".";
         }
         if (skipped > 0) {
-            message += " " + skipped + (skipped == 1 ? " book was" : " books were") + " left alone.";
+            message += " " + skipped + (skipped == 1 ? " title was" : " titles were") + " left alone.";
         }
         return message;
     }

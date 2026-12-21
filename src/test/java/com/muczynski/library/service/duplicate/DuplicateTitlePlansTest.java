@@ -71,7 +71,7 @@ class DuplicateTitlePlansTest {
         assertEquals("Confession, c. 2", plan.rightTitle());
         assertNull(plan.rightAlternate());
         assertFalse(plan.summary().contains("alternate titles are set"));
-        assertTrue(plan.summary().contains("does not delete either book"));
+        assertTrue(plan.summary().contains("does not delete either title"));
         assertTrue(plan.summary().contains("BR65"));
         assertTrue(plan.summary().contains("BR65.A"));
     }
@@ -89,7 +89,7 @@ class DuplicateTitlePlansTest {
         assertEquals(List.of("Confessions"), plan.keeperAlternate());
         assertTrue(plan.summary().contains("\"Confessions\""));
         assertTrue(plan.keeperElectronic());
-        assertTrue(plan.summary().contains("Call number \"BR65\" stays on book #2."));
+        assertTrue(plan.summary().contains("Call number \"BR65\" stays on title #2."));
         assertTrue(plan.summary().contains("is marked as an electronic resource."));
         assertFalse(plan.summary().contains("BR65 https"));
     }
@@ -112,8 +112,8 @@ class DuplicateTitlePlansTest {
         assertEquals("The Confessions, c. 2", plan.rightTitle());
         assertEquals(List.of("Confessiones"), plan.rightAlternate());
         assertTrue(plan.summary().contains(
-                "Book #1 alternate titles are set to \"Confessions\" so the previous title is kept."));
-        assertFalse(plan.summary().contains("Book #2 alternate"));
+                "Title #1 alternate titles are set to \"Confessions\" so the previous title is kept."));
+        assertFalse(plan.summary().contains("Title #2 alternate"));
     }
 
     @Test

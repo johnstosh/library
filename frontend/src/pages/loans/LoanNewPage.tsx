@@ -32,7 +32,7 @@ export function LoanNewPage() {
   return (
     <div className="max-w-6xl mx-auto">
       <LoanFormPage
-        title="Checkout Book"
+        title="Checkout Title"
         onSuccess={handleSuccess}
         onCancel={handleCancel}
         initialFilters={initialFilters}

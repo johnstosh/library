@@ -18,7 +18,7 @@ describe('ReadingDifficultyLookupResultsModal', () => {
     )
 
     await waitFor(() => {
-      expect(screen.getByText('1 book processed successfully, 1 skipped or failed')).toBeInTheDocument()
+      expect(screen.getByText('1 title processed successfully, 1 skipped or failed')).toBeInTheDocument()
     })
     expect(screen.getByText('Little Women')).toBeInTheDocument()
     expect(screen.getByText('Children')).toBeInTheDocument()

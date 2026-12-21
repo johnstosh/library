@@ -64,7 +64,7 @@ export function GrokipediaLookupResultsModal({
                   Status
                 </th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style={{ width: '30%' }}>
-                  {entityType === 'book' ? 'Book Title' : 'Author Name'}
+                  {entityType === 'book' ? 'Title' : 'Author Name'}
                 </th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style={{ width: '30%' }}>
                   Grokipedia URL
@@ -87,14 +87,14 @@ export function GrokipediaLookupResultsModal({
                   <td className="px-4 py-3 overflow-hidden truncate text-sm text-gray-900">
                     {entityType === 'book' && result.bookId ? (
                       <EntityLink to={`/books/${result.bookId}`}>
-                        {result.name || `Book ID: ${result.bookId}`}
+                        {result.name || `Title ID: ${result.bookId}`}
                       </EntityLink>
                     ) : entityType === 'author' && result.authorId ? (
                       <EntityLink to={`/authors/${result.authorId}`}>
                         {result.name || `Author ID: ${result.authorId}`}
                       </EntityLink>
                     ) : (
-                      result.name || `${entityType === 'book' ? 'Book' : 'Author'} ID: ${result.bookId ?? result.authorId}`
+                      result.name || `${entityType === 'book' ? 'Title' : 'Author'} ID: ${result.bookId ?? result.authorId}`
                     )}
                   </td>
                   <td className="px-4 py-3 overflow-hidden truncate text-sm text-primary-600">

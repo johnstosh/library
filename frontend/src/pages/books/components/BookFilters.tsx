@@ -285,14 +285,14 @@ export function BookFilters({
           label="Has free online text"
           active={chips.freeText}
           onClick={() => toggle('freeText')}
-          tooltip="Only books that have a free online text URL (e.g., Project Gutenberg, Internet Archive)"
+          tooltip="Only titles that have a free online text URL (e.g., Project Gutenberg, Internet Archive)"
           dataTest="filter-free-text"
         />
         <FilterChip
           label="Has free online audio"
           active={chips.audio}
           onClick={() => toggle('audio')}
-          tooltip="Only books with a free LibriVox audio recording"
+          tooltip="Only titles with a free LibriVox audio recording"
           dataTest="filter-audio"
         />
         {/* Recent Arrivals combines with the other filters on the server. */}
@@ -300,7 +300,7 @@ export function BookFilters({
           label="Recent Arrivals"
           active={chips.mostRecent}
           onClick={() => toggle('mostRecent')}
-          tooltip="Only books added on the most recent day (or with a temporary date-format title)"
+          tooltip="Only titles added on the most recent day (or with a temporary date-format title)"
           dataTest="filter-most-recent"
         />
       </div>
@@ -311,42 +311,42 @@ export function BookFilters({
           label="Without Grokipedia"
           active={chips.withoutGrokipedia}
           onClick={() => toggle('withoutGrokipedia')}
-          tooltip="Only books without a Grokipedia URL"
+          tooltip="Only titles without a Grokipedia URL"
           dataTest="filter-without-grokipedia"
         />
         <FilterChip
           label="With Grokipedia"
           active={chips.withGrokipedia}
           onClick={() => toggle('withGrokipedia')}
-          tooltip="Only books that have a Grokipedia URL"
+          tooltip="Only titles that have a Grokipedia URL"
           dataTest="filter-with-grokipedia"
         />
         <FilterChip
           label="Without Free-Text URLs"
           active={chips.withoutFreeTextUrls}
           onClick={() => toggle('withoutFreeTextUrls')}
-          tooltip="Only books that have no free online text URL"
+          tooltip="Only titles that have no free online text URL"
           dataTest="filter-without-free-text-urls"
         />
         <FilterChip
           label="Without proper plot/description"
           active={chips.withoutProperPlotOrDescription}
           onClick={() => toggle('withoutProperPlotOrDescription')}
-          tooltip="Cataloger filter: books missing a proper plot summary OR detailed description (proper = trimmed length ≥ 400 characters in both fields)"
+          tooltip="Cataloger filter: titles missing a proper plot summary OR detailed description (proper = trimmed length ≥ 400 characters in both fields)"
           dataTest="filter-without-proper-plot-or-description"
         />
         <FilterChip
           label="Title not Chicago case"
           active={chips.titleNotChicago}
           onClick={() => toggle('titleNotChicago')}
-          tooltip="Only books whose title, including the subtitle, is not Chicago title case"
+          tooltip="Only titles whose title, including the subtitle, is not Chicago title case"
           dataTest="filter-title-not-chicago"
         />
         <FilterChip
           label="Author not canonical"
           active={chips.authorNotCanonical}
           onClick={() => toggle('authorNotCanonical')}
-          tooltip="Only books whose author is comma-inverted, has years, expandable initials, a catalog note, or is all capitals or all lowercase"
+          tooltip="Only titles whose author is comma-inverted, has years, expandable initials, a catalog note, or is all capitals or all lowercase"
           dataTest="filter-author-not-canonical"
         />
       </div>

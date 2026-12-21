@@ -93,7 +93,7 @@ public class LocBulkLookupService {
      */
     public LocLookupResultDto lookupAndUpdateBook(Long bookId) {
         Book book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new LibraryException("Book not found: " + bookId));
+                .orElseThrow(() -> new LibraryException("Title not found: " + bookId));
 
         return performLocLookup(book);
     }

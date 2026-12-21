@@ -14,7 +14,7 @@ interface NameNormalizationResultsModalProps {
   isOpen: boolean
   onClose: () => void
   title: string
-  /** Plural subject in the summary line. Books is the default. */
+  /** Which catalog noun the summary counts. Titles is the default. */
   subject?: 'book' | 'author'
   results: NormalizationResult[]
 }
@@ -33,8 +33,8 @@ export function NameNormalizationResultsModal({
     (result) => isAuthorResult(result) && result.mergedIntoAuthorId != null
   ).length
   const rewrittenCount = changedCount - mergedCount
-  const singular = subject
-  const plural = subject === 'author' ? 'authors' : 'books'
+  const singular = subject === 'author' ? 'author' : 'title'
+  const plural = subject === 'author' ? 'authors' : 'titles'
   const summary = [
     rewrittenCount > 0 ? `${rewrittenCount} ${rewrittenCount === 1 ? singular : plural} rewritten` : null,
     mergedCount > 0
@@ -74,7 +74,7 @@ export function NameNormalizationResultsModal({
             const label = isAuthorResult(result) ? result.name : result.title
             const mergedInto = isAuthorResult(result) ? result.mergedIntoAuthorId : undefined
             const href = isAuthorResult(result) ? `/authors/${mergedInto ?? id}` : `/books/${id}`
-            const fallback = isAuthorResult(result) ? `Author #${id}` : `Book #${id}`
+            const fallback = isAuthorResult(result) ? `Author #${id}` : `Title #${id}`
             return (
             <div
               key={id}

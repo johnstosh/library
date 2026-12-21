@@ -73,7 +73,7 @@ export function BranchesPage() {
     },
     {
       key: 'bookCount',
-      header: 'Books',
+      header: 'Titles',
       accessor: (branch) => {
         const stats = getBranchStats(branch.id)
         return (

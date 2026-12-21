@@ -81,7 +81,7 @@ export function RejectedHoldingsList({ rows, onChange }: RejectedHoldingsListPro
           <input
             value={reason}
             onChange={(event) => setReason(event.target.value)}
-            placeholder="different book"
+            placeholder="different title"
             className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm min-h-[44px]"
             data-test="book-invalid-holdings-reason"
           />

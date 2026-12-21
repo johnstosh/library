@@ -39,7 +39,7 @@ public abstract class LoanMapper {
 
     protected String getBookTitle(Loan loan) {
         if (loan == null || loan.getBook() == null) {
-            return "Unknown Book";
+            return "Unknown Title";
         }
         return loan.getBook().getTitle();
     }

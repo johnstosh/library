@@ -318,7 +318,7 @@ export function LoanFormPage({ title, loan, onSuccess, onCancel, initialFilters,
     setError('')
 
     if (!formData.bookId || !formData.userId) {
-      setError('Book and User are required')
+      setError('Title and User are required')
       return
     }
 
@@ -469,7 +469,7 @@ export function LoanFormPage({ title, loan, onSuccess, onCancel, initialFilters,
               <div className="bg-gray-50 rounded-lg p-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <p className="text-sm font-medium text-gray-500">Book</p>
+                    <p className="text-sm font-medium text-gray-500">Title</p>
                     <p className="text-gray-900">
                       <EntityLink to={`/books/${loan.bookId}`}>{loan.bookTitle}</EntityLink>
                     </p>
@@ -513,13 +513,13 @@ export function LoanFormPage({ title, loan, onSuccess, onCancel, initialFilters,
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div>
                   <Select
-                    label="Book"
+                    label="Title"
                     value={formData.bookId}
                     onChange={(e) => handleFieldChange('bookId', e.target.value)}
-                    options={[{ value: '', label: 'Select a book' }, ...bookOptions]}
+                    options={[{ value: '', label: 'Select a title' }, ...bookOptions]}
                     required
                     helpText={searchActive
-                      ? `Showing ${books.length} available books`
+                      ? `Showing ${books.length} available titles`
                       : 'Type at least 3 characters'}
                     data-test="loan-book-select"
                     disabled={isEditing}
@@ -532,21 +532,21 @@ export function LoanFormPage({ title, loan, onSuccess, onCancel, initialFilters,
                     label="Title Filter"
                     value={bookFilters.title}
                     onChange={(e) => handleBookFilterChange('title', e.target.value)}
-                    placeholder="Filter books by title"
+                    placeholder="Filter titles by title"
                     data-test="loan-title-filter"
                   />
                   <Input
                     label="Author Filter"
                     value={bookFilters.author}
                     onChange={(e) => handleBookFilterChange('author', e.target.value)}
-                    placeholder="Filter books by author"
+                    placeholder="Filter titles by author"
                     data-test="loan-author-filter"
                   />
                   <Input
                     label="Call Number Filter"
                     value={bookFilters.locNumber}
                     onChange={(e) => handleBookFilterChange('locNumber', e.target.value)}
-                    placeholder="Filter books by LOC number"
+                    placeholder="Filter titles by LOC number"
                     data-test="loan-loc-filter"
                   />
                 </div>

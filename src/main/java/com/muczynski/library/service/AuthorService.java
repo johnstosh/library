@@ -121,13 +121,13 @@ public class AuthorService {
         }
         long bookCount = bookRepository.countByAuthorId(id);
         if (bookCount > 0) {
-            throw new LibraryException("Cannot delete author because it has " + bookCount + " associated books.");
+            throw new LibraryException("Cannot delete author because it has " + bookCount + " associated titles.");
         }
         authorRepository.deleteById(id);
     }
 
     /**
-     * Delete authors that can be deleted; skip authors with associated books.
+     * Delete authors that can be deleted; skip authors with associated titles.
      * Returns counts and error details for failed deletions.
      */
     public BulkDeleteResultDto deleteBulkAuthors(List<Long> authorIds) {
@@ -539,7 +539,7 @@ public class AuthorService {
                 .map(title -> "\"" + title + "\"")
                 .collect(Collectors.joining(", "));
         String booksPart = bookTitles.isEmpty()
-                ? "This library has no cataloged books by this author, so there are no titles here to distinguish them from anyone else with the same name."
+                ? "This library has no cataloged titles by this author, so there are no titles here to distinguish them from anyone else with the same name."
                 : "This is specifically the author of " + quotedTitles
                     + ". Other people may share this name; identify this author by those works and do not mix in biography, dates, or affiliation from a namesake.";
 

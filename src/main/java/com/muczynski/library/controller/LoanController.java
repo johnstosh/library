@@ -64,7 +64,7 @@ public class LoanController {
             logger.debug("Regular user ID {} attempting to checkout book", authenticatedUserId);
             if (!authenticatedUserId.equals(loanDto.getUserId())) {
                 logger.warn("User ID {} attempted to checkout book to different user ID {}", authenticatedUserId, loanDto.getUserId());
-                throw new InsufficientPermissionsException("You can only checkout books to yourself");
+                throw new InsufficientPermissionsException("You can only checkout titles to yourself");
             }
         }
         LoanDto created = loanService.checkoutBook(loanDto);
@@ -192,7 +192,7 @@ public class LoanController {
             if (!isLibrarian) {
                 Long authenticatedUserId = Long.parseLong(authentication.getName());
                 if (!authenticatedUserId.equals(userId)) {
-                    throw new InsufficientPermissionsException("You can only checkout books to yourself");
+                    throw new InsufficientPermissionsException("You can only checkout titles to yourself");
                 }
             }
 

@@ -45,7 +45,7 @@ export function BookPriceFilters({
             className={chipClass(chips.withPrices)}
             aria-pressed={chips.withPrices}
           >
-            Books with Pricing
+            Titles with Pricing
           </button>
           <button
             type="button"
@@ -54,7 +54,7 @@ export function BookPriceFilters({
             className={chipClass(chips.noPrices)}
             aria-pressed={chips.noPrices}
           >
-            Books without Pricing
+            Titles without Pricing
           </button>
           <button
             type="button"

@@ -59,7 +59,7 @@ public class FreeTextLookupService {
      */
     public FreeTextBulkLookupResultDto lookupBook(Long bookId) {
         Book book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new LibraryException("Book not found: " + bookId));
+                .orElseThrow(() -> new LibraryException("Title not found: " + bookId));
 
         List<String> titles = Book.titlesToSearch(book);
         if (titles.isEmpty()) {
@@ -67,7 +67,7 @@ public class FreeTextLookupService {
                     .bookId(bookId)
                     .bookTitle(book.getTitle())
                     .success(false)
-                    .errorMessage("Book has no title")
+                    .errorMessage("Title has no title")
                     .providersSearched(List.of())
                     .build();
         }

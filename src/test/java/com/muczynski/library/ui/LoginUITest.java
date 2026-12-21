@@ -125,7 +125,7 @@ public class LoginUITest {
 
         Locator welcome = page.locator("[data-test='login-welcome']");
         assertThat(welcome).isVisible();
-        assertThat(welcome).containsText("Access your borrowed books and discover new reads");
+        assertThat(welcome).containsText("Access your borrowed titles and discover new reads");
         assertThat(welcome).not().containsText("renew");
 
         // Verify logo image exists (right panel branding)

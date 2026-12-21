@@ -290,7 +290,7 @@ describe('applyBookPriceFilters', () => {
     ).toEqual([2, 3])
   })
 
-  it('noPrices keeps books whose only rows are No matching listing or rate-limited', () => {
+  it('noPrices keeps titles whose only rows are No matching listing or rate-limited', () => {
     const prices = [
       price({ bookId: 1, priceDollars: null, lookupError: 'No matching listing' }),
       price({ bookId: 2, priceDollars: null, lookupError: 'AbeBooks rate limited' }),
@@ -311,7 +311,7 @@ describe('applyBookPriceFilters', () => {
     ).toEqual([2, 3])
   })
 
-  it('priceOlder keeps books whose latest lookup is older than N days', () => {
+  it('priceOlder keeps titles whose latest lookup is older than N days', () => {
     const prices = [
       price({ id: 1, bookId: 1, priceDollars: 4.86, lookedUpAt: '2026-01-01T00:00:00Z' }),
       price({ id: 2, bookId: 2, priceDollars: 4.86, lookedUpAt: '2026-09-01T00:00:00Z' }),

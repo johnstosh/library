@@ -381,7 +381,7 @@ class LoanControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(greaterThan(0))))
                 .andExpect(jsonPath("$[?(@.id == " + orphanedLoan.getId() + ")].bookTitle",
-                    hasItem("Unknown Book")))
+                    hasItem("Unknown Title")))
                 .andExpect(jsonPath("$[?(@.id == " + orphanedLoan.getId() + ")].bookId",
                     hasItem(nullValue())));
     }

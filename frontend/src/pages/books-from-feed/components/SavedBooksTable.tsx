@@ -45,7 +45,7 @@ export function SavedBooksTable({ books, isLoading, onRefresh }: SavedBooksTable
       await onRefresh()
       setDeletingBookId(null)
     } catch (error) {
-      console.error('Failed to delete book:', error)
+      console.error('Failed to delete title:', error)
     }
   }
 
@@ -60,8 +60,8 @@ export function SavedBooksTable({ books, isLoading, onRefresh }: SavedBooksTable
   if (books.length === 0) {
     return (
       <EmptyState
-        message="No saved books yet"
-        description={'Click "Select Photos" above to import book photos from Google Photos'}
+        message="No saved titles yet"
+        description={'Click "Select Photos" above to import photos from Google Photos'}
       />
     )
   }
@@ -175,8 +175,8 @@ export function SavedBooksTable({ books, isLoading, onRefresh }: SavedBooksTable
         isOpen={deletingBookId !== null}
         onClose={() => setDeletingBookId(null)}
         onConfirm={handleDelete}
-        title="Delete Book"
-        message="Are you sure you want to delete this book? This will also delete all associated photos."
+        title="Delete Title"
+        message="Are you sure you want to delete this title? This will also delete all associated photos."
         confirmText="Delete"
         variant="danger"
         isLoading={deleteBook.isPending}

@@ -627,7 +627,7 @@ export function useBulkBookFromTitleAuthor(
           const authorName = (bookDetail.author || '').trim()
 
           if (!title) {
-            throw new Error('Book has no title')
+            throw new Error('Title has no title')
           }
 
           const updatedBook = await runGrokJob<BookDto>(

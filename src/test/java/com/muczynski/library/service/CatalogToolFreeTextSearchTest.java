@@ -88,7 +88,7 @@ class CatalogToolFreeTextSearchTest {
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                 () -> service.freeTextCandidateIds(50));
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
-        assertEquals("Search 100, 200, 400, or 800 books.", ex.getReason());
+        assertEquals("Search 100, 200, 400, or 800 titles.", ex.getReason());
         verify(bookRepository, never()).findFreeTextCandidates();
     }
 

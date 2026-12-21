@@ -59,8 +59,8 @@ export function BookTable({
       await deleteBook.mutateAsync(deleteBookId)
       setDeleteBookId(null)
     } catch (error) {
-      console.error('Failed to delete book:', error)
-      toast.error('Failed to delete book')
+      console.error('Failed to delete title:', error)
+      toast.error('Failed to delete title')
     }
   }
 
@@ -356,8 +356,8 @@ export function BookTable({
         isOpen={deleteBookId !== null}
         onClose={() => setDeleteBookId(null)}
         onConfirm={handleDelete}
-        title="Delete Book"
-        message="Are you sure you want to delete this book? This action cannot be undone."
+        title="Delete Title"
+        message="Are you sure you want to delete this title? This action cannot be undone."
         confirmText="Delete"
         variant="danger"
         isLoading={deleteBook.isPending}
