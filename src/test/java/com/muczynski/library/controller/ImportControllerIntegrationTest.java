@@ -78,7 +78,7 @@ class ImportControllerIntegrationTest {
 
     private Library testLibrary;
     private Author testAuthor;
-    private Book testBook;
+    private Title testBook;
     private User testUser;
     private Authority testAuthority;
 
@@ -99,7 +99,7 @@ class ImportControllerIntegrationTest {
         testAuthor = authorRepository.save(testAuthor);
 
         // Create test book with author and library
-        testBook = new Book();
+        testBook = new Title();
         testBook.setTitle("Test Book");
         testBook.setPublicationYear(2020);
         testBook.setPublisher("Test Publisher");
@@ -214,7 +214,7 @@ class ImportControllerIntegrationTest {
             author.setName("Author " + i);
             author = authorRepository.save(author);
 
-            Book book = new Book();
+            Title book = new Title();
             book.setTitle("Book " + i);
             book.setPublicationYear(2020 + i);
             book.setDateAddedToLibrary(LocalDateTime.now());
@@ -264,7 +264,7 @@ class ImportControllerIntegrationTest {
     @WithMockUser(authorities = "LIBRARIAN")
     void testExportJson_BookWithoutAuthor() throws Exception {
         // Create a book without an author
-        Book bookNoAuthor = new Book();
+        Title bookNoAuthor = new Title();
         bookNoAuthor.setTitle("Anonymous Book");
         bookNoAuthor.setPublicationYear(2021);
         bookNoAuthor.setDateAddedToLibrary(LocalDateTime.now());
@@ -426,7 +426,7 @@ class ImportControllerIntegrationTest {
         newAuthor.setName("Stats Test Author");
         newAuthor = authorRepository.save(newAuthor);
 
-        Book newBook1 = new Book();
+        Title newBook1 = new Title();
         newBook1.setTitle("Stats Test Book 1");
         newBook1.setDateAddedToLibrary(LocalDateTime.now());
         newBook1.setStatus(BookStatus.ACTIVE);
@@ -434,7 +434,7 @@ class ImportControllerIntegrationTest {
         newBook1.setAuthor(newAuthor);
         bookRepository.save(newBook1);
 
-        Book newBook2 = new Book();
+        Title newBook2 = new Title();
         newBook2.setTitle("Stats Test Book 2");
         newBook2.setDateAddedToLibrary(LocalDateTime.now());
         newBook2.setStatus(BookStatus.ACTIVE);
@@ -476,7 +476,7 @@ class ImportControllerIntegrationTest {
     void testGetDatabaseStats_PriceCountIsUniqueBooksWithValidPrices() throws Exception {
         bookPriceRepository.deleteAll();
 
-        Book secondBook = new Book();
+        Title secondBook = new Title();
         secondBook.setTitle("Stats Price Book 2");
         secondBook.setDateAddedToLibrary(LocalDateTime.now());
         secondBook.setStatus(BookStatus.ACTIVE);
@@ -484,7 +484,7 @@ class ImportControllerIntegrationTest {
         secondBook.setAuthor(testAuthor);
         secondBook = bookRepository.save(secondBook);
 
-        Book thirdBook = new Book();
+        Title thirdBook = new Title();
         thirdBook.setTitle("Stats Price Book 3");
         thirdBook.setDateAddedToLibrary(LocalDateTime.now());
         thirdBook.setStatus(BookStatus.ACTIVE);
@@ -505,7 +505,7 @@ class ImportControllerIntegrationTest {
                 .andExpect(jsonPath("$.priceCount", equalTo(1)));
     }
 
-    private void savePrice(Book book, BookCoverType cover, java.math.BigDecimal priceDollars, String lookupError) {
+    private void savePrice(Title book, BookCoverType cover, java.math.BigDecimal priceDollars, String lookupError) {
         BookPrice price = new BookPrice();
         price.setBook(book);
         price.setCover(cover);
@@ -735,7 +735,7 @@ class ImportControllerIntegrationTest {
                 .andExpect(status().isOk());
 
         // Verify the loan was imported correctly
-        java.util.List<Book> books = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("New Loan Book", "New Loan Author");
+        java.util.List<Title> books = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("New Loan Book", "New Loan Author");
         org.junit.jupiter.api.Assertions.assertTrue(books.size() > 0, "Book should exist");
     }
 
@@ -769,7 +769,7 @@ class ImportControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success", equalTo(true)));
 
-        Book book = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("Upsert Loan Book", "Upsert Loan Author").get(0);
+        Title book = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("Upsert Loan Book", "Upsert Loan Author").get(0);
         User user = userRepository.findAllByUsernameIgnoreCaseOrderByIdAsc("upsertloanuser").get(0);
         java.util.Optional<Loan> first = loanRepository.findByBookIdAndUserIdAndLoanDate(
                 book.getId(), user.getId(), LocalDate.of(2025, 11, 26));
@@ -842,7 +842,7 @@ class ImportControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success", equalTo(true)));
 
-        Book book = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("Upsert Price Book", "Upsert Price Author").get(0);
+        Title book = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("Upsert Price Book", "Upsert Price Author").get(0);
         java.util.Optional<BookPrice> first = bookPriceRepository.findByBook_IdAndCover(book.getId(), BookCoverType.HARDCOVER);
         org.junit.jupiter.api.Assertions.assertTrue(first.isPresent(), "Price should exist after first import");
         org.junit.jupiter.api.Assertions.assertEquals(0, new java.math.BigDecimal("12.50").compareTo(first.get().getPriceDollars()));
@@ -923,7 +923,7 @@ class ImportControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success", equalTo(true)));
 
-        Book book = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("Upsert Fav Book", "Upsert Fav Author").get(0);
+        Title book = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("Upsert Fav Book", "Upsert Fav Author").get(0);
         Author authorOnly = authorRepository.findAllByNameOrderByIdAsc("Upsert Fav Author Only").get(0);
         User user = userRepository.findAllByUsernameIgnoreCaseOrderByIdAsc("upsertfavuser").get(0);
 
@@ -1015,7 +1015,7 @@ class ImportControllerIntegrationTest {
         com.fasterxml.jackson.databind.JsonNode before =
                 new com.fasterxml.jackson.databind.ObjectMapper().readTree(beforeJson);
 
-        Book electronicWithdrawn = new Book();
+        Title electronicWithdrawn = new Title();
         electronicWithdrawn.setTitle("Availability Stats Electronic Withdrawn");
         electronicWithdrawn.setDateAddedToLibrary(LocalDateTime.now());
         electronicWithdrawn.setStatus(BookStatus.WITHDRAWN);
@@ -1024,7 +1024,7 @@ class ImportControllerIntegrationTest {
         electronicWithdrawn.setLibrary(testLibrary);
         bookRepository.save(electronicWithdrawn);
 
-        Book ydlEmu = new Book();
+        Title ydlEmu = new Title();
         ydlEmu.setTitle("Availability Stats YDL EMU");
         ydlEmu.setDateAddedToLibrary(LocalDateTime.now());
         ydlEmu.setStatus(BookStatus.ACTIVE);
@@ -1048,7 +1048,7 @@ class ImportControllerIntegrationTest {
         ydlEmu.setLibrary(testLibrary);
         bookRepository.save(ydlEmu);
 
-        Book ignored = new Book();
+        Title ignored = new Title();
         ignored.setTitle("Availability Stats Ignored Flags");
         ignored.setDateAddedToLibrary(LocalDateTime.now());
         ignored.setStatus(BookStatus.ACTIVE);
@@ -1060,7 +1060,7 @@ class ImportControllerIntegrationTest {
         ignored.setLibrary(testLibrary);
         bookRepository.save(ignored);
 
-        Book withdrawnWithLoc = new Book();
+        Title withdrawnWithLoc = new Title();
         withdrawnWithLoc.setTitle("Availability Stats Withdrawn With Loc");
         withdrawnWithLoc.setDateAddedToLibrary(LocalDateTime.now());
         withdrawnWithLoc.setStatus(BookStatus.WITHDRAWN);
@@ -1068,7 +1068,7 @@ class ImportControllerIntegrationTest {
         withdrawnWithLoc.setLibrary(testLibrary);
         bookRepository.save(withdrawnWithLoc);
 
-        Book requestedWithLoc = new Book();
+        Title requestedWithLoc = new Title();
         requestedWithLoc.setTitle("Availability Stats Requested With Loc");
         requestedWithLoc.setDateAddedToLibrary(LocalDateTime.now());
         requestedWithLoc.setStatus(BookStatus.REQUESTED);
@@ -1157,7 +1157,7 @@ class ImportControllerIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
 
         // Simulate older state by clearing YDL/EMU fields on the entity
-        Book reloaded = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("Test Book", "Test Author").get(0);
+        Title reloaded = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("Test Book", "Test Author").get(0);
         reloaded.setYdlAudioAvailable(null);
         reloaded.setYdlPaperAvailable(null);
         reloaded.setYdlEbookAvailable(null);
@@ -1192,7 +1192,7 @@ class ImportControllerIntegrationTest {
                 .andExpect(status().isOk());
 
         // Verify YDL/EMU fields were restored from import
-        Book afterImport = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("Test Book", "Test Author").get(0);
+        Title afterImport = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("Test Book", "Test Author").get(0);
         org.junit.jupiter.api.Assertions.assertTrue(Boolean.TRUE.equals(afterImport.getYdlAudioAvailable()), "ydlAudioAvailable should be restored");
         org.junit.jupiter.api.Assertions.assertFalse(Boolean.TRUE.equals(afterImport.getYdlPaperAvailable()), "ydlPaperAvailable should be restored");
         org.junit.jupiter.api.Assertions.assertTrue(Boolean.TRUE.equals(afterImport.getYdlEbookAvailable()), "ydlEbookAvailable should be restored");
@@ -1297,7 +1297,7 @@ class ImportControllerIntegrationTest {
                 .andExpect(status().isOk());
 
         // Existing YDL/EMU values must be preserved (not wiped)
-        Book after = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("Preserve Ydl Book", "Preserve Ydl Author").get(0);
+        Title after = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("Preserve Ydl Book", "Preserve Ydl Author").get(0);
         org.junit.jupiter.api.Assertions.assertTrue(Boolean.TRUE.equals(after.getYdlAudioAvailable()));
         org.junit.jupiter.api.Assertions.assertTrue(Boolean.TRUE.equals(after.getYdlPaperAvailable()));
         org.junit.jupiter.api.Assertions.assertFalse(Boolean.TRUE.equals(after.getYdlEbookAvailable()));
@@ -1348,7 +1348,7 @@ class ImportControllerIntegrationTest {
                 .content(stampedImportJson))
                 .andExpect(status().isOk());
 
-        Book stamped = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("Preserve Ydl Book", "Preserve Ydl Author").get(0);
+        Title stamped = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc("Preserve Ydl Book", "Preserve Ydl Author").get(0);
         org.junit.jupiter.api.Assertions.assertEquals(LocalDateTime.of(2026, 1, 2, 3, 4), stamped.getFreeTextLastSearched());
     }
 
@@ -1385,7 +1385,7 @@ class ImportControllerIntegrationTest {
                 .andExpect(status().isOk());
 
         entityManager.clear();
-        Book created = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc(
+        Title created = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc(
                 "Round Trip Difficulty Book", "Difficulty Author").get(0);
         org.junit.jupiter.api.Assertions.assertEquals(ReadingDifficulty.ACCESSIBLE, created.getReadingDifficulty());
         org.junit.jupiter.api.Assertions.assertEquals(5, created.getDesireToPurchase());
@@ -1427,7 +1427,7 @@ class ImportControllerIntegrationTest {
                 .content(updateJson))
                 .andExpect(status().isOk());
         entityManager.clear();
-        Book updated = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc(
+        Title updated = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc(
                 "Round Trip Difficulty Book", "Difficulty Author").get(0);
         org.junit.jupiter.api.Assertions.assertEquals(ReadingDifficulty.DEMANDING, updated.getReadingDifficulty());
         org.junit.jupiter.api.Assertions.assertEquals(8, updated.getDesireToPurchase());
@@ -1453,7 +1453,7 @@ class ImportControllerIntegrationTest {
                 .content(omitJson))
                 .andExpect(status().isOk());
         entityManager.clear();
-        Book preserved = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc(
+        Title preserved = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc(
                 "Round Trip Difficulty Book", "Difficulty Author").get(0);
         org.junit.jupiter.api.Assertions.assertEquals(ReadingDifficulty.DEMANDING, preserved.getReadingDifficulty());
         org.junit.jupiter.api.Assertions.assertEquals(8, preserved.getDesireToPurchase());
@@ -1472,7 +1472,7 @@ class ImportControllerIntegrationTest {
                 .content(roundTripJson))
                 .andExpect(status().isOk());
         entityManager.clear();
-        Book roundTrip = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc(
+        Title roundTrip = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc(
                 "Round Trip Difficulty Book", "Difficulty Author").get(0);
         org.junit.jupiter.api.Assertions.assertEquals(ReadingDifficulty.ACCESSIBLE, roundTrip.getReadingDifficulty());
         org.junit.jupiter.api.Assertions.assertEquals(5, roundTrip.getDesireToPurchase());
@@ -1552,7 +1552,7 @@ class ImportControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
 
-        Book before = bookRepository.findAllByTitleOrderByIdAsc("Title Merge Shared Book").get(0);
+        Title before = bookRepository.findAllByTitleOrderByIdAsc("Title Merge Shared Book").get(0);
         Long existingId = before.getId();
         long countBefore = bookRepository.findAllByTitleOrderByIdAsc("Title Merge Shared Book").size();
         org.junit.jupiter.api.Assertions.assertEquals(1L, countBefore);
@@ -1584,10 +1584,10 @@ class ImportControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
 
-        java.util.List<Book> afterList = bookRepository.findAllByTitleOrderByIdAsc("Title Merge Shared Book");
+        java.util.List<Title> afterList = bookRepository.findAllByTitleOrderByIdAsc("Title Merge Shared Book");
         org.junit.jupiter.api.Assertions.assertEquals(1, afterList.size(),
                 "Same title must merge into one row (no uk_book_title / 23505 duplicate insert)");
-        Book after = afterList.get(0);
+        Title after = afterList.get(0);
         org.junit.jupiter.api.Assertions.assertEquals(existingId, after.getId(), "Must update existing lowest-id row");
         org.junit.jupiter.api.Assertions.assertEquals("Title Merge Different Author", after.getAuthor().getName(),
                 "Author should be overwritten when DTO provides one");
@@ -1651,7 +1651,7 @@ class ImportControllerIntegrationTest {
         Author afterNameOnly = reloadAuthor(authorName);
         org.junit.jupiter.api.Assertions.assertEquals(authorId, afterNameOnly.getId());
         assertAuthorDetails(afterNameOnly);
-        Book secondBook = bookRepository.findAllByTitleOrderByIdAsc("Preserve Author Second Book").get(0);
+        Title secondBook = bookRepository.findAllByTitleOrderByIdAsc("Preserve Author Second Book").get(0);
         org.junit.jupiter.api.Assertions.assertEquals(authorId, secondBook.getAuthor().getId());
 
         String nationalityOnlyJson = """

@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.dto.GenreChangeLineDto;
 import com.muczynski.library.dto.IllegalGenresMaintenanceDto;
@@ -89,11 +89,11 @@ class MaintenanceServiceTest {
     void cleanupAndUndoRestoreThePreviousGenres() {
         String token = token();
         Author author = authorRepository.save(author("Author " + token));
-        Book renamed = bookRepository.save(book("GenreAlpha " + token, author, List.of("children")));
-        Book dropped = bookRepository.save(book("GenreDrop A " + token, author, List.of("zzz-" + token)));
-        Book kept = bookRepository.save(book("GenreReady " + token, author, List.of("fiction")));
+        Title renamed = bookRepository.save(book("GenreAlpha " + token, author, List.of("children")));
+        Title dropped = bookRepository.save(book("GenreDrop A " + token, author, List.of("zzz-" + token)));
+        Title kept = bookRepository.save(book("GenreReady " + token, author, List.of("fiction")));
         String illegal = "zzz-" + token;
-        Book mixed = bookRepository.save(book("GenreMixed " + token, author, List.of("fiction", illegal)));
+        Title mixed = bookRepository.save(book("GenreMixed " + token, author, List.of("fiction", illegal)));
         MaintenanceService.EditCounts expected = expectedEdits();
 
         IllegalGenresMaintenanceDto cleaned = service.cleanupIllegalGenres();
@@ -107,7 +107,7 @@ class MaintenanceServiceTest {
         assertEquals(List.of("fiction"), bookRepository.findById(kept.getId()).orElseThrow().getTagsList());
         assertEquals(List.of("fiction"), bookRepository.findById(mixed.getId()).orElseThrow().getTagsList());
 
-        Book stale = bookRepository.findById(renamed.getId()).orElseThrow();
+        Title stale = bookRepository.findById(renamed.getId()).orElseThrow();
         stale.setTagsList(new ArrayList<>(List.of("history")));
         bookRepository.save(stale);
 
@@ -165,8 +165,8 @@ class MaintenanceServiceTest {
         return author;
     }
 
-    private static Book book(String title, Author author, List<String> tags) {
-        Book book = new Book();
+    private static Title book(String title, Author author, List<String> tags) {
+        Title book = new Title();
         book.setTitle(title);
         book.setAuthor(author);
         book.setStatus(BookStatus.ACTIVE);

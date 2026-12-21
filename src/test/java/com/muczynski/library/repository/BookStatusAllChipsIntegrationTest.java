@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.repository;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.domain.BookStatusFilter;
 import com.muczynski.library.service.CatalogFilterService.BookCatalogFilter;
@@ -41,7 +41,7 @@ class BookStatusAllChipsIntegrationTest {
 
     @Test
     void allStatusChips_includesActiveBookWithoutLoc() {
-        Book book = new Book();
+        Title book = new Title();
         String title = "All status chips " + UUID.randomUUID();
         book.setTitle(title);
         book.setStatus(BookStatus.ACTIVE);
@@ -50,17 +50,17 @@ class BookStatusAllChipsIntegrationTest {
         book.setElectronicResource(false);
         Long bookId = bookRepository.saveAndFlush(book).getId();
 
-        Page<Book> inLibraryOnly = search(title, true, false, false, false, false, false, false);
+        Page<Title> inLibraryOnly = search(title, true, false, false, false, false, false, false);
         assertFalse(inLibraryOnly.getContent().stream().anyMatch(b -> b.getId().equals(bookId)));
 
-        Page<Book> withoutLocOnly = search(title, false, false, true, false, false, false, false);
+        Page<Title> withoutLocOnly = search(title, false, false, true, false, false, false, false);
         assertTrue(withoutLocOnly.getContent().stream().anyMatch(b -> b.getId().equals(bookId)));
 
-        Page<Book> allChips = search(title, true, true, true, true, true, true, true);
+        Page<Title> allChips = search(title, true, true, true, true, true, true, true);
         assertTrue(allChips.getContent().stream().anyMatch(b -> b.getId().equals(bookId)));
     }
 
-    private Page<Book> search(String query, boolean inLibrary, boolean electronic, boolean withoutLoc,
+    private Page<Title> search(String query, boolean inLibrary, boolean electronic, boolean withoutLoc,
                               boolean lost, boolean withdrawn, boolean onOrder, boolean requested) {
         BookCatalogFilter filter = new BookCatalogFilter();
         filter.query = query;

@@ -83,7 +83,7 @@ public class PricesUITest {
         page.fill("[data-test='login-username']", "librarian");
         page.fill("[data-test='login-password']", "password");
         page.click("[data-test='login-submit']");
-        page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(10000L));
     }
 
     @Test
@@ -115,7 +115,7 @@ public class PricesUITest {
         assertThat(page.locator("[data-test='open-in-books']")).isVisible();
         assertThat(page.locator("[data-test='open-in-books']")).containsText("Open in Titles");
         assertThat(page.locator("[data-test='open-in-books']")).hasAttribute("href",
-                java.util.regex.Pattern.compile(".*/books.*"));
+                java.util.regex.Pattern.compile(".*/titles.*"));
         assertThat(page.locator("[data-test='prices-search-button']")).containsText("Search");
         assertThat(page.locator("[data-test='table-stats-placeholder']")).isVisible();
         assertThat(page.locator("[data-test='table-count']")).isVisible();
@@ -169,9 +169,9 @@ public class PricesUITest {
         page.click("[data-test='prices-search-button']");
         assertThat(page.locator("[data-test='open-in-books']")).isVisible();
         assertThat(page.locator("[data-test='open-in-books']")).hasAttribute("href",
-                java.util.regex.Pattern.compile(".*/books\\?q=Initial.*"));
+                java.util.regex.Pattern.compile(".*/titles\\?q=Initial.*"));
         page.click("[data-test='open-in-books']");
-        page.waitForURL("**/books**", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles**", new Page.WaitForURLOptions().setTimeout(10000L));
         assertThat(page).hasURL(java.util.regex.Pattern.compile(".*[?&]q=Initial.*"));
         assertThat(page.locator("h1")).containsText("Titles");
         assertThat(page.locator("[data-test='books-title-filter']")).hasValue("Initial");
@@ -193,7 +193,7 @@ public class PricesUITest {
         assertThat(page.locator("[data-test='price-stats-without-prices']")).containsText("2");
 
         page.click("[data-test='nav-books']");
-        page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(10000L));
         assertThat(page.locator("[data-test='price-statistics']")).hasCount(0);
     }
 

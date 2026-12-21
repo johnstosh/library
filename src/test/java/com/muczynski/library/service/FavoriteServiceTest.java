@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.service;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Favorite;
 import com.muczynski.library.domain.FavoriteItemType;
 import com.muczynski.library.domain.User;
@@ -50,13 +50,13 @@ class FavoriteServiceTest {
     private FavoriteService favoriteService;
 
     private User user;
-    private Book book;
+    private Title book;
 
     @BeforeEach
     void setUp() {
         user = new User();
         user.setId(1L);
-        book = new Book();
+        book = new Title();
         book.setId(9L);
     }
 

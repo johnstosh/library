@@ -85,7 +85,7 @@ export function BookTable({
       header: 'Title',
       accessor: (book) => (
         <div>
-          <EntityLink to={`/books/${book.id}`} className="font-medium" data-test={`book-title-link-${book.id}`}>
+          <EntityLink to={`/titles/${book.id}`} className="font-medium" data-test={`book-title-link-${book.id}`}>
             {truncate(book.title, 50)}
           </EntityLink>
           {book.author && (
@@ -208,7 +208,7 @@ export function BookTable({
             <div className="flex gap-1 justify-end items-center">
               <FavoriteStar itemType="BOOK" itemId={book.id} />
               <IconButton
-                to={`/books/${book.id}`}
+                to={`/titles/${book.id}`}
                 icon={<BookIcon />}
                 label="View Details"
                 onClick={(e) => e.stopPropagation()}
@@ -228,7 +228,7 @@ export function BookTable({
             {/* Line 3: edit, delete */}
             <div className="flex gap-1 justify-end">
               <IconButton
-                to={`/books/${book.id}/edit`}
+                to={`/titles/${book.id}/edit`}
                 icon={<EditIcon />}
                 label="Edit"
                 tone="primary"
@@ -285,7 +285,7 @@ export function BookTable({
                   stopPropagation
                 />
                 <div className="flex-1 min-w-0" data-test={`book-phone-body-${book.id}`}>
-                  <EntityLink to={`/books/${book.id}`} className="font-medium block break-words" data-test={`book-title-link-${book.id}`}>
+                  <EntityLink to={`/titles/${book.id}`} className="font-medium block break-words" data-test={`book-title-link-${book.id}`}>
                     {book.title}
                   </EntityLink>
                   {book.author && (

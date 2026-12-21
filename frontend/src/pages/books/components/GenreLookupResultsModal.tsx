@@ -56,7 +56,7 @@ export function GenreLookupResultsModal({ isOpen, onClose, results, isRunning }:
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <p className="font-medium">
-                    <EntityLink to={`/books/${result.bookId}`}>
+                    <EntityLink to={`/titles/${result.bookId}`}>
                       {result.title || `Title #${result.bookId}`}
                     </EntityLink>
                   </p>

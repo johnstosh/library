@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 import com.muczynski.library.exception.LibraryException;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Library;
 import com.muczynski.library.dto.BranchDto;
 import com.muczynski.library.dto.BranchStatisticsDto;
@@ -68,14 +68,14 @@ public class BranchService {
         }
 
         // If the branch has books, move them to another branch before deleting
-        List<Book> books = bookRepository.findAllByLibraryId(id);
+        List<Title> books = bookRepository.findAllByLibraryId(id);
         if (!books.isEmpty()) {
             Library targetBranch = branchRepository.findAll().stream()
                     .filter(b -> !b.getId().equals(id))
                     .findFirst()
                     .orElseThrow(() -> new LibraryException(
                             "Cannot delete the only branch when it has books. Create another branch first."));
-            for (Book book : books) {
+            for (Title book : books) {
                 book.setLibrary(targetBranch);
             }
             bookRepository.saveAll(books);

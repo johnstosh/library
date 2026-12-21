@@ -4,7 +4,7 @@
 package com.muczynski.library.controller;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Photo;
 import com.muczynski.library.repository.AuthorRepository;
 import com.muczynski.library.repository.BookRepository;
@@ -70,7 +70,7 @@ class PhotoControllerTest {
     @Test
     @WithMockUser
     void getThumbnail() throws Exception {
-        Book book = new Book();
+        Title book = new Title();
         bookRepository.save(book);
 
         Photo photo = new Photo();
@@ -99,7 +99,7 @@ class PhotoControllerTest {
     @Test
     @WithMockUser
     void getThumbnail_withDifferentImageTypes() throws Exception {
-        Book book = new Book();
+        Title book = new Title();
         bookRepository.save(book);
 
         // Test with TYPE_INT_ARGB (has alpha channel)
@@ -146,7 +146,7 @@ class PhotoControllerTest {
     @Test
     @WithMockUser
     void getImage_returnsFullImage() throws Exception {
-        Book book = new Book();
+        Title book = new Title();
         bookRepository.save(book);
 
         byte[] originalImage = createDummyImage(400, 600);
@@ -188,7 +188,7 @@ class PhotoControllerTest {
     @Test
     @WithMockUser
     void getThumbnail_withVersionParam() throws Exception {
-        Book book = new Book();
+        Title book = new Title();
         bookRepository.save(book);
 
         Photo photo = new Photo();
@@ -205,7 +205,7 @@ class PhotoControllerTest {
     @Test
     @WithMockUser
     void getThumbnail_withJpegImage() throws Exception {
-        Book book = new Book();
+        Title book = new Title();
         bookRepository.save(book);
 
         // Create a colored JPEG image
@@ -250,7 +250,7 @@ class PhotoControllerTest {
     @Test
     @WithMockUser(authorities = "LIBRARIAN")
     void deletePhoto_asLibrarian() throws Exception {
-        Book book = new Book();
+        Title book = new Title();
         bookRepository.save(book);
 
         Photo photo = new Photo();
@@ -272,7 +272,7 @@ class PhotoControllerTest {
     @Test
     @WithMockUser(authorities = "USER")
     void deletePhoto_asRegularUser_forbidden() throws Exception {
-        Book book = new Book();
+        Title book = new Title();
         bookRepository.save(book);
 
         Photo photo = new Photo();
@@ -288,7 +288,7 @@ class PhotoControllerTest {
     @Test
     @WithMockUser(authorities = "LIBRARIAN")
     void restorePhoto_asLibrarian() throws Exception {
-        Book book = new Book();
+        Title book = new Title();
         bookRepository.save(book);
 
         Photo photo = new Photo();
@@ -304,7 +304,7 @@ class PhotoControllerTest {
     @Test
     @WithMockUser(authorities = "USER")
     void restorePhoto_asRegularUser_forbidden() throws Exception {
-        Book book = new Book();
+        Title book = new Title();
         bookRepository.save(book);
 
         Photo photo = new Photo();
@@ -320,7 +320,7 @@ class PhotoControllerTest {
     @Test
     @WithMockUser(authorities = "LIBRARIAN")
     void cropPhoto_asLibrarian() throws Exception {
-        Book book = new Book();
+        Title book = new Title();
         bookRepository.save(book);
 
         byte[] originalImage = createDummyImage(400, 600);
@@ -370,7 +370,7 @@ class PhotoControllerTest {
     @Test
     @WithMockUser(authorities = "USER")
     void cropPhoto_asRegularUser_forbidden() throws Exception {
-        Book book = new Book();
+        Title book = new Title();
         bookRepository.save(book);
 
         Photo photo = new Photo();
@@ -399,7 +399,7 @@ class PhotoControllerTest {
     @Test
     @WithMockUser(authorities = "LIBRARIAN")
     void movePhotoLeft_updatesBookLastModified() throws Exception {
-        Book book = new Book();
+        Title book = new Title();
         bookRepository.save(book);
 
         Photo photo1 = new Photo();
@@ -439,7 +439,7 @@ class PhotoControllerTest {
     @Test
     @WithMockUser(authorities = "LIBRARIAN")
     void movePhotoRight_updatesBookLastModified() throws Exception {
-        Book book = new Book();
+        Title book = new Title();
         bookRepository.save(book);
 
         Photo photo1 = new Photo();

@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Photo;
 import com.muczynski.library.dto.BookDto;
 import com.muczynski.library.exception.BookHasNoPhotosException;
@@ -67,8 +67,8 @@ class BookServiceBookFromImageTest {
     @InjectMocks
     private BookService bookService;
 
-    private Book existingBook() {
-        Book book = new Book();
+    private Title existingBook() {
+        Title book = new Title();
         book.setId(2115L);
         book.setTitle("The Real Title");
         BookDto dto = new BookDto();
@@ -89,7 +89,7 @@ class BookServiceBookFromImageTest {
 
     @Test
     void generateTempBook_noPhotos_throwsAndLeavesBookUnchanged() {
-        Book book = existingBook();
+        Title book = existingBook();
         when(photoRepository.findByBookIdOrderByPhotoOrder(2115L)).thenReturn(Collections.emptyList());
 
         BookHasNoPhotosException ex = assertThrows(BookHasNoPhotosException.class,
@@ -104,7 +104,7 @@ class BookServiceBookFromImageTest {
 
     @Test
     void generateBookFromFirstPhoto_noPhotos_throwsAndLeavesBookUnchanged() {
-        Book book = existingBook();
+        Title book = existingBook();
         when(photoRepository.findByBookIdOrderByPhotoOrder(2115L)).thenReturn(Collections.emptyList());
 
         BookHasNoPhotosException ex = assertThrows(BookHasNoPhotosException.class,
@@ -119,7 +119,7 @@ class BookServiceBookFromImageTest {
 
     @Test
     void generateTempBook_grokOutOfCredits_surfacesErrorAndLeavesTitleAndAuthorUnchanged() {
-        Book book = existingBook();
+        Title book = existingBook();
         when(photoRepository.findByBookIdOrderByPhotoOrder(2115L)).thenReturn(List.of(photo()));
         when(askGrok.analyzePhotos(anyList(), anyString(), anyString(), anyString()))
                 .thenThrow(new GrokCreditsExhaustedException());
@@ -133,7 +133,7 @@ class BookServiceBookFromImageTest {
 
     @Test
     void generateBookFromFirstPhoto_grokOutOfCredits_surfacesErrorAndLeavesTitleAndAuthorUnchanged() {
-        Book book = existingBook();
+        Title book = existingBook();
         when(photoRepository.findByBookIdOrderByPhotoOrder(2115L)).thenReturn(List.of(photo()));
         when(askGrok.analyzePhotos(anyList(), anyString(), anyString(), anyString()))
                 .thenThrow(new GrokCreditsExhaustedException());

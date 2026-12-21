@@ -100,7 +100,7 @@ public class AuthorsUITest {
         page.click("[data-test='login-submit']");
 
         // Wait for successful login and redirect
-        page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Navigate to authors page
         page.click("a[href='/authors']");
@@ -279,7 +279,7 @@ public class AuthorsUITest {
                 firstBookRow.click();
 
                 // Verify navigation to book view page
-                page.waitForURL("**/books/**");
+                page.waitForURL("**/titles/**");
             }
         }
     }

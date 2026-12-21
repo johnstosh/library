@@ -7,7 +7,7 @@ import com.muczynski.library.exception.LibraryException;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.FeastMonthDayConverter;
 import com.muczynski.library.domain.BookStatus;
@@ -156,7 +156,7 @@ public class BookService {
 
     @Transactional
     public BookDto createBook(BookDto bookDto) {
-        Book book = bookMapper.toEntity(bookDto);
+        Title book = bookMapper.toEntity(bookDto);
 
         // Set author - allow null for temporary books that will be enriched later
         if (bookDto.getAuthorId() != null) {
@@ -182,7 +182,7 @@ public class BookService {
         // Set lastModified to current time
         book.setLastModified(LocalDateTime.now(ZoneOffset.UTC));
 
-        Book savedBook = bookRepository.save(book);
+        Title savedBook = bookRepository.save(book);
         return bookMapper.toDto(savedBook);
     }
 
@@ -193,8 +193,8 @@ public class BookService {
      * @param library Library to assign if creating
      * @return The existing or newly created book
      */
-    public Book findOrCreateBook(String title, String authorName, Library library) {
-        List<Book> existing;
+    public Title findOrCreateBook(String title, String authorName, Library library) {
+        List<Title> existing;
         if (authorName != null) {
             existing = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc(title, authorName);
         } else {
@@ -203,7 +203,7 @@ public class BookService {
         if (!existing.isEmpty()) {
             return existing.get(0);
         }
-        Book book = new Book();
+        Title book = new Title();
         book.setTitle(title);
         if (authorName != null) {
             List<Author> authors = authorRepository.findAllByNameOrderByIdAsc(authorName);
@@ -322,7 +322,7 @@ public class BookService {
 
     @Transactional
     public BookDto updateBook(Long id, BookDto bookDto) {
-        Book book = bookRepository.findById(id).orElseThrow(() -> new LibraryException("Title not found: " + id));
+        Title book = bookRepository.findById(id).orElseThrow(() -> new LibraryException("Title not found: " + id));
         book.setTitle(ensureUniqueTitle(bookDto.getTitle(), id));
         book.setAlternateTitles(com.muczynski.library.domain.BookTitles.normalize(
                 bookDto.getTitle(), bookDto.getAlternateTitles()));
@@ -394,7 +394,7 @@ public class BookService {
         }
         // Update lastModified to current time
         book.setLastModified(LocalDateTime.now(ZoneOffset.UTC));
-        Book savedBook = bookRepository.save(book);
+        Title savedBook = bookRepository.save(book);
         return bookMapper.toDto(savedBook);
     }
 
@@ -433,7 +433,7 @@ public class BookService {
             } catch (LibraryException e) {
                 // Get book title for error message
                 String title = bookRepository.findById(id)
-                        .map(Book::getTitle)
+                        .map(Title::getTitle)
                         .orElse("Unknown");
                 failures.add(BulkDeleteResultDto.BulkDeleteFailureDto.builder()
                         .id(id)
@@ -453,14 +453,14 @@ public class BookService {
 
     @Transactional
     public BookDto cloneBook(Long id) {
-        Book original = bookRepository.findById(id)
+        Title original = bookRepository.findById(id)
                 .orElseThrow(() -> new LibraryException("Title not found: " + id));
 
         // Generate unique title — since the original exists, this naturally produces ", c. 2"
         String newTitle = ensureUniqueTitle(original.getTitle(), null);
 
         // Create new book with same data but new title
-        Book clone = new Book();
+        Title clone = new Title();
         clone.setTitle(newTitle);
         clone.setPublicationYear(original.getPublicationYear());
         clone.setPublisher(original.getPublisher());
@@ -482,7 +482,7 @@ public class BookService {
         clone.setAuthor(original.getAuthor());
         clone.setLibrary(original.getLibrary());
 
-        Book savedClone = bookRepository.save(clone);
+        Title savedClone = bookRepository.save(clone);
         logger.info("Cloned book ID {} to new book ID {} with title '{}'", id, savedClone.getId(), newTitle);
         return bookMapper.toDto(savedClone);
     }
@@ -542,13 +542,13 @@ public class BookService {
             if (!titleTaken(candidate, excludeBookId, alsoExcludeBookId, reserved)) {
                 return candidate;
             }
-            String baseTitle = Book.stripCopySuffix(candidate);
+            String baseTitle = Title.stripCopySuffix(candidate);
             if (baseTitle == null || baseTitle.isBlank()) {
                 baseTitle = candidate;
             }
             candidate = baseTitle + ", c. " + (maxCopyNumber(baseTitle, reserved) + 1);
         }
-        String baseTitle = Book.stripCopySuffix(desiredTitle);
+        String baseTitle = Title.stripCopySuffix(desiredTitle);
         throw new LibraryException("Could not find a free copy number for \"" + baseTitle + "\".");
     }
 
@@ -901,7 +901,7 @@ public class BookService {
 
             if (coverImage != null) {
                 try {
-                    Book book = bookRepository.findById(id).orElseThrow(() -> new LibraryException("Title not found: " + id));
+                    Title book = bookRepository.findById(id).orElseThrow(() -> new LibraryException("Title not found: " + id));
                     Photo coverPhoto = new Photo();
                     coverPhoto.setBook(book);
                     coverPhoto.setImage(coverImage.bytes());
@@ -1293,7 +1293,7 @@ public class BookService {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
-        List<Book> books = bookRepository.findAllById(ids);
+        List<Title> books = bookRepository.findAllById(ids);
 
         // Batch-fetch photo data (1 query instead of 2N)
         Map<Long, Long> photoIdByBook = new HashMap<>();
@@ -1366,7 +1366,7 @@ public class BookService {
     }
 
     private GenrePrep prepareGenreLookup(Long bookId) {
-        Book book = bookRepository.findById(bookId).orElse(null);
+        Title book = bookRepository.findById(bookId).orElse(null);
         if (book == null) {
             return GenrePrep.early(GenreLookupResultDto.builder()
                     .bookId(bookId)
@@ -1428,7 +1428,7 @@ public class BookService {
     }
 
     private GenreLookupResultDto applyGenreLookup(Long bookId, String title, List<String> genres) {
-        Book book = bookRepository.findById(bookId).orElse(null);
+        Title book = bookRepository.findById(bookId).orElse(null);
         if (book == null) {
             return GenreLookupResultDto.builder()
                     .bookId(bookId)
@@ -1522,15 +1522,15 @@ public class BookService {
             return List.of();
         }
 
-        Map<Long, Book> booksById = new HashMap<>();
-        for (Book book : bookRepository.findAllById(bookIds)) {
+        Map<Long, Title> booksById = new HashMap<>();
+        for (Title book : bookRepository.findAllById(bookIds)) {
             booksById.put(book.getId(), book);
         }
 
         Map<Long, ReadingDifficultyLookupResultDto> byId = new LinkedHashMap<>();
-        List<Book> toFill = new ArrayList<>();
+        List<Title> toFill = new ArrayList<>();
         for (Long bookId : bookIds) {
-            Book book = booksById.get(bookId);
+            Title book = booksById.get(bookId);
             if (book == null) {
                 byId.put(bookId, ReadingDifficultyLookupResultDto.builder()
                         .bookId(bookId)
@@ -1555,7 +1555,7 @@ public class BookService {
 
         for (int start = 0; start < toFill.size(); start += AskGrok.READING_DIFFICULTY_BATCH_SIZE) {
             int end = Math.min(start + AskGrok.READING_DIFFICULTY_BATCH_SIZE, toFill.size());
-            List<Book> batch = toFill.subList(start, end);
+            List<Title> batch = toFill.subList(start, end);
             for (ReadingDifficultyLookupResultDto result : fillReadingDifficultyBatch(batch)) {
                 byId.put(result.getBookId(), result);
             }
@@ -1571,9 +1571,9 @@ public class BookService {
         return results;
     }
 
-    private List<ReadingDifficultyLookupResultDto> fillReadingDifficultyBatch(List<Book> batch) {
+    private List<ReadingDifficultyLookupResultDto> fillReadingDifficultyBatch(List<Title> batch) {
         List<String> bookJsons = new ArrayList<>(batch.size());
-        for (Book book : batch) {
+        for (Title book : batch) {
             try {
                 bookJsons.add(objectMapper.writeValueAsString(toReadingDifficultyPromptMap(book)));
             } catch (Exception e) {
@@ -1589,7 +1589,7 @@ public class BookService {
         } catch (Exception e) {
             logger.error("Failed to lookup reading difficulty for {} books: {}", batch.size(), e.getMessage(), e);
             List<ReadingDifficultyLookupResultDto> failed = new ArrayList<>(batch.size());
-            for (Book book : batch) {
+            for (Title book : batch) {
                 failed.add(ReadingDifficultyLookupResultDto.builder()
                         .bookId(book.getId())
                         .title(book.getTitle())
@@ -1602,7 +1602,7 @@ public class BookService {
 
         List<ReadingDifficultyLookupResultDto> batchResults = new ArrayList<>(batch.size());
         for (int i = 0; i < batch.size(); i++) {
-            Book book = batch.get(i);
+            Title book = batch.get(i);
             String suggested = i < suggestions.size() ? suggestions.get(i) : null;
             ReadingDifficulty difficulty = ReadingDifficulty.tryParseAssignable(suggested);
             if (difficulty == null) {
@@ -1628,7 +1628,7 @@ public class BookService {
         return batchResults;
     }
 
-    private Map<String, Object> toReadingDifficultyPromptMap(Book book) {
+    private Map<String, Object> toReadingDifficultyPromptMap(Title book) {
         Map<String, Object> item = new LinkedHashMap<>();
         item.put("id", book.getId());
         item.put("title", book.getTitle());

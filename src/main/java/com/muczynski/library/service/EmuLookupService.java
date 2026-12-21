@@ -7,7 +7,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.muczynski.library.domain.AuthorNames;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.PublicLibrary;
 import com.muczynski.library.dto.CatalogMatchRef;
 import com.muczynski.library.dto.EmuLookupResultDto;
@@ -53,7 +53,7 @@ public class EmuLookupService {
     /**
      * Matches trailing physical-format labels our own titles often carry that EMU's
      * catalog titles don't have, e.g. " (DVD)", ", Audio CD". Copy-number suffixes
-     * (", c. 2") are stripped separately via {@link Book#stripCopySuffix(String)}.
+     * (", c. 2") are stripped separately via {@link Title#stripCopySuffix(String)}.
      * Applied repeatedly so stacked suffixes (", c. 2, Audio CD") are all stripped
      * before the title is used to search or match against EMU.
      */
@@ -95,14 +95,14 @@ public class EmuLookupService {
      * Lookup and update EMU Halle Library availability for a single book.
      */
     public EmuLookupResultDto lookupAndUpdateBook(Long bookId) {
-        Book book = bookRepository.findById(bookId)
+        Title book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new com.muczynski.library.exception.LibraryException("Title not found: " + bookId));
 
         return performEmuLookup(book);
     }
 
-    private EmuLookupResultDto performEmuLookup(Book book) {
-        List<String> titles = Book.titlesToSearch(book);
+    private EmuLookupResultDto performEmuLookup(Title book) {
+        List<String> titles = Title.titlesToSearch(book);
         if (titles.isEmpty()) {
             return EmuLookupResultDto.builder()
                     .bookId(book.getId())
@@ -270,7 +270,7 @@ public class EmuLookupService {
     /**
      * Strips trailing catalog noise (copy numbers, physical format labels) from a title
      * before it's used to search or match against EMU.
-     * See {@link Book#stripCopySuffix(String)} and {@link #TRAILING_FORMAT_SUFFIX_PATTERN}.
+     * See {@link Title#stripCopySuffix(String)} and {@link #TRAILING_FORMAT_SUFFIX_PATTERN}.
      */
     private String cleanTitle(String title) {
         if (title == null) {
@@ -280,7 +280,7 @@ public class EmuLookupService {
         String previous;
         do {
             previous = cleaned;
-            cleaned = Book.stripCopySuffix(cleaned);
+            cleaned = Title.stripCopySuffix(cleaned);
             cleaned = TRAILING_FORMAT_SUFFIX_PATTERN.matcher(cleaned).replaceAll("").trim();
         } while (!cleaned.equals(previous) && !cleaned.isEmpty());
         return cleaned.isEmpty() ? title.trim() : cleaned;

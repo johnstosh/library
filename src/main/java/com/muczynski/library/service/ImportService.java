@@ -368,8 +368,8 @@ public class ImportService {
                 for (int i = 1; i < existingBranches.size(); i++) {
                     Library duplicate = existingBranches.get(i);
                     // Reassign all books from duplicate to primary branch
-                    List<Book> booksToReassign = bookRepository.findAllByLibraryId(duplicate.getId());
-                    for (Book book : booksToReassign) {
+                    List<Title> booksToReassign = bookRepository.findAllByLibraryId(duplicate.getId());
+                    for (Title book : booksToReassign) {
                         book.setLibrary(branch);
                         bookRepository.save(book);
                         logger.debug("Reassigned book '{}' (ID: {}) from branch {} to branch {}",
@@ -577,8 +577,8 @@ public class ImportService {
         }
 
         // Match by title only (uk_book_title uniquely constrains title). Take lowest id if any.
-        List<Book> existingBooks = bookRepository.findAllByTitleOrderByIdAsc(bDto.getTitle());
-        Book book = existingBooks.isEmpty() ? new Book() : existingBooks.get(0);
+        List<Title> existingBooks = bookRepository.findAllByTitleOrderByIdAsc(bDto.getTitle());
+        Title book = existingBooks.isEmpty() ? new Title() : existingBooks.get(0);
 
         // Update/merge fields from DTO (preserve exact semantics)
         book.setTitle(bDto.getTitle());
@@ -682,15 +682,15 @@ public class ImportService {
             }
         }
 
-        Book book = null;
+        Title book = null;
         if (bookAuthorName != null && !bookAuthorName.isBlank()) {
-            List<Book> byTitleAuthor = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc(bookTitle, bookAuthorName);
+            List<Title> byTitleAuthor = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc(bookTitle, bookAuthorName);
             if (!byTitleAuthor.isEmpty()) {
                 book = byTitleAuthor.get(0);
             }
         }
         if (book == null) {
-            List<Book> books = bookRepository.findAllByTitleOrderByIdAsc(bookTitle);
+            List<Title> books = bookRepository.findAllByTitleOrderByIdAsc(bookTitle);
             if (books.isEmpty()) {
                 logger.warn("Title not found for loan: {}", bookTitle);
                 return;
@@ -736,20 +736,20 @@ public class ImportService {
         }
 
         String listName = fDto.getListName().trim();
-        Book book = null;
+        Title book = null;
         Author author = null;
 
         if (fDto.getBookTitle() != null && !fDto.getBookTitle().isBlank()) {
             String bookTitle = fDto.getBookTitle();
             String bookAuthorName = fDto.getBookAuthorName();
             if (bookAuthorName != null && !bookAuthorName.isBlank()) {
-                List<Book> byTitleAuthor = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc(bookTitle, bookAuthorName);
+                List<Title> byTitleAuthor = bookRepository.findAllByTitleAndAuthor_NameOrderByIdAsc(bookTitle, bookAuthorName);
                 if (!byTitleAuthor.isEmpty()) {
                     book = byTitleAuthor.get(0);
                 }
             }
             if (book == null) {
-                List<Book> books = bookRepository.findAllByTitleOrderByIdAsc(bookTitle);
+                List<Title> books = bookRepository.findAllByTitleOrderByIdAsc(bookTitle);
                 if (!books.isEmpty()) {
                     book = books.get(0);
                 }
@@ -797,13 +797,13 @@ public class ImportService {
             return;
         }
 
-        List<Book> books = bookRepository.findAllByTitleOrderByIdAsc(pDto.getBookTitle());
+        List<Title> books = bookRepository.findAllByTitleOrderByIdAsc(pDto.getBookTitle());
         if (books.isEmpty()) {
             logger.warn("Title not found for price: {}", pDto.getBookTitle());
             return;
         }
 
-        Book book = books.get(0);
+        Title book = books.get(0);
         BookPrice price = bookPriceRepository.findByBook_IdAndCover(book.getId(), pDto.getCover())
                 .orElseGet(BookPrice::new);
         price.setBook(book);
@@ -856,7 +856,7 @@ public class ImportService {
             logger.warn("Seller {} not found for listing {}", dto.getVendorId(), dto.getAbeListingId());
             return;
         }
-        List<Book> books = bookRepository.findAllByTitleOrderByIdAsc(dto.getBookTitle());
+        List<Title> books = bookRepository.findAllByTitleOrderByIdAsc(dto.getBookTitle());
         if (books.isEmpty()) {
             logger.warn("Title not found for listing: {}", dto.getBookTitle());
             return;
@@ -935,7 +935,7 @@ public class ImportService {
         // Export books (new format: authorName reference instead of embedded author object)
         // Note: lastModified is NOT exported because it gets updated during import
         List<ImportBookDto> bookDtos = new ArrayList<>();
-        for (Book book : bookRepository.findAllWithAuthorAndLibrary()) {
+        for (Title book : bookRepository.findAllWithAuthorAndLibrary()) {
             ImportBookDto bDto = mapBookToDto(book);
             bookDtos.add(bDto);
         }
@@ -1142,8 +1142,8 @@ public class ImportService {
                 if (ids.isEmpty()) {
                     break;
                 }
-                List<Book> batch = bookRepository.findBooksByIdsWithAuthorAndLibrary(ids);
-                for (Book book : batch) {
+                List<Title> batch = bookRepository.findBooksByIdsWithAuthorAndLibrary(ids);
+                for (Title book : batch) {
                     ImportBookDto bDto = mapBookToDto(book);
                     mapper.writeValue(generator, bDto);
                     lastId = book.getId();
@@ -1234,7 +1234,7 @@ public class ImportService {
         logger.info("Streaming JSON export completed successfully");
     }
 
-    private ImportBookDto mapBookToDto(Book book) {
+    private ImportBookDto mapBookToDto(Title book) {
         ImportBookDto bDto = new ImportBookDto();
         bDto.setTitle(book.getTitle());
         if (book.getAlternateTitles() != null && !book.getAlternateTitles().isEmpty()) {
@@ -1616,10 +1616,10 @@ public class ImportService {
         if (!ids.isEmpty()) {
             nextAfterId = ids.get(ids.size() - 1);
             // LOB-safe: id batch then fetch with author/library (never full findAll LOBs)
-            List<Book> batch = bookRepository.findBooksByIdsWithAuthorAndLibrary(ids);
-            Map<Long, Book> byId = batch.stream().collect(Collectors.toMap(Book::getId, b -> b, (a, b) -> a));
+            List<Title> batch = bookRepository.findBooksByIdsWithAuthorAndLibrary(ids);
+            Map<Long, Title> byId = batch.stream().collect(Collectors.toMap(Title::getId, b -> b, (a, b) -> a));
             for (Long id : ids) {
-                Book book = byId.get(id);
+                Title book = byId.get(id);
                 if (book == null) continue;
                 items.add(mapBookToDto(book));
                 nextAfterId = id;

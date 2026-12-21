@@ -4,7 +4,7 @@
 package com.muczynski.library.freetext;
 
 import com.muczynski.library.domain.AuthorNames;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.RejectedMatches;
 import com.muczynski.library.dto.FreeTextBulkLookupResultDto;
 import com.muczynski.library.exception.LibraryException;
@@ -58,10 +58,10 @@ public class FreeTextLookupService {
      * @return result with URL if found, or error message if not
      */
     public FreeTextBulkLookupResultDto lookupBook(Long bookId) {
-        Book book = bookRepository.findById(bookId)
+        Title book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new LibraryException("Title not found: " + bookId));
 
-        List<String> titles = Book.titlesToSearch(book);
+        List<String> titles = Title.titlesToSearch(book);
         if (titles.isEmpty()) {
             return FreeTextBulkLookupResultDto.builder()
                     .bookId(bookId)
@@ -261,7 +261,7 @@ public class FreeTextLookupService {
      *
      * @return the freeTextUrl value after the merge
      */
-    private static String allowedFreeText(Book book, Discovery discovery) {
+    private static String allowedFreeText(Title book, Discovery discovery) {
         if (discovery == null || discovery.getUrls() == null || discovery.getUrls().isBlank()) {
             return null;
         }
@@ -271,7 +271,7 @@ public class FreeTextLookupService {
                 discovery.getUrls(), book.getInvalidFreeTextUrls(), book.getInvalidFreeAudioUrls(), audio);
     }
 
-    private String applyFoundUrls(Book book, String foundUrls) {
+    private String applyFoundUrls(Title book, String foundUrls) {
         String merged = FreeTextLookupCache.mergeUrls(book.getFreeTextUrl(), foundUrls);
         if (!Objects.equals(merged, book.getFreeTextUrl())) {
             book.setFreeTextUrl(merged);
@@ -281,7 +281,7 @@ public class FreeTextLookupService {
     }
 
     /** Record that this search finished, then save the managed book. */
-    private void stampSearch(Book book) {
+    private void stampSearch(Title book) {
         book.setFreeTextLastSearched(LocalDateTime.now(ZoneOffset.UTC));
         bookRepository.save(book);
     }

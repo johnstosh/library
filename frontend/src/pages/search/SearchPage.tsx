@@ -512,7 +512,7 @@ function BookResult({ book, isLibrarian }: BookResultProps) {
             />
             <div className="flex-1 min-w-0">
               <h3 className="text-lg font-semibold text-gray-900">
-                <EntityLink to={`/books/${book.id}`} data-test={`book-result-title-${book.id}`}>
+                <EntityLink to={`/titles/${book.id}`} data-test={`book-result-title-${book.id}`}>
                   {book.title}
                 </EntityLink>
               </h3>
@@ -596,7 +596,7 @@ function BookResult({ book, isLibrarian }: BookResultProps) {
             <div className="flex gap-1 items-center">
               <FavoriteStar itemType="BOOK" itemId={book.id} />
               <IconButton
-                to={`/books/${book.id}`}
+                to={`/titles/${book.id}`}
                 icon={<BookIcon />}
                 label="View Details"
                 data-test={`book-result-view-${book.id}`}
@@ -614,7 +614,7 @@ function BookResult({ book, isLibrarian }: BookResultProps) {
             {isLibrarian && (
               <div className="flex gap-1">
                 <IconButton
-                  to={`/books/${book.id}/edit`}
+                  to={`/titles/${book.id}/edit`}
                   icon={<EditIcon />}
                   label="Edit"
                   tone="primary"

@@ -620,7 +620,7 @@ export function PhotosPage() {
                           {photo.bookTitle ? (
                             <div>
                               {photo.bookId ? (
-                                <EntityLink to={`/books/${photo.bookId}`} className="font-medium">
+                                <EntityLink to={`/titles/${photo.bookId}`} className="font-medium">
                                   {photo.bookTitle}
                                 </EntityLink>
                               ) : (

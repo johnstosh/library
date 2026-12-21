@@ -177,8 +177,8 @@ class OutgoingEmailTest {
                 message,
                 "Lives of Saints",
                 "Frequency: weekly. To change frequency, unsubscribe and sign up again.",
-                "A Book\nhttps://library.muczynskifamily.com/books/3\nFebruary 3",
-                "<p><a href=\"https://library.muczynskifamily.com/books/3\">A Book</a></p>",
+                "A Book\nhttps://library.muczynskifamily.com/titles/3\nFebruary 3",
+                "<p><a href=\"https://library.muczynskifamily.com/titles/3\">A Book</a></p>",
                 "https://library.muczynskifamily.com/mailing-lists/unsubscribe/abc");
 
         String html = message.getHtmlBody();

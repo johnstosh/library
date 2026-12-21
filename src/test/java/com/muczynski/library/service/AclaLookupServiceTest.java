@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.PublicLibrary;
 import com.muczynski.library.domain.RejectedHolding;
 import com.muczynski.library.dto.AclaLookupResultDto;
@@ -85,12 +85,12 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_marksAllThreeFormatsAvailable() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_WITH_ALL_FORMATS);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -108,12 +108,12 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_ebookOnly_marksPaperAndAudioFalse() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_EBOOK_ONLY);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -125,7 +125,7 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_followUpFormatSearchFillsMissingEbook() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
@@ -135,7 +135,7 @@ class AclaLookupServiceTest {
                         RESPONSE_NO_MATCH,
                         RESPONSE_NO_MATCH,
                         RESPONSE_EBOOK_ONLY);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -147,7 +147,7 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_noMatch_setsLookupError() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Nonexistent Book Title");
         book.setAclaAudioAvailable(true);
@@ -157,7 +157,7 @@ class AclaLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_NO_MATCH);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -174,14 +174,14 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_restTemplateThrows_setsErrorMessage() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenThrow(new RuntimeException("connection timed out"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -192,7 +192,7 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_httpErrorWithHugeBody_storesShortStatusError() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
 
@@ -200,7 +200,7 @@ class AclaLookupServiceTest {
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class))).thenThrow(httpError);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -212,7 +212,7 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_retriesForbiddenThenSucceeds() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
         AclaLookupService retryingService = new AclaLookupService(
                 bookRepository, aclaRestTemplate, 2, 0, 0);
 
@@ -222,7 +222,7 @@ class AclaLookupServiceTest {
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenThrow(httpError)
                 .thenReturn(RESPONSE_WITH_ALL_FORMATS);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = retryingService.lookupAndUpdateBook(1L);
 
@@ -234,13 +234,13 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_followUpForbidden_keepsFormatsFromFirstSearch() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_PAPER_ONLY)
                 .thenThrow(forbiddenWithHugeBody());
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -271,14 +271,14 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_longExceptionMessage_truncatesLookupErrorTo255() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenThrow(new RuntimeException("x".repeat(1000)));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -299,12 +299,12 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_stripsCopyAndFormatSuffixesBeforeMatching() {
-        Book book = bookWithAuthor("Test Book, c. 2 (DVD)", "Test Author");
+        Title book = bookWithAuthor("Test Book, c. 2 (DVD)", "Test Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_WITH_ALL_FORMATS);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -320,7 +320,7 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_fallsBackToColonTruncatedTitle_whenFullTitleSearchFindsNothing() {
-        Book book = bookWithAuthor("Crucial Conversations: Tools for Talking When Stakes Are High", "Kerry Patterson");
+        Title book = bookWithAuthor("Crucial Conversations: Tools for Talking When Stakes Are High", "Kerry Patterson");
 
         String responseShortTitle = """
                 {"entities":{"bibs":{
@@ -331,7 +331,7 @@ class AclaLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_NO_MATCH, responseShortTitle);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -342,7 +342,7 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_doesNotMatchUnrelatedTitleStartingWithSameWord_noAuthor() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Ellen");
 
@@ -355,7 +355,7 @@ class AclaLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(responseUnrelated);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -365,7 +365,7 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_doesNotMatchWhenTitlesDifferInLength_noFuzzyMatching() {
-        Book book = bookWithAuthor("Crucial Conversations", "Kerry Patterson");
+        Title book = bookWithAuthor("Crucial Conversations", "Kerry Patterson");
 
         String responseLongerTitle = """
                 {"entities":{"bibs":{
@@ -376,7 +376,7 @@ class AclaLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(responseLongerTitle);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -385,7 +385,7 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_doesNotMatchSubstringAuthorName() {
-        Book book = bookWithAuthor("Short Title", "Ellen White");
+        Title book = bookWithAuthor("Short Title", "Ellen White");
 
         String responseDifferentAuthor = """
                 {"entities":{"bibs":{
@@ -396,7 +396,7 @@ class AclaLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(responseDifferentAuthor);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -405,7 +405,7 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_matchesExactAuthorWordAmongMultipleWords() {
-        Book book = bookWithAuthor("Short Title", "Ellen White");
+        Title book = bookWithAuthor("Short Title", "Ellen White");
 
         String responseMatchingAuthor = """
                 {"entities":{"bibs":{
@@ -416,15 +416,15 @@ class AclaLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(responseMatchingAuthor);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
         assertTrue(result.isSuccess());
     }
 
-    private Book bookWithAuthor(String title, String authorName) {
-        Book book = new Book();
+    private Title bookWithAuthor(String title, String authorName) {
+        Title book = new Title();
         book.setId(1L);
         book.setTitle(title);
         Author author = new Author();
@@ -435,12 +435,12 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_noAlternateTitle_usesOnlyPrimaryUnchanged() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_WITH_ALL_FORMATS);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -452,7 +452,7 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_withAlternateTitle_searchesBothAndMergesFlags() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
         book.setAlternateTitles(List.of("Test Book Alt"));
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
@@ -460,7 +460,7 @@ class AclaLookupServiceTest {
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_NO_MATCH)
                 .thenReturn(RESPONSE_WITH_ALL_FORMATS_ALT_TITLE);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -473,13 +473,13 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_skipsARejectedBibAndKeepsTheOthers() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
         book.setInvalidHoldings(List.of(new RejectedHolding(
                 PublicLibrary.ACLA, "S1", null, "wrong copy", null, null)));
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_WITH_ALL_FORMATS);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 
@@ -493,7 +493,7 @@ class AclaLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_rejectedOnlyBibsAreNotHeld() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
         book.setAclaPaperAvailable(true);
         book.setInvalidHoldings(List.of(
                 new RejectedHolding(PublicLibrary.ACLA, "S1", null, "wrong copy", null, null),
@@ -502,7 +502,7 @@ class AclaLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(aclaRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_WITH_ALL_FORMATS);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         AclaLookupResultDto result = aclaLookupService.lookupAndUpdateBook(1L);
 

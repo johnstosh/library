@@ -86,7 +86,7 @@ export function GrokipediaLookupResultsModal({
                   </td>
                   <td className="px-4 py-3 overflow-hidden truncate text-sm text-gray-900">
                     {entityType === 'book' && result.bookId ? (
-                      <EntityLink to={`/books/${result.bookId}`}>
+                      <EntityLink to={`/titles/${result.bookId}`}>
                         {result.name || `Title ID: ${result.bookId}`}
                       </EntityLink>
                     ) : entityType === 'author' && result.authorId ? (

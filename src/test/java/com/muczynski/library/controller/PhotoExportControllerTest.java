@@ -5,7 +5,7 @@ package com.muczynski.library.controller;
 
 import com.muczynski.library.domain.Author;
 import com.muczynski.library.domain.Authority;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Photo;
 import com.muczynski.library.domain.User;
 import com.muczynski.library.repository.AuthorRepository;
@@ -90,7 +90,7 @@ class PhotoExportControllerTest {
     @MockitoBean
     private GooglePhotosLibraryClient googlePhotosLibraryClient;
 
-    private Book testBook;
+    private Title testBook;
     private Author testAuthor;
     private User testUser;
 
@@ -120,7 +120,7 @@ class PhotoExportControllerTest {
         testAuthor = authorRepository.save(testAuthor);
 
         // Create test book
-        testBook = new Book();
+        testBook = new Title();
         testBook.setTitle("Test Book");
         testBook.setAuthor(testAuthor);
         testBook = bookRepository.save(testBook);
@@ -174,7 +174,7 @@ class PhotoExportControllerTest {
         return hexString.toString();
     }
 
-    private Photo createPhotoWithImage(Book book, String caption) throws Exception {
+    private Photo createPhotoWithImage(Title book, String caption) throws Exception {
         byte[] imageBytes = createDummyImage(200, 300);
         Photo photo = new Photo();
         photo.setBook(book);
@@ -187,7 +187,7 @@ class PhotoExportControllerTest {
         return photoRepository.save(photo);
     }
 
-    private Photo createPhotoWithPermanentId(Book book, String permanentId) throws Exception {
+    private Photo createPhotoWithPermanentId(Title book, String permanentId) throws Exception {
         byte[] imageBytes = createDummyImage(200, 300);
         Photo photo = new Photo();
         photo.setBook(book);
@@ -202,7 +202,7 @@ class PhotoExportControllerTest {
         return photoRepository.save(photo);
     }
 
-    private Photo createPhotoNeedingImport(Book book, String permanentId) {
+    private Photo createPhotoNeedingImport(Title book, String permanentId) {
         Photo photo = new Photo();
         photo.setBook(book);
         photo.setContentType(MediaType.IMAGE_JPEG_VALUE);

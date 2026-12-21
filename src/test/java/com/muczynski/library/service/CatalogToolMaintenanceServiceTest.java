@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.dto.CatalogToolApplyResultDto;
 import com.muczynski.library.dto.CatalogToolCandidatesDto;
@@ -57,13 +57,13 @@ class CatalogToolMaintenanceServiceTest {
     void chicagoPreviewListsEveryTitleThatWillChangeAndSkipsATakenTitle() {
         String token = token();
         Author author = authorRepository.save(author("Author " + token));
-        Book lower = bookRepository.save(book("the history of " + token, author));
-        Book ready = bookRepository.save(book("Ready " + token, author));
-        Book withdrawn = book("a withdrawn " + token, author);
+        Title lower = bookRepository.save(book("the history of " + token, author));
+        Title ready = bookRepository.save(book("Ready " + token, author));
+        Title withdrawn = book("a withdrawn " + token, author);
         withdrawn.setStatus(BookStatus.WITHDRAWN);
         withdrawn = bookRepository.save(withdrawn);
-        Book taken = bookRepository.save(book(ChicagoTitleCase.toChicago("the taken " + token), author));
-        Book collision = bookRepository.save(book("the taken " + token, author));
+        Title taken = bookRepository.save(book(ChicagoTitleCase.toChicago("the taken " + token), author));
+        Title collision = bookRepository.save(book("the taken " + token, author));
 
         CatalogToolPreviewDto preview = service.previewChicago();
 
@@ -83,7 +83,7 @@ class CatalogToolMaintenanceServiceTest {
     void chicagoApplyWritesThePreviewAndUndoRestoresIt() {
         String token = token();
         Author author = authorRepository.save(author("Author " + token));
-        Book lower = bookRepository.save(book("the history of " + token, author));
+        Title lower = bookRepository.save(book("the history of " + token, author));
         String before = lower.getTitle();
         String after = ChicagoTitleCase.toChicago(before);
 
@@ -108,7 +108,7 @@ class CatalogToolMaintenanceServiceTest {
     void chicagoApplySkipsATitleThatChangedSinceRecalc() {
         String token = token();
         Author author = authorRepository.save(author("Author " + token));
-        Book lower = bookRepository.save(book("edited " + token, author));
+        Title lower = bookRepository.save(book("edited " + token, author));
 
         CatalogToolApplyResultDto applied = service.applyChicago(List.of(
                 change(lower.getId(), "the history of " + token, "the history of " + token,
@@ -124,7 +124,7 @@ class CatalogToolMaintenanceServiceTest {
         String token = token();
         Author author = authorRepository.save(author("Author " + token));
         String before = "the history of " + token;
-        Book lower = bookRepository.save(book(before, author));
+        Title lower = bookRepository.save(book(before, author));
         String after = ChicagoTitleCase.toChicago(before);
         CatalogToolApplyResultDto applied = service.applyChicago(List.of(change(lower.getId(), before, before, after)));
         bookRepository.save(book(before, author));
@@ -141,11 +141,11 @@ class CatalogToolMaintenanceServiceTest {
     void grokipediaApplyAddsOnlyAndUndoRestoresThePreviousValue() {
         String token = token();
         Author author = authorRepository.save(author("Author " + token));
-        Book empty = bookRepository.save(book("Empty " + token, author));
-        Book dashed = book("Dash " + token, author);
+        Title empty = bookRepository.save(book("Empty " + token, author));
+        Title dashed = book("Dash " + token, author);
         dashed.setGrokipediaUrl("-");
         dashed = bookRepository.save(dashed);
-        Book existing = book("Kept " + token, author);
+        Title existing = book("Kept " + token, author);
         existing.setGrokipediaUrl("https://grokipedia.com/page/Kept_" + token);
         existing = bookRepository.save(existing);
         String added = "https://grokipedia.com/page/Empty_" + token;
@@ -175,8 +175,8 @@ class CatalogToolMaintenanceServiceTest {
     void grokipediaCandidatesIncludeBooksThatAlreadyHaveAUrl() {
         String token = token();
         Author author = authorRepository.save(author("Author " + token));
-        Book empty = bookRepository.save(book("Empty " + token, author));
-        Book linked = book("Linked " + token, author);
+        Title empty = bookRepository.save(book("Empty " + token, author));
+        Title linked = book("Linked " + token, author);
         linked.setGrokipediaUrl("https://grokipedia.com/page/Linked_" + token);
         linked = bookRepository.save(linked);
 
@@ -190,7 +190,7 @@ class CatalogToolMaintenanceServiceTest {
     void grokipediaApplyAddsAnAlternateUrlWithoutRemovingTheExistingOne() {
         String token = token();
         Author author = authorRepository.save(author("Author " + token));
-        Book book = book("Linked " + token, author);
+        Title book = book("Linked " + token, author);
         String kept = "https://grokipedia.com/page/Linked_" + token;
         String added = "https://grokipedia.com/page/Alt_" + token;
         book.setGrokipediaUrl(kept);
@@ -298,8 +298,8 @@ class CatalogToolMaintenanceServiceTest {
         return author;
     }
 
-    private static Book book(String title, Author author) {
-        Book book = new Book();
+    private static Title book(String title, Author author) {
+        Title book = new Title();
         book.setTitle(title);
         book.setAuthor(author);
         book.setStatus(BookStatus.ACTIVE);

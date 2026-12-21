@@ -90,7 +90,7 @@ public class DataManagementUITest {
         page.fill("[data-test='login-username']", "librarian");
         page.fill("[data-test='login-password']", "password");
         page.click("[data-test='login-submit']");
-        page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(20000L));
+        page.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(20000L));
     }
 
     private void openDataManagement() {

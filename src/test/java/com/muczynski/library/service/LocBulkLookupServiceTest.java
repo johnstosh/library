@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.dto.LocLookupResultDto;
 import com.muczynski.library.model.LocCallNumberResponse;
 import com.muczynski.library.model.LocSearchRequest;
@@ -46,7 +46,7 @@ class LocBulkLookupServiceTest {
     @Test
     void lookupAndUpdateBook_aiSuggestFallback_whenAllStrategiesFail() {
         // Arrange - book without colon in title (skips strategies 3 & 4)
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
         Author author = new Author();
@@ -57,7 +57,7 @@ class LocBulkLookupServiceTest {
         when(locCatalogService.getLocCallNumber(any(LocSearchRequest.class)))
                 .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "No results found"));
         when(askGrok.suggestLocNumber("Test Book", "Test Author")).thenReturn("PS3511.I9 G7");
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         // Act
         LocLookupResultDto result = locBulkLookupService.lookupAndUpdateBook(1L);
@@ -72,7 +72,7 @@ class LocBulkLookupServiceTest {
     @Test
     void lookupAndUpdateBook_aiSuggestFallback_whenAiAlsoFails() {
         // Arrange
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
         Author author = new Author();
@@ -97,7 +97,7 @@ class LocBulkLookupServiceTest {
     @Test
     void lookupAndUpdateBook_aiSuggestFallback_afterTruncatedTitleFails() {
         // Arrange - book with colon in title (exercises strategies 3 & 4 before AI)
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Main Title: Subtitle");
         Author author = new Author();
@@ -108,7 +108,7 @@ class LocBulkLookupServiceTest {
         when(locCatalogService.getLocCallNumber(any(LocSearchRequest.class)))
                 .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "No results found"));
         when(askGrok.suggestLocNumber("Main Title: Subtitle", "Test Author")).thenReturn("BX1234.A5");
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         // Act
         LocLookupResultDto result = locBulkLookupService.lookupAndUpdateBook(1L);
@@ -122,7 +122,7 @@ class LocBulkLookupServiceTest {
     @Test
     void lookupAndUpdateBook_locSuccess_noAiFallback() {
         // Arrange - LOC lookup succeeds on first strategy
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
         Author author = new Author();
@@ -136,7 +136,7 @@ class LocBulkLookupServiceTest {
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(locCatalogService.getLocCallNumber(any(LocSearchRequest.class))).thenReturn(response);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         // Act
         LocLookupResultDto result = locBulkLookupService.lookupAndUpdateBook(1L);

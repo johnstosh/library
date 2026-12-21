@@ -87,7 +87,7 @@ class ImportExportRoundTripTest {
 
     private Library testLibrary;
     private List<Author> authors = new ArrayList<>();
-    private List<Book> books = new ArrayList<>();
+    private List<Title> books = new ArrayList<>();
     private List<User> users = new ArrayList<>();
     private List<Loan> loans = new ArrayList<>();
     private List<Photo> photos = new ArrayList<>();
@@ -110,7 +110,7 @@ class ImportExportRoundTripTest {
             author = authorRepository.save(author);
             authors.add(author);
 
-            Book book = randomBook.create(author);
+            Title book = randomBook.create(author);
             book.setTitle("RoundTrip Book " + i);  // Ensure unique titles
             book = bookRepository.save(book);
             books.add(book);
@@ -330,7 +330,7 @@ class ImportExportRoundTripTest {
     @WithMockUser(authorities = "LIBRARIAN")
     void testImportWithPhotosForBooksWithoutAuthor() throws Exception {
         // Create a book without author
-        Book bookNoAuthor = new Book();
+        Title bookNoAuthor = new Title();
         bookNoAuthor.setTitle("Book Without Author");
         bookNoAuthor.setPublicationYear(2025);
         bookNoAuthor.setStatus(BookStatus.ACTIVE);
@@ -370,7 +370,7 @@ class ImportExportRoundTripTest {
         // Regression test: JSON import must be able to save/update Photo entities
         // that have OID-type image data without "column 'image' is of type oid but
         // expression is of type bytea" errors.
-        Book book = new Book();
+        Title book = new Title();
         book.setTitle("OID Test Book");
         book.setAuthor(authors.get(0));
         book.setStatus(BookStatus.ACTIVE);
@@ -487,7 +487,7 @@ class ImportExportRoundTripTest {
     @WithMockUser(authorities = "LIBRARIAN")
     void testElectronicResourceAndTagsRoundTrip() throws Exception {
         // Create a book explicitly marked as electronic with known tags
-        Book eBook = new Book();
+        Title eBook = new Title();
         eBook.setTitle("ElectronicBook RoundTrip Test");
         eBook.setAuthor(authors.get(0));
         eBook.setLibrary(testLibrary);
@@ -498,7 +498,7 @@ class ImportExportRoundTripTest {
         eBook = bookRepository.save(eBook);
 
         // Create a non-electronic book with tags
-        Book printBook = new Book();
+        Title printBook = new Title();
         printBook.setTitle("PrintBook RoundTrip Test");
         printBook.setAuthor(authors.get(1));
         printBook.setLibrary(testLibrary);
@@ -544,13 +544,13 @@ class ImportExportRoundTripTest {
                 .content(exportedJson))
                 .andExpect(status().isOk());
 
-        Book reimportedEBook = bookRepository.findAllByTitleOrderByIdAsc("ElectronicBook RoundTrip Test").get(0);
+        Title reimportedEBook = bookRepository.findAllByTitleOrderByIdAsc("ElectronicBook RoundTrip Test").get(0);
         assertTrue(Boolean.TRUE.equals(reimportedEBook.getElectronicResource()),
                 "electronicResource should be true after round-trip import");
         assertTrue(reimportedEBook.getTagsList().containsAll(java.util.List.of("theology", "fiction")),
                 "tags should be preserved after round-trip import");
 
-        Book reimportedPrintBook = bookRepository.findAllByTitleOrderByIdAsc("PrintBook RoundTrip Test").get(0);
+        Title reimportedPrintBook = bookRepository.findAllByTitleOrderByIdAsc("PrintBook RoundTrip Test").get(0);
         assertFalse(Boolean.TRUE.equals(reimportedPrintBook.getElectronicResource()),
                 "electronicResource should remain false after round-trip import");
         assertEquals(BookCoverType.LIBRARY_BINDING, reimportedPrintBook.getBinding(),

@@ -28,7 +28,7 @@ public class RandomPhoto {
     /**
      * Creates a random photo associated with a book.
      */
-    public Photo createForBook(Book book, int photoOrder) {
+    public Photo createForBook(Title book, int photoOrder) {
         Photo photo = new Photo();
         photo.setBook(book);
         photo.setAuthor(book.getAuthor());

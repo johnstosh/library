@@ -61,7 +61,7 @@ public final class BookTitles {
      * A trailing copy-number suffix is ignored.
      */
     static String compareKey(String title) {
-        String stripped = Book.stripCopySuffix(title);
+        String stripped = Title.stripCopySuffix(title);
         if (stripped == null || stripped.isBlank()) {
             return "";
         }

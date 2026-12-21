@@ -48,8 +48,8 @@ public class RandomBook {
 
     private static final Random RANDOM = new Random();
 
-    public Book create(Author author) {
-        Book book = new Book();
+    public Title create(Author author) {
+        Title book = new Title();
         book.setTitle(generateRandomTitle());
         book.setAuthor(author);
         book.setLibrary(branchRepository.findAll().get(0));

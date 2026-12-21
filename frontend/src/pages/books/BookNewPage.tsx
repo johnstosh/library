@@ -6,11 +6,11 @@ export function BookNewPage() {
   const navigate = useNavigate()
 
   const handleSuccess = () => {
-    navigate('/books')
+    navigate('/titles')
   }
 
   const handleCancel = () => {
-    navigate('/books')
+    navigate('/titles')
   }
 
   return (

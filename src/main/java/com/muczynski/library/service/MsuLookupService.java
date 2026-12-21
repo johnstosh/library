@@ -7,7 +7,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.muczynski.library.domain.AuthorNames;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.PublicLibrary;
 import com.muczynski.library.dto.CatalogMatchRef;
 import com.muczynski.library.dto.MsuLookupResultDto;
@@ -101,13 +101,13 @@ public class MsuLookupService {
      * Lookup and update Michigan State University availability for a single book.
      */
     public MsuLookupResultDto lookupAndUpdateBook(Long bookId) {
-        Book book = bookRepository.findById(bookId)
+        Title book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new com.muczynski.library.exception.LibraryException("Title not found: " + bookId));
         return performMsuLookup(book);
     }
 
-    private MsuLookupResultDto performMsuLookup(Book book) {
-        List<String> titles = Book.titlesToSearch(book);
+    private MsuLookupResultDto performMsuLookup(Title book) {
+        List<String> titles = Title.titlesToSearch(book);
         if (titles.isEmpty()) {
             return MsuLookupResultDto.builder()
                     .bookId(book.getId())
@@ -234,7 +234,7 @@ public class MsuLookupService {
         String previous;
         do {
             previous = cleaned;
-            cleaned = Book.stripCopySuffix(cleaned);
+            cleaned = Title.stripCopySuffix(cleaned);
             cleaned = TRAILING_FORMAT_SUFFIX_PATTERN.matcher(cleaned).replaceAll("").trim();
         } while (!cleaned.equals(previous) && !cleaned.isEmpty());
         return cleaned.isEmpty() ? title.trim() : cleaned;

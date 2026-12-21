@@ -6,7 +6,7 @@ export function LibrarianRoute() {
   const user = useAuthStore((state) => state.user)
 
   if (!user || user.authority !== 'LIBRARIAN') {
-    return <Navigate to="/books" replace />
+    return <Navigate to="/titles" replace />
   }
 
   return <Outlet />

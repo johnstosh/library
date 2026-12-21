@@ -91,7 +91,7 @@ export function SavedBooksTable({ books, isLoading, onRefresh }: SavedBooksTable
               <tr key={book.id} className="hover:bg-gray-50" data-entity-id={book.id}>
                 <td className="px-6 py-4 overflow-hidden truncate">
                   <div>
-                    <EntityLink to={`/books/${book.id}`} className="text-sm font-medium" data-test={`saved-book-title-${book.id}`}>
+                    <EntityLink to={`/titles/${book.id}`} className="text-sm font-medium" data-test={`saved-book-title-${book.id}`}>
                       {book.title}
                     </EntityLink>
                     {book.author && (
@@ -120,7 +120,7 @@ export function SavedBooksTable({ books, isLoading, onRefresh }: SavedBooksTable
                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                   <div className="flex justify-end gap-2">
                     <IconButton
-                      to={`/books/${book.id}`}
+                      to={`/titles/${book.id}`}
                       icon={<BookIcon />}
                       label="View Details"
                       data-test={`view-book-${book.id}`}
@@ -135,7 +135,7 @@ export function SavedBooksTable({ books, isLoading, onRefresh }: SavedBooksTable
                       />
                     )}
                     <IconButton
-                      to={`/books/${book.id}/edit`}
+                      to={`/titles/${book.id}/edit`}
                       icon={<EditIcon />}
                       label="Edit"
                       tone="primary"

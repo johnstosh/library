@@ -471,7 +471,7 @@ export function LoanFormPage({ title, loan, onSuccess, onCancel, initialFilters,
                   <div>
                     <p className="text-sm font-medium text-gray-500">Title</p>
                     <p className="text-gray-900">
-                      <EntityLink to={`/books/${loan.bookId}`}>{loan.bookTitle}</EntityLink>
+                      <EntityLink to={`/titles/${loan.bookId}`}>{loan.bookTitle}</EntityLink>
                     </p>
                   </div>
                   <div>

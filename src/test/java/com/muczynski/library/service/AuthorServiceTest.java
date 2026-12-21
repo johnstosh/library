@@ -5,7 +5,7 @@ package com.muczynski.library.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Photo;
 import com.muczynski.library.dto.AuthorDto;
 import com.muczynski.library.dto.AuthorEnrichmentResultDto;
@@ -292,7 +292,7 @@ class AuthorServiceTest {
         AuthorDto dto = new AuthorDto();
         dto.setId(1L);
         dto.setName("John Smith");
-        Book book = new Book();
+        Title book = new Title();
         book.setTitle("The Quiet Parish");
         when(authorRepository.findById(1L)).thenReturn(Optional.of(author));
         when(bookRepository.findByAuthorIdOrderByTitleAsc(1L)).thenReturn(List.of(book));

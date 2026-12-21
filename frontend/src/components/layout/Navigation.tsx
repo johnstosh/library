@@ -119,7 +119,7 @@ export function Navigation() {
                 {isAuthenticated && (
                   <>
                     <NavLink to="/mailing-lists" className={desktopNavCls} data-test="nav-mailing-lists">Mailing Lists</NavLink>
-                    <NavLink to="/books"    className={desktopNavCls} data-test="nav-books">Titles</NavLink>
+                    <NavLink to="/titles"    className={desktopNavCls} data-test="nav-books">Titles</NavLink>
                     <NavLink to="/authors"  className={desktopNavCls} data-test="nav-authors">Authors</NavLink>
                     <NavLink to="/loans"    className={desktopNavCls} data-test="nav-loans">Loans</NavLink>
                   </>
@@ -285,7 +285,7 @@ export function Navigation() {
               {isAuthenticated && (
                 <>
                   <NavLink to="/mailing-lists" className={mobileNavCls} data-test="nav-mailing-lists-mobile" onClick={() => close()}>Mailing Lists</NavLink>
-                  <NavLink to="/books"    className={mobileNavCls} data-test="nav-books-mobile"    onClick={() => close()}>Titles</NavLink>
+                  <NavLink to="/titles"    className={mobileNavCls} data-test="nav-books-mobile"    onClick={() => close()}>Titles</NavLink>
                   <NavLink to="/authors"  className={mobileNavCls} data-test="nav-authors-mobile"  onClick={() => close()}>Authors</NavLink>
                   <NavLink to="/loans"    className={mobileNavCls} data-test="nav-loans-mobile"    onClick={() => close()}>Loans</NavLink>
                 </>

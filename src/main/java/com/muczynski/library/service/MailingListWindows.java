@@ -18,7 +18,7 @@ import java.util.Objects;
 
 /**
  * Content windows for mailing-list issues. Dates are Eastern calendar days.
- * {@code Book.dateAddedToLibrary} is stored as a UTC local date-time.
+ * {@code Title.dateAddedToLibrary} is stored as a UTC local date-time.
  */
 public final class MailingListWindows {
 

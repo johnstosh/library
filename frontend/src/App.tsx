@@ -1,6 +1,6 @@
 // (c) Copyright 2025 by Muczynski
 import { useEffect, lazy, Suspense } from 'react'
-import { Routes, Route, useNavigate } from 'react-router-dom'
+import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom'
 import { homePathForUser, useAuthStore } from '@/stores/authStore'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
@@ -50,6 +50,13 @@ const SellersPage = lazy(() => import('@/pages/sellers/SellersPage').then(m => (
 const SellerViewPage = lazy(() => import('@/pages/sellers/SellerViewPage').then(m => ({ default: m.SellerViewPage })))
 const SavingsPage = lazy(() => import('@/pages/savings/SavingsPage').then(m => ({ default: m.SavingsPage })))
 
+// Old catalog links keep working. /books/12/edit?q=a becomes /titles/12/edit?q=a.
+function LegacyBooksRedirect() {
+  const { pathname, search, hash } = useLocation()
+  const rest = pathname.slice('/books'.length)
+  return <Navigate to={`/titles${rest}${search}${hash}`} replace />
+}
+
 // Loading fallback component
 function PageLoader() {
   return (
@@ -91,7 +98,7 @@ function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/apply" element={<ApplyForCardPage />} />
-            <Route path="/books/:id" element={<BookViewPage />} />
+            <Route path="/titles/:id" element={<BookViewPage />} />
             <Route path="/authors/:id" element={<AuthorViewPage />} />
           </Route>
 
@@ -102,9 +109,9 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/" element={<HomeRedirect />} />
-              <Route path="/books" element={<BooksPage />} />
-              <Route path="/books/new" element={<BookNewPage />} />
-              <Route path="/books/:id/edit" element={<BookEditPage />} />
+              <Route path="/titles" element={<BooksPage />} />
+              <Route path="/titles/new" element={<BookNewPage />} />
+              <Route path="/titles/:id/edit" element={<BookEditPage />} />
               <Route path="/authors" element={<AuthorsPage />} />
               <Route path="/authors/new" element={<AuthorNewPage />} />
               <Route path="/authors/:id/edit" element={<AuthorEditPage />} />
@@ -139,6 +146,10 @@ function App() {
               </Route>
             </Route>
           </Route>
+
+          {/* Old catalog URLs. Segment "books" does not match /books-from-feed. */}
+          <Route path="/books" element={<LegacyBooksRedirect />} />
+          <Route path="/books/*" element={<LegacyBooksRedirect />} />
 
           {/* 404 */}
           <Route path="*" element={<NotFoundPage />} />

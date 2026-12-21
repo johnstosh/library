@@ -78,7 +78,7 @@ public class Author {
     private java.util.List<Photo> photos = new ArrayList<>();
 
     @OneToMany(mappedBy = "author")
-    private java.util.List<Book> books = new ArrayList<>();
+    private java.util.List<Title> books = new ArrayList<>();
 
     @PreUpdate
     @PrePersist

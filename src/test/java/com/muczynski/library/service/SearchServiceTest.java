@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatusFilter;
 import com.muczynski.library.domain.ReadingDifficulty;
 import com.muczynski.library.dto.AuthorDto;
@@ -62,11 +62,11 @@ class SearchServiceTest {
     @InjectMocks
     private SearchService searchService;
 
-    private Page<Book> bookPageOf(Pageable pageable, Book... books) {
+    private Page<Title> bookPageOf(Pageable pageable, Title... books) {
         return new PageImpl<>(Arrays.asList(books), pageable, books.length);
     }
 
-    private Page<Book> emptyBookPage(Pageable pageable) {
+    private Page<Title> emptyBookPage(Pageable pageable) {
         return new PageImpl<>(Collections.emptyList(), pageable, 0);
     }
 
@@ -81,7 +81,7 @@ class SearchServiceTest {
                 false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, labels, null, null, null, null);
     }
 
-    private void stubBooks(Page<Book> bookPage) {
+    private void stubBooks(Page<Title> bookPage) {
         when(catalogCriteria.searchBooks(any(), any(Pageable.class))).thenReturn(bookPage);
     }
 
@@ -105,7 +105,7 @@ class SearchServiceTest {
         int page = 0, size = 20;
         Pageable pageable = PageRequest.of(page, size);
 
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
 
@@ -169,7 +169,7 @@ class SearchServiceTest {
         int page = 0, size = 20;
         Pageable pageable = PageRequest.of(page, size);
 
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Any Book");
 
@@ -240,7 +240,7 @@ class SearchServiceTest {
         int page = 0, size = 20;
         Pageable pageable = PageRequest.of(page, size);
 
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Library Book");
         book.setLocNumber("PS3511.I9 G7");
@@ -278,7 +278,7 @@ class SearchServiceTest {
         int page = 0, size = 20;
         Pageable pageable = PageRequest.of(page, size);
 
-        Book book = new Book();
+        Title book = new Title();
         book.setId(2L);
         book.setTitle("Electronic Book");
         book.setElectronicResource(true);
@@ -305,7 +305,7 @@ class SearchServiceTest {
         int page = 0, size = 20;
         Pageable pageable = PageRequest.of(page, size);
 
-        Book book = new Book();
+        Title book = new Title();
         book.setId(3L);
         book.setTitle("Free Text Book");
         book.setFreeTextUrl("https://gutenberg.org/ebooks/1234");
@@ -335,7 +335,7 @@ class SearchServiceTest {
         int page = 0, size = 20;
         Pageable pageable = PageRequest.of(page, size);
 
-        Book book = new Book();
+        Title book = new Title();
         book.setId(4L);
         book.setTitle("LibriVox Book");
         book.setFreeTextUrl("https://librivox.org/some-book");
@@ -406,15 +406,15 @@ class SearchServiceTest {
         int page = 1, size = 10;
         Pageable pageable = PageRequest.of(page, size);
 
-        List<Book> bookList = Arrays.asList(new Book(), new Book());
-        Page<Book> bookPage = new PageImpl<>(bookList, pageable, 25);
+        List<Title> bookList = Arrays.asList(new Title(), new Title());
+        Page<Title> bookPage = new PageImpl<>(bookList, pageable, 25);
 
         List<Author> authorList = Arrays.asList(new Author());
         Page<Author> authorPage = new PageImpl<>(authorList, pageable, 11);
 
         stubBooks(bookPage);
         stubAuthorsByName(query, authorPage);
-        when(bookMapper.toDto(any(Book.class))).thenReturn(new BookDto());
+        when(bookMapper.toDto(any(Title.class))).thenReturn(new BookDto());
         when(authorMapper.toDto(any(Author.class))).thenReturn(new AuthorDto());
 
         SearchResponseDto result = search(query, page, size, false, false, false, false, null);
@@ -439,7 +439,7 @@ class SearchServiceTest {
         List<String> labels = Arrays.asList("fiction", "fantasy");
         Pageable pageable = PageRequest.of(page, size);
 
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Fiction Book");
         book.getTagsList().add("fiction");

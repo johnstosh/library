@@ -53,7 +53,7 @@ public interface AuthorRepository extends JpaRepository<Author, Long> {
     @Query("SELECT a.id as id, a.lastModified as lastModified FROM Author a WHERE a.biographicalEssay IS NULL")
     List<AuthorSummaryProjection> findSummariesWithoutDescription();
 
-    @Query("SELECT a.id as id, a.lastModified as lastModified FROM Author a WHERE NOT EXISTS (SELECT 1 FROM Book b WHERE b.author = a)")
+    @Query("SELECT a.id as id, a.lastModified as lastModified FROM Author a WHERE NOT EXISTS (SELECT 1 FROM Title b WHERE b.author = a)")
     List<AuthorSummaryProjection> findSummariesWithZeroBooks();
 
     @Query("SELECT a.id as id, a.lastModified as lastModified FROM Author a WHERE a.grokipediaUrl IS NULL OR a.grokipediaUrl = '' OR a.grokipediaUrl = '-'")

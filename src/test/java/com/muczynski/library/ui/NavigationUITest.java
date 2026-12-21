@@ -74,7 +74,7 @@ public class NavigationUITest {
      * Helper method to login as librarian
      */
     private void loginAsLibrarian() {
-        loginAs("librarian", "**/books");
+        loginAs("librarian", "**/titles");
     }
 
     private void loginAs(String username, String urlGlob) {
@@ -141,7 +141,7 @@ public class NavigationUITest {
         loginAsLibrarian();
 
         // Navigate to books page (or any page after login)
-        page.navigate(getBaseUrl() + "/books");
+        page.navigate(getBaseUrl() + "/titles");
         page.waitForLoadState(LoadState.NETWORKIDLE);
 
         // Wait for navigation to be visible
@@ -178,10 +178,10 @@ public class NavigationUITest {
             mobilePage.fill("[data-test='login-username']", "librarian");
             mobilePage.fill("[data-test='login-password']", "password");
             mobilePage.click("[data-test='login-submit']");
-            mobilePage.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(10000L));
+            mobilePage.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(10000L));
 
             // Navigate to books page
-            mobilePage.navigate(getBaseUrl() + "/books");
+            mobilePage.navigate(getBaseUrl() + "/titles");
             mobilePage.waitForLoadState(LoadState.NETWORKIDLE);
 
             // Wait for navigation to be visible
@@ -226,7 +226,7 @@ public class NavigationUITest {
         loginAsLibrarian();
 
         // Navigate to books page
-        page.navigate(getBaseUrl() + "/books");
+        page.navigate(getBaseUrl() + "/titles");
         page.waitForLoadState(LoadState.NETWORKIDLE);
 
         // Wait for navigation to be visible
@@ -360,7 +360,7 @@ public class NavigationUITest {
         loginAsLibrarian();
 
         // Navigate to books page
-        page.navigate(getBaseUrl() + "/books");
+        page.navigate(getBaseUrl() + "/titles");
         page.waitForLoadState(LoadState.NETWORKIDLE);
 
         // Wait for navigation to be visible

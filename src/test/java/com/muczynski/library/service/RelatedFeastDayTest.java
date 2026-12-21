@@ -6,7 +6,7 @@ package com.muczynski.library.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Library;
 import com.muczynski.library.repository.AuthorRepository;
 import com.muczynski.library.repository.BookRepository;
@@ -161,9 +161,9 @@ class RelatedFeastDayTest {
                 .andReturn();
         assertEquals(200, imported.getResponse().getStatus(), imported.getResponse().getContentAsString());
 
-        Book reloadedClare = bookRepository.findAllByTitleOrderByIdAsc(CLARE).get(0);
-        Book reloadedJoseph = bookRepository.findAllByTitleOrderByIdAsc(JOSEPH).get(0);
-        Book reloadedLeap = bookRepository.findAllByTitleOrderByIdAsc(LEAP).get(0);
+        Title reloadedClare = bookRepository.findAllByTitleOrderByIdAsc(CLARE).get(0);
+        Title reloadedJoseph = bookRepository.findAllByTitleOrderByIdAsc(JOSEPH).get(0);
+        Title reloadedLeap = bookRepository.findAllByTitleOrderByIdAsc(LEAP).get(0);
         assertEquals(MonthDay.of(8, 11), reloadedClare.getRelatedFeastDay());
         assertEquals(CLARE_EXPLANATION, reloadedClare.getRelatedFeastDayExplanation());
         assertEquals(MonthDay.of(3, 19), reloadedJoseph.getRelatedFeastDay());

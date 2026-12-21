@@ -4,7 +4,7 @@
 package com.muczynski.library.repository;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.service.CatalogFilterService.BookCatalogFilter;
 import jakarta.persistence.EntityManager;
@@ -44,9 +44,9 @@ class AlternateTitlesIntegrationTest {
         author.setName("AltTitles Bernard");
         author = authorRepository.saveAndFlush(author);
 
-        Book exact = book(author, "Love", List.of());
-        Book containsAndExactAlternate = book(author, "Zebra Love Tale", List.of("Love"));
-        Book laterAlternate = book(author, "Unrelated Holding", List.of("On Loving God", "De diligendo Deo"));
+        Title exact = book(author, "Love", List.of());
+        Title containsAndExactAlternate = book(author, "Zebra Love Tale", List.of("Love"));
+        Title laterAlternate = book(author, "Unrelated Holding", List.of("On Loving God", "De diligendo Deo"));
         entityManager.clear();
 
         BookCatalogFilter filter = new BookCatalogFilter();
@@ -69,8 +69,8 @@ class AlternateTitlesIntegrationTest {
         assertTrue(checkout.indexOf("Love") < checkout.indexOf("Zebra Love Tale"), checkout.toString());
     }
 
-    private Book book(Author author, String title, List<String> alternateTitles) {
-        Book book = new Book();
+    private Title book(Author author, String title, List<String> alternateTitles) {
+        Title book = new Title();
         book.setTitle(title);
         book.setAuthor(author);
         book.setStatus(BookStatus.ACTIVE);

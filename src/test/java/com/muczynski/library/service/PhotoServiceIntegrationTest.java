@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.service;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Photo;
 import com.muczynski.library.repository.BookRepository;
 import com.muczynski.library.repository.LoanRepository;
@@ -86,7 +86,7 @@ class PhotoServiceIntegrationTest {
     @Test
     void getThumbnail_withJpegImage_shouldGenerateCorrectSizeAndColor() throws Exception {
         // Given: A book with a red JPEG photo
-        Book book = new Book();
+        Title book = new Title();
         book.setTitle("Test Book JPEG " + uniqueSuffix);
         bookRepository.save(book);
 
@@ -127,7 +127,7 @@ class PhotoServiceIntegrationTest {
     @Test
     void getThumbnail_withPngImage_shouldGenerateCorrectSizeAndColor() throws Exception {
         // Given: A book with a blue PNG photo
-        Book book = new Book();
+        Title book = new Title();
         book.setTitle("Test Book PNG " + uniqueSuffix);
         bookRepository.save(book);
 
@@ -168,7 +168,7 @@ class PhotoServiceIntegrationTest {
     @Test
     void getThumbnail_withGreenImage_shouldMaintainColor() throws Exception {
         // Given: A book with a green JPEG photo
-        Book book = new Book();
+        Title book = new Title();
         book.setTitle("Test Book Green " + uniqueSuffix);
         bookRepository.save(book);
 
@@ -203,7 +203,7 @@ class PhotoServiceIntegrationTest {
     @Test
     void getThumbnail_withDifferentWidths_shouldScaleCorrectly() throws Exception {
         // Given: A book with a photo
-        Book book = new Book();
+        Title book = new Title();
         book.setTitle("Test Book Widths " + uniqueSuffix);
         bookRepository.save(book);
 
@@ -237,7 +237,7 @@ class PhotoServiceIntegrationTest {
     @Test
     void getThumbnail_withCorruptImageData_errorIncludesDiagnosticInfo() {
         // Given: A photo with corrupt (non-image) data
-        Book book = new Book();
+        Title book = new Title();
         book.setTitle("Test Book Corrupt " + uniqueSuffix);
         bookRepository.save(book);
 

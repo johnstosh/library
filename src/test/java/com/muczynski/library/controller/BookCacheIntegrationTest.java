@@ -5,7 +5,7 @@ package com.muczynski.library.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.domain.Library;
 import com.muczynski.library.dto.BookDto;
@@ -60,9 +60,9 @@ class BookCacheIntegrationTest {
 
     private Library testLibrary;
     private Author testAuthor;
-    private Book testBook1;
-    private Book testBook2;
-    private Book testBook3;
+    private Title testBook1;
+    private Title testBook2;
+    private Title testBook3;
 
     @BeforeEach
     void setUp() {
@@ -79,7 +79,7 @@ class BookCacheIntegrationTest {
         testAuthor = authorRepository.save(testAuthor);
 
         // Create test books with different lastModified timestamps
-        testBook1 = new Book();
+        testBook1 = new Title();
         testBook1.setTitle("Test Book 1");
         testBook1.setAuthor(testAuthor);
         testBook1.setLibrary(testLibrary);
@@ -88,7 +88,7 @@ class BookCacheIntegrationTest {
         testBook1.setLastModified(LocalDateTime.of(2025, 1, 1, 10, 0));
         testBook1 = bookRepository.save(testBook1);
 
-        testBook2 = new Book();
+        testBook2 = new Title();
         testBook2.setTitle("Test Book 2");
         testBook2.setAuthor(testAuthor);
         testBook2.setLibrary(testLibrary);
@@ -97,7 +97,7 @@ class BookCacheIntegrationTest {
         testBook2.setLastModified(LocalDateTime.of(2025, 1, 2, 10, 0));
         testBook2 = bookRepository.save(testBook2);
 
-        testBook3 = new Book();
+        testBook3 = new Title();
         testBook3.setTitle("Test Book 3");
         testBook3.setAuthor(testAuthor);
         testBook3.setLibrary(testLibrary);
@@ -210,10 +210,10 @@ class BookCacheIntegrationTest {
         melville.setName("Herman Melville");
         melville = authorRepository.save(melville);
 
-        Book exact = saveBook("Moby", melville, BookStatus.ACTIVE, "PS 2384 .M6");
-        Book contains = saveBook("Moby Dick", melville, BookStatus.ACTIVE, "");
+        Title exact = saveBook("Moby", melville, BookStatus.ACTIVE, "PS 2384 .M6");
+        Title contains = saveBook("Moby Dick", melville, BookStatus.ACTIVE, "");
         saveBook("Withdrawn Moby", melville, BookStatus.WITHDRAWN, "PS 1");
-        Book other = saveBook("Oliver Twist", testAuthor, BookStatus.ACTIVE, "PR 4568");
+        Title other = saveBook("Oliver Twist", testAuthor, BookStatus.ACTIVE, "PR 4568");
 
         mockMvc.perform(get("/api/books/checkout-matches").param("title", "moby"))
                 .andExpect(status().isOk())
@@ -269,8 +269,8 @@ class BookCacheIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
-    private Book saveBook(String title, Author author, BookStatus status, String locNumber) {
-        Book book = new Book();
+    private Title saveBook(String title, Author author, BookStatus status, String locNumber) {
+        Title book = new Title();
         book.setTitle(title);
         book.setAuthor(author);
         book.setLibrary(testLibrary);

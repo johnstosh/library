@@ -24,6 +24,42 @@ Notes:
 
 ) are not affected by this mapping.
 
+## GET /titles
+
+Auth: Public. no `@PreAuthorize`; HTTP `/titles/**` is permitAll.
+
+Parameters:
+
+None.
+
+Response: View name string. `SpaController` returns `forward:/index.html`.
+
+Paging: None.
+
+Ordering: Not specified by this endpoint.
+
+Notes:
+
+Catalog pages live at `/titles`. `/books` still forwards to the app so old links can redirect.
+
+## GET /titles/**
+
+Auth: Public. no `@PreAuthorize`; HTTP `/titles/**` is permitAll.
+
+Parameters:
+
+None.
+
+Response: View name string. `SpaController` returns `forward:/index.html`.
+
+Paging: None.
+
+Ordering: Not specified by this endpoint.
+
+Notes:
+
+Catalog pages live at `/titles`. `/books/**` still forwards to the app so old links can redirect.
+
 ## GET /books
 
 Auth: Public. no `@PreAuthorize`; HTTP `/books/**` is permitAll.

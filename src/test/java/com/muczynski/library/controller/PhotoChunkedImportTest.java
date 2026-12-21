@@ -6,7 +6,7 @@ package com.muczynski.library.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
 import com.muczynski.library.domain.Authority;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.User;
 import com.muczynski.library.dto.ChunkUploadResultDto;
 import com.muczynski.library.repository.AuthorRepository;
@@ -93,7 +93,7 @@ class PhotoChunkedImportTest {
     @Autowired
     private PhotoChunkedImportService photoChunkedImportService;
 
-    private Book testBook;
+    private Title testBook;
     private Author testAuthor;
 
     @BeforeEach
@@ -117,7 +117,7 @@ class PhotoChunkedImportTest {
         testAuthor.setName("Mark Twain");
         testAuthor = authorRepository.save(testAuthor);
 
-        testBook = new Book();
+        testBook = new Title();
         testBook.setTitle("The Adventures of Tom Sawyer");
         testBook.setAuthor(testAuthor);
         testBook = bookRepository.save(testBook);
@@ -271,7 +271,7 @@ class PhotoChunkedImportTest {
 
         // Verify book dates were NOT changed by photo import
         // Truncate to micros to account for DB precision differences
-        Book reloadedBook = bookRepository.findById(testBook.getId()).orElseThrow();
+        Title reloadedBook = bookRepository.findById(testBook.getId()).orElseThrow();
         assertEquals(originalDateAdded, reloadedBook.getDateAddedToLibrary(),
                 "Photo import should not change dateAddedToLibrary");
         assertEquals(originalLastModified.truncatedTo(ChronoUnit.MILLIS),

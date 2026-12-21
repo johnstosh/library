@@ -57,6 +57,8 @@ class PublicCatalogAccessTest {
 
     @Test
     void spaBookViewIsPublic() throws Exception {
+        mockMvc.perform(get("/titles/1"))
+                .andExpect(status().isOk());
         mockMvc.perform(get("/books/1"))
                 .andExpect(status().isOk());
     }

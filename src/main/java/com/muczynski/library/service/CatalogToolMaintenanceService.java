@@ -7,7 +7,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
 import com.muczynski.library.domain.AuthorNames;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.CatalogMaintenanceAction;
 import com.muczynski.library.domain.RejectedMatches;
 import com.muczynski.library.domain.RejectedUrl;
@@ -160,14 +160,14 @@ public class CatalogToolMaintenanceService {
         List<CatalogToolChangeDto> changes = new ArrayList<>();
         List<CatalogToolChangeDto> skipped = new ArrayList<>();
         for (Long bookId : ids) {
-            Book book = bookRepository.findById(bookId).orElse(null);
+            Title book = bookRepository.findById(bookId).orElse(null);
             if (book == null) {
                 skipped.add(missing(bookId));
                 continue;
             }
             String existing = book.getGrokipediaUrl();
             CatalogToolChangeDto change = grokipediaAddition(
-                    book.getId(), null, book.getTitle(), existing, Book.titlesToSearch(book),
+                    book.getId(), null, book.getTitle(), existing, Title.titlesToSearch(book),
                     book.getInvalidGrokipediaUrls());
             if (change != null) {
                 changes.add(change);
@@ -238,8 +238,8 @@ public class CatalogToolMaintenanceService {
             if (title == null || title.isBlank() || BooksFromFeedService.isTemporaryTitle(title)) {
                 continue;
             }
-            Book book = bookForFreeTextSearch(row);
-            List<String> titles = Book.titlesToSearch(book);
+            Title book = bookForFreeTextSearch(row);
+            List<String> titles = Title.titlesToSearch(book);
             if (titles.isEmpty()) {
                 continue;
             }
@@ -252,7 +252,7 @@ public class CatalogToolMaintenanceService {
                     freeTextLookupService.recordFreeTextSearch(bookId, null, false);
                     continue;
                 }
-                Book stored = bookRepository.findById(bookId).orElse(null);
+                Title stored = bookRepository.findById(bookId).orElse(null);
                 boolean audio = discovery.getProviderName() != null
                         && discovery.getProviderName().toLowerCase(Locale.ROOT).contains("librivox");
                 String allowed = stored == null ? found : RejectedMatches.withoutRejectedFreeText(
@@ -295,11 +295,11 @@ public class CatalogToolMaintenanceService {
 
     /**
      * Transient book and author built from the search projection.
-     * {@link Book#titlesToSearch} and {@link AuthorNames#lookupNames} read these
+     * {@link Title#titlesToSearch} and {@link AuthorNames#lookupNames} read these
      * fields. The entities are never saved.
      */
-    private static Book bookForFreeTextSearch(BookRepository.FreeTextSearchRow row) {
-        Book book = new Book();
+    private static Title bookForFreeTextSearch(BookRepository.FreeTextSearchRow row) {
+        Title book = new Title();
         book.setId(row.getId());
         book.setTitle(row.getTitle());
         book.setAlternateTitles(row.getAlternateTitles());
@@ -329,7 +329,7 @@ public class CatalogToolMaintenanceService {
             if (change == null || change.getBookId() == null) {
                 continue;
             }
-            Book book = bookRepository.findById(change.getBookId()).orElse(null);
+            Title book = bookRepository.findById(change.getBookId()).orElse(null);
             if (book == null) {
                 skipped.add(missing(change.getBookId()));
                 continue;
@@ -379,7 +379,7 @@ public class CatalogToolMaintenanceService {
             if (change == null || change.getBookId() == null) {
                 continue;
             }
-            Book book = bookRepository.findById(change.getBookId()).orElse(null);
+            Title book = bookRepository.findById(change.getBookId()).orElse(null);
             if (book == null) {
                 skipped.add(missing(change.getBookId()));
                 continue;
@@ -527,7 +527,7 @@ public class CatalogToolMaintenanceService {
             if (change == null || change.getBookId() == null) {
                 continue;
             }
-            Book book = bookRepository.findById(change.getBookId()).orElse(null);
+            Title book = bookRepository.findById(change.getBookId()).orElse(null);
             if (book == null) {
                 skipped.add(missing(change.getBookId()));
                 continue;
@@ -894,7 +894,7 @@ public class CatalogToolMaintenanceService {
                 .build();
     }
 
-    private static CatalogToolChangeDto skip(Book book, String reason) {
+    private static CatalogToolChangeDto skip(Title book, String reason) {
         return CatalogToolChangeDto.builder()
                 .bookId(book.getId())
                 .title(book.getTitle())
@@ -930,6 +930,6 @@ public class CatalogToolMaintenanceService {
     @FunctionalInterface
     private interface Restorer {
         /** @return a skip reason, or null when the book was restored */
-        String restore(Book book, CatalogToolChangeDto change);
+        String restore(Title book, CatalogToolChangeDto change);
     }
 }

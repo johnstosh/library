@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.RejectedUrl;
 import com.muczynski.library.dto.GrokipediaLookupResultDto;
 import com.muczynski.library.repository.AuthorRepository;
@@ -132,7 +132,7 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBook_successfulLookup() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Little Women");
 
@@ -143,7 +143,7 @@ class GrokipediaLookupServiceTest {
                 isNull(),
                 eq(Void.class)))
                 .thenReturn(new ResponseEntity<>(HttpStatus.OK));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         GrokipediaLookupResultDto result = grokipediaLookupService.lookupBook(1L);
 
@@ -156,7 +156,7 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBook_stripsCopySuffixBeforeGeneratingUrl() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Catechism of the Catholic Church, c. 3");
 
@@ -167,7 +167,7 @@ class GrokipediaLookupServiceTest {
                 isNull(),
                 eq(Void.class)))
                 .thenReturn(new ResponseEntity<>(HttpStatus.OK));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         GrokipediaLookupResultDto result = grokipediaLookupService.lookupBook(1L);
 
@@ -183,14 +183,14 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBook_slow_asksGrokWithTitleWithoutCopySuffix() {
-        Book book = bookWithAuthor(1L, "Catechism of the Catholic Church, c. 3", "Catholic Church");
+        Title book = bookWithAuthor(1L, "Catechism of the Catholic Church, c. 3", "Catholic Church");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(restTemplate.exchange(anyString(), eq(HttpMethod.HEAD), isNull(), eq(Void.class)))
                 .thenThrow(HttpClientErrorException.create(HttpStatus.NOT_FOUND, "Not Found", null, null, null));
         when(askGrok.suggestGrokipediaUrlsForBook("Catechism of the Catholic Church", "Catholic Church"))
                 .thenReturn(List.of());
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         grokipediaLookupService.lookupBook(1L, true);
 
@@ -201,7 +201,7 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBook_urlNotFound() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Some Obscure Book");
 
@@ -220,7 +220,7 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBook_emptyTitle() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("");
 
@@ -276,11 +276,11 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBooks_multipleBooks() {
-        Book book1 = new Book();
+        Title book1 = new Title();
         book1.setId(1L);
         book1.setTitle("Little Women");
 
-        Book book2 = new Book();
+        Title book2 = new Title();
         book2.setId(2L);
         book2.setTitle("Unknown Book");
 
@@ -303,7 +303,7 @@ class GrokipediaLookupServiceTest {
                 eq(Void.class)))
                 .thenThrow(HttpClientErrorException.create(HttpStatus.NOT_FOUND, "Not Found", null, null, null));
 
-        when(bookRepository.save(any(Book.class))).thenReturn(book1);
+        when(bookRepository.save(any(Title.class))).thenReturn(book1);
 
         List<GrokipediaLookupResultDto> results = grokipediaLookupService.lookupBooks(Arrays.asList(1L, 2L));
 
@@ -352,7 +352,7 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBook_slow_skipsGrokWhenUsualUrlWorks() {
-        Book book = bookWithAuthor(1L, "Little Women", "Louisa May Alcott");
+        Title book = bookWithAuthor(1L, "Little Women", "Louisa May Alcott");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(restTemplate.exchange(
@@ -361,7 +361,7 @@ class GrokipediaLookupServiceTest {
                 isNull(),
                 eq(Void.class)))
                 .thenReturn(new ResponseEntity<>(HttpStatus.OK));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         GrokipediaLookupResultDto result = grokipediaLookupService.lookupBook(1L, true);
 
@@ -372,7 +372,7 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBook_slow_savesFirstWorkingGrokUrlAndDoesNotSaveDash() {
-        Book book = bookWithAuthor(1L, "Obscure Title", "Jane Author");
+        Title book = bookWithAuthor(1L, "Obscure Title", "Jane Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(restTemplate.exchange(
@@ -397,7 +397,7 @@ class GrokipediaLookupServiceTest {
                 isNull(),
                 eq(Void.class)))
                 .thenReturn(new ResponseEntity<>(HttpStatus.OK));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         GrokipediaLookupResultDto result = grokipediaLookupService.lookupBook(1L, true);
 
@@ -410,14 +410,14 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBook_slow_savesDashOnlyWhenNoUrlsWork() {
-        Book book = bookWithAuthor(1L, "Unknown Book", "Unknown Author");
+        Title book = bookWithAuthor(1L, "Unknown Book", "Unknown Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(restTemplate.exchange(anyString(), eq(HttpMethod.HEAD), isNull(), eq(Void.class)))
                 .thenThrow(HttpClientErrorException.create(HttpStatus.NOT_FOUND, "Not Found", null, null, null));
         when(askGrok.suggestGrokipediaUrlsForBook("Unknown Book", "Unknown Author"))
                 .thenReturn(List.of("https://grokipedia.com/page/Missing_One", "https://grokipedia.com/page/Missing_Two"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         GrokipediaLookupResultDto result = grokipediaLookupService.lookupBook(1L, true);
 
@@ -429,7 +429,7 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBook_slow_doesNotSaveDashWhenGrokFails() {
-        Book book = bookWithAuthor(1L, "Unknown Book", "Unknown Author");
+        Title book = bookWithAuthor(1L, "Unknown Book", "Unknown Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(restTemplate.exchange(anyString(), eq(HttpMethod.HEAD), isNull(), eq(Void.class)))
@@ -450,7 +450,7 @@ class GrokipediaLookupServiceTest {
         Author author = new Author();
         author.setId(1L);
         author.setName("Louisa May Alcott");
-        Book related = new Book();
+        Title related = new Title();
         related.setTitle("Little Women, c. 2");
         author.getBooks().add(related);
 
@@ -536,7 +536,7 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBook_skipsARejectedPageAndDoesNotSave() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Hermann Geiger");
         book.setInvalidGrokipediaUrls(List.of(new RejectedUrl(
@@ -554,7 +554,7 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBook_slow_doesNotSaveDashWhenEveryCandidateIsRejected() {
-        Book book = bookWithAuthor(1L, "Hermann Geiger", "Hermann Geiger");
+        Title book = bookWithAuthor(1L, "Hermann Geiger", "Hermann Geiger");
         book.setInvalidGrokipediaUrls(List.of(new RejectedUrl(
                 "https://grokipedia.com/page/Hermann_Geiger", "different person", null, "ada")));
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
@@ -568,8 +568,8 @@ class GrokipediaLookupServiceTest {
         verify(bookRepository, never()).save(any());
     }
 
-    private Book bookWithAuthor(Long id, String title, String authorName) {
-        Book book = new Book();
+    private Title bookWithAuthor(Long id, String title, String authorName) {
+        Title book = new Title();
         book.setId(id);
         book.setTitle(title);
         Author author = new Author();
@@ -580,7 +580,7 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBook_noAlternateTitle_usesOnlyPrimaryUnchanged() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Little Women");
 
@@ -591,7 +591,7 @@ class GrokipediaLookupServiceTest {
                 isNull(),
                 eq(Void.class)))
                 .thenReturn(new ResponseEntity<>(HttpStatus.OK));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         GrokipediaLookupResultDto result = grokipediaLookupService.lookupBook(1L);
 
@@ -604,7 +604,7 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBook_withAlternateTitle_triesPrimaryThenAlternate() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Primary Title");
         book.setAlternateTitles(List.of("Alternate Title"));
@@ -624,7 +624,7 @@ class GrokipediaLookupServiceTest {
                 isNull(),
                 eq(Void.class)))
                 .thenReturn(new ResponseEntity<>(HttpStatus.OK));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         GrokipediaLookupResultDto result = grokipediaLookupService.lookupBook(1L);
 
@@ -635,7 +635,7 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBook_withTwoAlternateTitles_usesTheSecondWhenTheFirstMisses() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Primary Title");
         book.setAlternateTitles(List.of("First Alternate", "Second Alternate"));
@@ -659,7 +659,7 @@ class GrokipediaLookupServiceTest {
                 isNull(),
                 eq(Void.class)))
                 .thenReturn(new ResponseEntity<>(HttpStatus.OK));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         GrokipediaLookupResultDto result = grokipediaLookupService.lookupBook(1L);
 
@@ -669,7 +669,7 @@ class GrokipediaLookupServiceTest {
 
     @Test
     void lookupBook_withAlternateTitle_savesNAOnlyIfBothFail() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Primary Title");
         book.setAlternateTitles(List.of("Alternate Title"));
@@ -679,7 +679,7 @@ class GrokipediaLookupServiceTest {
                 .thenThrow(HttpClientErrorException.create(HttpStatus.NOT_FOUND, "Not Found", null, null, null));
         when(askGrok.suggestGrokipediaUrlsForBook(anyString(), any()))
                 .thenReturn(List.of());
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         GrokipediaLookupResultDto result = grokipediaLookupService.lookupBook(1L, true);
 

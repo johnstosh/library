@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Favorite;
 import com.muczynski.library.domain.FavoriteItemType;
 import com.muczynski.library.domain.User;
@@ -162,7 +162,7 @@ public class FavoriteService {
         User user = userRepository.getReferenceById(userId);
         FavoriteItemType itemType = update.getItemType();
         Long itemId = update.getItemId();
-        Book book = null;
+        Title book = null;
         Author author = null;
         if (itemType == FavoriteItemType.BOOK) {
             requireBookExists(itemId);

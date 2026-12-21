@@ -4,7 +4,7 @@
 package com.muczynski.library.freetext;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.repository.AuthorRepository;
 import com.muczynski.library.repository.BookRepository;
@@ -63,15 +63,15 @@ class FreeTextLastSearchedIntegrationTest {
             author = authorRepository.save(author);
             authorId = author.getId();
 
-            Book never = book("Never " + token, author, null);
-            Book old = book("Old " + token, author, LocalDateTime.now(ZoneOffset.UTC).minusDays(400));
-            Book recent = book("Recent " + token, author, LocalDateTime.now(ZoneOffset.UTC).minusDays(1));
-            Book temporary = book("2024-01-02 " + token, author, null);
-            Book searchable = book("Primary " + token, author, null);
+            Title never = book("Never " + token, author, null);
+            Title old = book("Old " + token, author, LocalDateTime.now(ZoneOffset.UTC).minusDays(400));
+            Title recent = book("Recent " + token, author, LocalDateTime.now(ZoneOffset.UTC).minusDays(1));
+            Title temporary = book("2024-01-02 " + token, author, null);
+            Title searchable = book("Primary " + token, author, null);
             searchable.setAlternateTitles(List.of("Other " + token));
             searchable.setFreeTextUrl("https://old.example/" + token);
             searchable = bookRepository.save(searchable);
-            for (Book saved : List.of(never, old, recent, temporary, searchable)) {
+            for (Title saved : List.of(never, old, recent, temporary, searchable)) {
                 bookIds.add(saved.getId());
             }
 
@@ -93,12 +93,12 @@ class FreeTextLastSearchedIntegrationTest {
             assertEquals(List.of("Pen " + token), rows.get(0).getAuthorAlternateNames());
 
             freeTextLookupService.recordFreeTextSearch(never.getId(), null, false);
-            Book stampedMiss = bookRepository.findById(never.getId()).orElseThrow();
+            Title stampedMiss = bookRepository.findById(never.getId()).orElseThrow();
             assertNotNull(stampedMiss.getFreeTextLastSearched());
             assertNull(stampedMiss.getFreeTextUrl());
 
             freeTextLookupService.recordFreeTextSearch(old.getId(), "https://found.example/" + token, true);
-            Book stampedHit = bookRepository.findById(old.getId()).orElseThrow();
+            Title stampedHit = bookRepository.findById(old.getId()).orElseThrow();
             assertEquals("https://found.example/" + token, stampedHit.getFreeTextUrl());
             assertNotNull(stampedHit.getFreeTextLastSearched());
             assertNotNull(stampedHit.getLastModified());
@@ -116,8 +116,8 @@ class FreeTextLastSearchedIntegrationTest {
         }
     }
 
-    private Book book(String title, Author author, LocalDateTime searched) {
-        Book book = new Book();
+    private Title book(String title, Author author, LocalDateTime searched) {
+        Title book = new Title();
         book.setTitle(title);
         book.setAuthor(author);
         book.setStatus(BookStatus.ACTIVE);

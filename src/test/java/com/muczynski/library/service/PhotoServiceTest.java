@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.service;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Photo;
 import com.muczynski.library.dto.PhotoDto;
 import com.muczynski.library.mapper.PhotoMapper;
@@ -46,7 +46,7 @@ public class PhotoServiceTest {
         Long bookId = 1L;
         MultipartFile file = new MockMultipartFile("file", "test.jpg", "image/jpeg", "test data".getBytes());
 
-        Book book = new Book();
+        Title book = new Title();
         book.setId(bookId);
 
         Photo photo = new Photo();

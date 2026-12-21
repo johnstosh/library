@@ -5,7 +5,7 @@ package com.muczynski.library.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.dto.BookDto;
 import com.muczynski.library.dto.GenreLookupResultDto;
 import com.muczynski.library.exception.LibraryException;
@@ -65,7 +65,7 @@ class BookServiceGenreLookupTest {
 
     @Test
     void lookupGenresForBook_whenAskGrokFails_returnsErrorWithoutThrowing() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(7L);
         book.setTitle("Confessions");
         book.setDetailedDescription("Augustine's autobiography.");
@@ -89,7 +89,7 @@ class BookServiceGenreLookupTest {
 
     @Test
     void lookupGenresForBook_whenSuccessful_replacesTagsAndReturnsUpdatedBook() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(3L);
         book.setTitle("City of God");
         book.setDetailedDescription("A long theological work.");
@@ -113,7 +113,7 @@ class BookServiceGenreLookupTest {
 
     @Test
     void lookupGenresForBook_whenNoDescription_skipsWithoutCallingGrok() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(9L);
         book.setTitle("Untitled");
         book.setDetailedDescription("  ");
@@ -129,7 +129,7 @@ class BookServiceGenreLookupTest {
 
     @Test
     void lookupGenresForBook_sendsTitleAuthorAndExcerptsOnly() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(4L);
         book.setTitle("Confessions");
         book.setPublisher("Image");

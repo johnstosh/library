@@ -55,7 +55,7 @@ The heading line is the method, a space, and the full path, for example `## GET 
 | [photos.md](photos.md) | `PhotoController` | `/api/photos` | 8 |
 | [photo-export.md](photo-export.md) | `PhotoExportController` | `/api/photo-export` | 14 |
 | [search.md](search.md) | `SearchController` | `/api/search` | 1 |
-| [spa.md](spa.md) | `SpaController` | `(none)` | 42 |
+| [spa.md](spa.md) | `SpaController` | `(none)` | 44 |
 | [test-data.md](test-data.md) | `TestDataController` | `/api/test-data` | 6 |
 | [users.md](users.md) | `UserController` | `/api/users` | 8 |
 | [user-settings.md](user-settings.md) | `UserSettingsController` | `/api/user-settings` | 3 |

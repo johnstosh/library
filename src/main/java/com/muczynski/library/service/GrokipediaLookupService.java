@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.RejectedMatches;
 import com.muczynski.library.domain.RejectedUrl;
 import com.muczynski.library.dto.GrokipediaLookupResultDto;
@@ -61,7 +61,7 @@ public class GrokipediaLookupService {
      * @param slow when true, ask Grok if the usual URL is not a 2xx
      */
     public GrokipediaLookupResultDto lookupBook(Long bookId, boolean slow) {
-        Book book = bookRepository.findById(bookId)
+        Title book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new LibraryException("Title not found: " + bookId));
 
         return performBookLookup(book, slow);
@@ -216,8 +216,8 @@ public class GrokipediaLookupService {
     /**
      * Perform Grokipedia URL lookup for a book.
      */
-    private GrokipediaLookupResultDto performBookLookup(Book book, boolean slow) {
-        List<String> titles = Book.titlesToSearch(book);
+    private GrokipediaLookupResultDto performBookLookup(Title book, boolean slow) {
+        List<String> titles = Title.titlesToSearch(book);
         if (titles.isEmpty()) {
             return GrokipediaLookupResultDto.builder()
                     .bookId(book.getId())
@@ -265,7 +265,7 @@ public class GrokipediaLookupService {
         String authorName = book.getAuthor() != null ? book.getAuthor().getName() : null;
         List<String> grokUrls;
         try {
-            grokUrls = askGrok.suggestGrokipediaUrlsForBook(Book.stripCopySuffix(primaryTitle), authorName);
+            grokUrls = askGrok.suggestGrokipediaUrlsForBook(Title.stripCopySuffix(primaryTitle), authorName);
         } catch (Exception e) {
             log.error("Grok Grokipedia lookup failed for book {}: {}", book.getId(), e.getMessage());
             return GrokipediaLookupResultDto.builder()
@@ -369,7 +369,7 @@ public class GrokipediaLookupService {
         return saveAuthorNotAvailable(author, name);
     }
 
-    private GrokipediaLookupResultDto saveBookUrl(Book book, String title, String grokipediaUrl) {
+    private GrokipediaLookupResultDto saveBookUrl(Title book, String title, String grokipediaUrl) {
         book.setGrokipediaUrl(grokipediaUrl);
         book.setLastModified(LocalDateTime.now());
         bookRepository.save(book);
@@ -384,7 +384,7 @@ public class GrokipediaLookupService {
                 .build();
     }
 
-    private GrokipediaLookupResultDto saveBookNotAvailable(Book book, String title) {
+    private GrokipediaLookupResultDto saveBookNotAvailable(Title book, String title) {
         book.setGrokipediaUrl(NOT_AVAILABLE);
         book.setLastModified(LocalDateTime.now());
         bookRepository.save(book);
@@ -475,9 +475,9 @@ public class GrokipediaLookupService {
         if (author.getBooks() == null) {
             return null;
         }
-        for (Book book : author.getBooks()) {
+        for (Title book : author.getBooks()) {
             if (book != null && book.getTitle() != null && !book.getTitle().isBlank()) {
-                return Book.stripCopySuffix(book.getTitle());
+                return Title.stripCopySuffix(book.getTitle());
             }
         }
         return null;

@@ -603,7 +603,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
     try {
       await deleteBook.mutateAsync(book.id)
       setShowDeleteConfirm(false)
-      navigate('/books')
+      navigate('/titles')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete title')
       setShowDeleteConfirm(false)
@@ -620,7 +620,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
       const cloned = await cloneBook.mutateAsync(book.id)
       setSuccessMessage('Title cloned successfully')
       // Navigate to the cloned book's edit page
-      navigate(`/books/${cloned.id}/edit`)
+      navigate(`/titles/${cloned.id}/edit`)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to clone book')
     }

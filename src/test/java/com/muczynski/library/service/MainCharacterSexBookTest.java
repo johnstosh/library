@@ -6,7 +6,7 @@ package com.muczynski.library.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Library;
 import com.muczynski.library.domain.MainCharacterSex;
 import com.muczynski.library.repository.AuthorRepository;

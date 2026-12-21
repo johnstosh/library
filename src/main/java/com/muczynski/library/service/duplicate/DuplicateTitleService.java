@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.service.duplicate;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.domain.DuplicateTitleDismissal;
 import com.muczynski.library.dto.DuplicateTitlePairDto;
@@ -505,7 +505,7 @@ public class DuplicateTitleService {
             }
             String folded = TitleNormalizer.foldPrimaryTitle(raw);
             String truncated = TitleNormalizer.truncateSubtitle(
-                    folded.isEmpty() ? Book.stripCopySuffix(raw) : folded);
+                    folded.isEmpty() ? Title.stripCopySuffix(raw) : folded);
             String compare = truncated == null ? "" : truncated.toLowerCase(Locale.ROOT).trim();
             NormalizedTitle norm = TitleNormalizer.normalize(raw);
             variants.add(new TitleVariant(raw, compare, norm, fieldLabel));

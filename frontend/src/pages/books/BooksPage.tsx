@@ -190,11 +190,11 @@ export function BooksPage() {
   }
 
   const handleAddBook = () => {
-    navigate('/books/new')
+    navigate('/titles/new')
   }
 
   const handleViewBook = (book: BookDto) => {
-    navigate(`/books/${book.id}`)
+    navigate(`/titles/${book.id}`)
   }
 
   const handleToggleChip = (key: keyof BookChipFilters) => {

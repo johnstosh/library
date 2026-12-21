@@ -6,7 +6,7 @@ package com.muczynski.library.service.duplicate;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookPrice;
 import com.muczynski.library.domain.DuplicateTitleAction;
 import com.muczynski.library.domain.Favorite;
@@ -71,8 +71,8 @@ public class DuplicateTitleActionService {
 
     @Transactional
     public DuplicateTitleActionResultDto mergeAuthors(Long bookAId, Long bookBId) {
-        Book bookA = book(bookAId);
-        Book bookB = book(bookBId);
+        Title bookA = book(bookAId);
+        Title bookB = book(bookBId);
         requireDistinct(bookA, bookB);
         Author authorA = bookA.getAuthor();
         Author authorB = bookB.getAuthor();
@@ -87,7 +87,7 @@ public class DuplicateTitleActionService {
         payload.setKeeperAuthor(AuthorState.from(keeper));
         payload.setSourceAuthor(AuthorState.from(source));
         payload.setMovedBookIds(bookRepository.findByAuthorIdOrderByTitleAsc(source.getId()).stream()
-                .map(Book::getId).toList());
+                .map(Title::getId).toList());
         payload.setMovedAuthorPhotoIds(photoRepository.findByAuthorId(source.getId()).stream()
                 .map(Photo::getId).toList());
         payload.setMovedAuthorFavoriteIds(favoriteRepository.findByAuthor_Id(source.getId()).stream()
@@ -111,8 +111,8 @@ public class DuplicateTitleActionService {
 
     @Transactional
     public DuplicateTitleActionResultDto mergeTitles(Long bookAId, Long bookBId) {
-        Book bookA = book(bookAId);
-        Book bookB = book(bookBId);
+        Title bookA = book(bookAId);
+        Title bookB = book(bookBId);
         requireDistinct(bookA, bookB);
         if (DuplicateCatalogLabels.hasCallNumber(bookA.getLocNumber())
                 && DuplicateCatalogLabels.hasCallNumber(bookB.getLocNumber())) {
@@ -123,8 +123,8 @@ public class DuplicateTitleActionService {
         if (!DuplicateTitlePlans.MERGE_TITLES.equals(plan.actionKind())) {
             throw new LibraryException("This Duplicate Titles pair is not a title merge.");
         }
-        Book keeper = bookA.getId().equals(plan.keeperId()) ? bookA : bookB;
-        Book dropped = keeper == bookA ? bookB : bookA;
+        Title keeper = bookA.getId().equals(plan.keeperId()) ? bookA : bookB;
+        Title dropped = keeper == bookA ? bookB : bookA;
         Payload payload = new Payload();
         payload.setKind(DuplicateTitleAction.MERGE_TITLES);
         payload.setKeeperBook(BookState.from(keeper));
@@ -158,8 +158,8 @@ public class DuplicateTitleActionService {
 
     @Transactional
     public DuplicateTitleActionResultDto fixTitles(Long bookAId, Long bookBId) {
-        Book bookA = book(bookAId);
-        Book bookB = book(bookBId);
+        Title bookA = book(bookAId);
+        Title bookB = book(bookBId);
         requireDistinct(bookA, bookB);
         if (!DuplicateCatalogLabels.hasCallNumber(bookA.getLocNumber())
                 || !DuplicateCatalogLabels.hasCallNumber(bookB.getLocNumber())) {
@@ -240,7 +240,7 @@ public class DuplicateTitleActionService {
         if (bookRepository.existsById(deleted.getId())) {
             throw new LibraryException("Title #" + deleted.getId() + " is already in the catalog.");
         }
-        Book keeper = bookRepository.findById(before.getId())
+        Title keeper = bookRepository.findById(before.getId())
                 .orElseThrow(() -> new LibraryException("Kept title #" + before.getId() + " was not found."));
         applyKeeperBook(keeper, before);
         bookRepository.saveAndFlush(keeper);
@@ -270,8 +270,8 @@ public class DuplicateTitleActionService {
     public DuplicateTitleActionResultDto undoFixTitles(Long actionId) {
         DuplicateTitleAction action = forward(actionId, DuplicateTitleAction.FIX_TITLES);
         Payload payload = read(action);
-        Book bookA = book(payload.getFixBookAId());
-        Book bookB = book(payload.getFixBookBId());
+        Title bookA = book(payload.getFixBookAId());
+        Title bookB = book(payload.getFixBookBId());
         parkTitle(bookA, payload.getFixBookATitle());
         parkTitle(bookB, payload.getFixBookBTitle());
         bookRepository.flush();
@@ -289,7 +289,7 @@ public class DuplicateTitleActionService {
                 summary, null, action.getId());
     }
 
-    private void moveBookChildren(Book keeper, Book dropped, Payload payload) {
+    private void moveBookChildren(Title keeper, Title dropped, Payload payload) {
         for (Photo photo : photoRepository.findByBookIdOrderByPhotoOrder(dropped.getId())) {
             photo.setBook(keeper);
             payload.getMovedPhotoIds().add(photo.getId());
@@ -343,7 +343,7 @@ public class DuplicateTitleActionService {
         keeper.setInvalidGrokipediaUrls(before.getInvalidGrokipediaUrls());
     }
 
-    private void applyKeeperBook(Book keeper, BookState before) {
+    private void applyKeeperBook(Title keeper, BookState before) {
         keeper.setFreeTextUrl(before.getFreeTextUrl());
         keeper.setInvalidGrokipediaUrls(before.getInvalidGrokipediaUrls());
         keeper.setInvalidFreeTextUrls(before.getInvalidFreeTextUrls());
@@ -354,7 +354,7 @@ public class DuplicateTitleActionService {
         keeper.setTagsList(before.getTags() == null ? new ArrayList<>() : new ArrayList<>(before.getTags()));
     }
 
-    private void parkTitle(Book book, String finalTitle) {
+    private void parkTitle(Title book, String finalTitle) {
         if (finalTitle != null && finalTitle.equals(book.getTitle())) {
             return;
         }
@@ -407,7 +407,7 @@ public class DuplicateTitleActionService {
                 .build();
     }
 
-    private Book book(Long id) {
+    private Title book(Long id) {
         if (id == null) {
             throw new LibraryException("Choose both titles on the Duplicate Titles row.");
         }
@@ -415,7 +415,7 @@ public class DuplicateTitleActionService {
                 .orElseThrow(() -> new LibraryException("Title #" + id + " was not found."));
     }
 
-    private void requireDistinct(Book bookA, Book bookB) {
+    private void requireDistinct(Title bookA, Title bookB) {
         if (bookA.getId().equals(bookB.getId())) {
             throw new LibraryException("Choose two different titles on the Duplicate Titles row.");
         }
@@ -428,7 +428,7 @@ public class DuplicateTitleActionService {
         return new AuthorSide(author.getId(), author.getName(), author.getAlternateNames());
     }
 
-    private static TitleSide side(Book book) {
+    private static TitleSide side(Title book) {
         return new TitleSide(
                 book.getId(),
                 book.getTitle(),
@@ -438,7 +438,7 @@ public class DuplicateTitleActionService {
                 book.getFreeTextUrl());
     }
 
-    private static TitleSide side(long id, String title, List<String> alternate, Book book) {
+    private static TitleSide side(long id, String title, List<String> alternate, Title book) {
         return new TitleSide(id, title, alternate, book.getLocNumber(),
                 Boolean.TRUE.equals(book.getElectronicResource()), book.getFreeTextUrl());
     }

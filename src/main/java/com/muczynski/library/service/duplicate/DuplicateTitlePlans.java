@@ -4,7 +4,7 @@
 package com.muczynski.library.service.duplicate;
 
 import com.muczynski.library.domain.AuthorNames;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookTitles;
 
 import java.util.ArrayList;
@@ -164,8 +164,8 @@ public final class DuplicateTitlePlans {
     private static TitlePlan fix(TitleSide left, TitleSide right) {
         TitleSide first = left.id() <= right.id() ? left : right;
         TitleSide second = first == left ? right : left;
-        String wordFirst = Book.stripCopySuffix(nullToEmpty(first.title()));
-        String wordSecond = Book.stripCopySuffix(nullToEmpty(second.title()));
+        String wordFirst = Title.stripCopySuffix(nullToEmpty(first.title()));
+        String wordSecond = Title.stripCopySuffix(nullToEmpty(second.title()));
         String shared = sharedWording(wordFirst, wordSecond);
         if (shared != null) {
             wordFirst = shared;
@@ -435,7 +435,7 @@ public final class DuplicateTitlePlans {
     }
 
     public static String withCopy(String base, int number) {
-        String stripped = Book.stripCopySuffix(base == null ? "" : base);
+        String stripped = Title.stripCopySuffix(base == null ? "" : base);
         if (stripped == null) {
             stripped = "";
         }
@@ -526,7 +526,7 @@ public final class DuplicateTitlePlans {
         if (value == null || value.isBlank()) {
             return List.of();
         }
-        String spaced = Book.stripCopySuffix(value).toLowerCase(Locale.ROOT)
+        String spaced = Title.stripCopySuffix(value).toLowerCase(Locale.ROOT)
                 .replaceAll("[^a-z0-9]+", " ").trim();
         if (spaced.isEmpty()) {
             return List.of();

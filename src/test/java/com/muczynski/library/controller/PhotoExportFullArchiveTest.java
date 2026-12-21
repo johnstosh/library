@@ -3,7 +3,7 @@ package com.muczynski.library.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Photo;
 import com.muczynski.library.dto.ChunkUploadResultDto;
 import com.muczynski.library.dto.PhotoZipImportResultDto;
@@ -142,7 +142,7 @@ class PhotoExportFullArchiveTest {
         return hexString.toString();
     }
 
-    private Photo createBookPhoto(Book book, int order) throws Exception {
+    private Photo createBookPhoto(Title book, int order) throws Exception {
         byte[] imageBytes = createDummyImage(1000 + order, 1500 + order);
         Photo photo = new Photo();
         photo.setBook(book);
@@ -261,7 +261,7 @@ class PhotoExportFullArchiveTest {
         log.info("[Step 1] Archive imported successfully.");
 
         // 2. Assign a photo to every book
-        List<Book> allBooks = bookRepository.findAll();
+        List<Title> allBooks = bookRepository.findAll();
         assertFalse(allBooks.isEmpty(), "Should have imported books");
         log.info("[Step 2] Creating photos for {} books...", allBooks.size());
 
@@ -269,7 +269,7 @@ class PhotoExportFullArchiveTest {
         photoRepository.deleteAllInBatch();
 
         int expectedPhotoCount = 0;
-        for (Book book : allBooks) {
+        for (Title book : allBooks) {
             createBookPhoto(book, 0);
             expectedPhotoCount++;
         }

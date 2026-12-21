@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Library;
 import com.muczynski.library.domain.Loan;
 import com.muczynski.library.domain.Photo;
@@ -89,7 +89,7 @@ public class TestDataService {
             author.setGrokipediaUrl("https://grokipedia.example.com/author/" + author.getId());
             authorRepository.save(author);
 
-            Book book = randomBook.create(author);
+            Title book = randomBook.create(author);
             book.setTitle(bookService.ensureUniqueTitle(book.getTitle(), null));
             book.setGrokipediaUrl("https://grokipedia.example.com/book/" + book.getId());
             bookRepository.save(book);
@@ -115,10 +115,10 @@ public class TestDataService {
         loanRepository.deleteByLoanDate(java.time.LocalDate.of(2099, 1, 1));
 
         // Match generators: publisher / religiousAffiliation are "test-data - …", users "test-data-…"
-        List<Book> testBooks = bookRepository.findAll().stream()
+        List<Title> testBooks = bookRepository.findAll().stream()
                 .filter(book -> startsWithTestDataPrefix(book.getPublisher()))
                 .collect(Collectors.toList());
-        List<Long> testBookIds = testBooks.stream().map(Book::getId).collect(Collectors.toList());
+        List<Long> testBookIds = testBooks.stream().map(Title::getId).collect(Collectors.toList());
 
         List<Author> testAuthors = authorRepository.findAll().stream()
                 .filter(author -> startsWithTestDataPrefix(author.getReligiousAffiliation()))

@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.domain.Favorite;
 import com.muczynski.library.domain.Photo;
@@ -57,8 +57,8 @@ class CatalogNameNormalizationServiceTest {
     void rewritesNonconformingTitlesAndLeavesConformingOnesAlone() {
         String token = token();
         Author author = authorRepository.save(author("Author " + token));
-        Book lower = bookRepository.save(book("the history of " + token, author));
-        Book ready = bookRepository.save(book("Ready " + token, author));
+        Title lower = bookRepository.save(book("the history of " + token, author));
+        Title ready = bookRepository.save(book("Ready " + token, author));
 
         List<NameNormalizationResultDto> results = service.normalizeTitles(List.of(lower.getId(), ready.getId()));
 
@@ -74,8 +74,8 @@ class CatalogNameNormalizationServiceTest {
     void skipsATitleThatWouldCollide() {
         String token = token();
         Author author = authorRepository.save(author("Author " + token));
-        Book ready = bookRepository.save(book("The History of " + token, author));
-        Book lower = bookRepository.save(book("the history of " + token, author));
+        Title ready = bookRepository.save(book("The History of " + token, author));
+        Title lower = bookRepository.save(book("the history of " + token, author));
 
         List<NameNormalizationResultDto> results = service.normalizeTitles(List.of(lower.getId()));
 
@@ -117,7 +117,7 @@ class CatalogNameNormalizationServiceTest {
         Photo keptPhoto = photoRepository.saveAndFlush(portrait(canonical, 1, new byte[] {1}));
         canonical.getPhotos().add(keptPhoto);
         authorRepository.saveAndFlush(canonical);
-        Book keptBook = bookRepository.save(book("Kept " + token, canonical));
+        Title keptBook = bookRepository.save(book("Kept " + token, canonical));
 
         Author editor = authorRepository.saveAndFlush(author("St. " + token + " (ed. Frederick M. Jones, C.Ss.R.)"));
         editor.setBiographicalEssay("A longer biographical essay about the saint");
@@ -127,7 +127,7 @@ class CatalogNameNormalizationServiceTest {
         Photo movedPhoto = photoRepository.saveAndFlush(portrait(editor, 1, new byte[] {2, 3}));
         editor.getPhotos().add(movedPhoto);
         authorRepository.saveAndFlush(editor);
-        Book movedBook = bookRepository.save(book("Moved " + token, editor));
+        Title movedBook = bookRepository.save(book("Moved " + token, editor));
 
         User user = new User();
         user.setUsername("merge-" + token);
@@ -175,8 +175,8 @@ class CatalogNameNormalizationServiceTest {
         Photo photo = photoRepository.saveAndFlush(portrait(second, 1, new byte[] {4}));
         second.getPhotos().add(photo);
         authorRepository.saveAndFlush(second);
-        Book firstBook = bookRepository.save(book("First " + token, first));
-        Book secondBook = bookRepository.save(book("Second " + token, second));
+        Title firstBook = bookRepository.save(book("First " + token, first));
+        Title secondBook = bookRepository.save(book("Second " + token, second));
 
         List<AuthorNameNormalizationResultDto> results = service.normalizeAuthorNames(List.of(second.getId(), first.getId()));
 
@@ -218,8 +218,8 @@ class CatalogNameNormalizationServiceTest {
         return author;
     }
 
-    private static Book book(String title, Author author) {
-        Book book = new Book();
+    private static Title book(String title, Author author) {
+        Title book = new Title();
         book.setTitle(title);
         book.setAuthor(author);
         book.setStatus(BookStatus.ACTIVE);

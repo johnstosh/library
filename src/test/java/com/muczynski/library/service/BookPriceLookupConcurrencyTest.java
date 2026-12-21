@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.domain.Library;
 import com.muczynski.library.repository.AuthorRepository;
@@ -71,7 +71,7 @@ class BookPriceLookupConcurrencyTest {
     @MockitoBean
     private AbeBooksClient abeBooksClient;
 
-    private Book book;
+    private Title book;
 
     @BeforeEach
     void setUp() {
@@ -84,7 +84,7 @@ class BookPriceLookupConcurrencyTest {
         library.setLibrarySystemName("Test System");
         library = branchRepository.save(library);
 
-        book = new Book();
+        book = new Title();
         book.setTitle("Pride and Prejudice " + UUID.randomUUID());
         book.setAuthor(author);
         book.setLibrary(library);

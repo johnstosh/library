@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.dto.AuthorNameNormalizationResultDto;
 import com.muczynski.library.dto.NameNormalizationResultDto;
 import com.muczynski.library.mapper.AuthorMapper;
@@ -56,11 +56,11 @@ public class CatalogNameNormalizationService {
     @Transactional
     public List<NameNormalizationResultDto> normalizeTitles(List<Long> bookIds) {
         List<Long> ids = distinctIds(bookIds);
-        Map<Long, Book> books = loadBooks(ids);
+        Map<Long, Title> books = loadBooks(ids);
         Set<String> claimed = new HashSet<>();
         List<NameNormalizationResultDto> results = new ArrayList<>();
         for (Long id : ids) {
-            Book book = books.get(id);
+            Title book = books.get(id);
             if (book == null) {
                 results.add(missing(id));
                 continue;
@@ -209,12 +209,12 @@ public class CatalogNameNormalizationService {
         return results;
     }
 
-    private Map<Long, Book> loadBooks(List<Long> ids) {
-        Map<Long, Book> books = new HashMap<>();
+    private Map<Long, Title> loadBooks(List<Long> ids) {
+        Map<Long, Title> books = new HashMap<>();
         if (ids.isEmpty()) {
             return books;
         }
-        for (Book book : bookRepository.findAllById(ids)) {
+        for (Title book : bookRepository.findAllById(ids)) {
             books.put(book.getId(), book);
         }
         return books;
@@ -227,7 +227,7 @@ public class CatalogNameNormalizationService {
         return new ArrayList<>(new LinkedHashSet<>(bookIds));
     }
 
-    private NameNormalizationResultDto changed(Book book, String before, String after) {
+    private NameNormalizationResultDto changed(Title book, String before, String after) {
         return NameNormalizationResultDto.builder()
                 .bookId(book.getId())
                 .title(book.getTitle())
@@ -239,7 +239,7 @@ public class CatalogNameNormalizationService {
                 .build();
     }
 
-    private static NameNormalizationResultDto unchanged(Book book, String before, String after) {
+    private static NameNormalizationResultDto unchanged(Title book, String before, String after) {
         return NameNormalizationResultDto.builder()
                 .bookId(book.getId())
                 .title(book.getTitle())

@@ -4,7 +4,7 @@
 package com.muczynski.library.mapper;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookTitles;
 import com.muczynski.library.domain.FeastMonthDayConverter;
 import com.muczynski.library.domain.BookCoverType;
@@ -27,7 +27,7 @@ public class BookMapper {
     @Autowired
     private PhotoRepository photoRepository;
 
-    public BookDto toDto(Book book) {
+    public BookDto toDto(Title book) {
         if (book == null) {
             return null;
         }
@@ -61,7 +61,7 @@ public class BookMapper {
     }
 
     // Used by getBooksByIds() — pre-fetched data avoids N+1 repository calls
-    public BookDto toDtoWithData(Book book, Long firstPhotoId, String firstPhotoChecksum, long loanCount) {
+    public BookDto toDtoWithData(Title book, Long firstPhotoId, String firstPhotoChecksum, long loanCount) {
         if (book == null) {
             return null;
         }
@@ -81,12 +81,12 @@ public class BookMapper {
         return bookDto;
     }
 
-    public Book toEntity(BookDto bookDto) {
+    public Title toEntity(BookDto bookDto) {
         if (bookDto == null) {
             return null;
         }
 
-        Book book = new Book();
+        Title book = new Title();
         book.setId(bookDto.getId());
         book.setTitle(bookDto.getTitle());
         book.setAlternateTitles(BookTitles.normalize(bookDto.getTitle(), bookDto.getAlternateTitles()));
@@ -170,7 +170,7 @@ public class BookMapper {
         return book;
     }
 
-    public BookSummaryDto toSummaryDto(Book book) {
+    public BookSummaryDto toSummaryDto(Title book) {
         if (book == null) {
             return null;
         }
@@ -181,7 +181,7 @@ public class BookMapper {
         return summaryDto;
     }
 
-    private static void copyBookFields(Book book, BookDto bookDto) {
+    private static void copyBookFields(Title book, BookDto bookDto) {
         bookDto.setId(book.getId());
         bookDto.setTitle(book.getTitle());
         if (book.getAlternateTitles() == null || book.getAlternateTitles().isEmpty()) {
@@ -241,7 +241,7 @@ public class BookMapper {
         bookDto.setDesireToPurchase(book.getDesireToPurchase());
     }
 
-    private void copyAuthorDisplayFields(Book book, BookDto bookDto) {
+    private void copyAuthorDisplayFields(Title book, BookDto bookDto) {
         if (book.getAuthor() == null) {
             return;
         }

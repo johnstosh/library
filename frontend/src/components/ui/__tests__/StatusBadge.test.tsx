@@ -63,16 +63,16 @@ describe('IconButton', () => {
   it('renders an internal link when to is set', () => {
     render(
       <MemoryRouter>
-        <IconButton icon={<ViewIcon />} label="View Details" to="/books/1" data-test="view-link" />
+        <IconButton icon={<ViewIcon />} label="View Details" to="/titles/1" data-test="view-link" />
       </MemoryRouter>
     )
-    expect(screen.getByRole('link', { name: 'View Details' })).toHaveAttribute('href', '/books/1')
+    expect(screen.getByRole('link', { name: 'View Details' })).toHaveAttribute('href', '/titles/1')
   })
 
   it('does not navigate when a link-style button is disabled', () => {
     render(
       <MemoryRouter>
-        <IconButton icon={<ViewIcon />} label="View Details" to="/books/1" disabled />
+        <IconButton icon={<ViewIcon />} label="View Details" to="/titles/1" disabled />
       </MemoryRouter>
     )
     const link = screen.getByRole('link', { name: 'View Details' })
@@ -85,13 +85,13 @@ describe('EntityLink', () => {
   it('renders an internal link', () => {
     render(
       <MemoryRouter>
-        <EntityLink to="/books/1" data-test="title-link">
+        <EntityLink to="/titles/1" data-test="title-link">
           Dune
         </EntityLink>
       </MemoryRouter>
     )
     const link = screen.getByRole('link', { name: 'Dune' })
-    expect(link).toHaveAttribute('href', '/books/1')
+    expect(link).toHaveAttribute('href', '/titles/1')
     expect(link).toHaveAttribute('data-test', 'title-link')
   })
 

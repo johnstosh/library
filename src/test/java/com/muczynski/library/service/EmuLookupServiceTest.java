@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.PublicLibrary;
 import com.muczynski.library.domain.RejectedHolding;
 import com.muczynski.library.dto.EmuLookupResultDto;
@@ -73,7 +73,7 @@ class EmuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_marksAllThreeFormatsAvailable() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
         Author author = new Author();
@@ -83,7 +83,7 @@ class EmuLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_WITH_ALL_FORMATS);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -100,7 +100,7 @@ class EmuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_ebookOnly_marksPaperAndAudioFalse() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
         Author author = new Author();
@@ -110,7 +110,7 @@ class EmuLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_EBOOK_ONLY);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -122,7 +122,7 @@ class EmuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_noMatch_setsLookupError() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Nonexistent Book Title");
         // Simulate stale availability from a previous lookup (or a manual override) that a
@@ -134,7 +134,7 @@ class EmuLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_NO_MATCH);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -152,14 +152,14 @@ class EmuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_restTemplateThrows_setsErrorMessage() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenThrow(new RuntimeException("connection timed out"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -178,7 +178,7 @@ class EmuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_stripsCopyAndFormatSuffixesBeforeMatching() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book, c. 2 (DVD)");
         Author author = new Author();
@@ -188,7 +188,7 @@ class EmuLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_WITH_ALL_FORMATS);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -204,7 +204,7 @@ class EmuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_fallsBackToColonTruncatedTitle_whenFullTitleSearchFindsNothing() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Crucial Conversations: Tools for Talking When Stakes Are High");
         Author author = new Author();
@@ -222,7 +222,7 @@ class EmuLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_NO_MATCH, responseShortTitle);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -233,7 +233,7 @@ class EmuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_matchesAuthorlessEntry_whenTitleIsLongEnough() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Crucial Conversations Tools For Talking");
         Author author = new Author();
@@ -249,7 +249,7 @@ class EmuLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(responseNoAuthor);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -265,7 +265,7 @@ class EmuLookupServiceTest {
         // A short (<=4 word) title always needs an author match, on every search attempt - an
         // entry with no author on record can never satisfy that, regardless of which query
         // variant found it.
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Short Title");
         Author author = new Author();
@@ -281,7 +281,7 @@ class EmuLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(responseNoAuthor);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -291,7 +291,7 @@ class EmuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_excludesCentralIndexEntries_notLocallyHeld() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
 
@@ -304,7 +304,7 @@ class EmuLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(responseCentralOnly);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -316,7 +316,7 @@ class EmuLookupServiceTest {
     void lookupAndUpdateBook_doesNotMatchUnrelatedTitleStartingWithSameWord_noAuthor() {
         // Regression test: a book titled just "Ellen" with no author on record must not match
         // an unrelated EMU title that merely starts with the same word.
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Ellen");
 
@@ -329,7 +329,7 @@ class EmuLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(responseUnrelated);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -341,7 +341,7 @@ class EmuLookupServiceTest {
     void lookupAndUpdateBook_doesNotMatchUnrelatedLongerTitle_regressionForJoshua() {
         // Regression test from the real reported bug: "Joshua" falsely matched an unrelated
         // "Joshua in a Troubled World".
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Joshua");
 
@@ -354,7 +354,7 @@ class EmuLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(responseUnrelated);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -366,7 +366,7 @@ class EmuLookupServiceTest {
     void lookupAndUpdateBook_doesNotMatchSubstringAuthorName() {
         // Author matching is a whole-word match, not a substring match: our author last name
         // "White" must not match an entry whose author is "Whitehead, John".
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Short Title");
         Author author = new Author();
@@ -383,7 +383,7 @@ class EmuLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(responseDifferentAuthor);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -393,7 +393,7 @@ class EmuLookupServiceTest {
     @Test
     void lookupAndUpdateBook_matchesExactAuthorWordAmongAdditionalAuthors() {
         // Author matching checks the "addau" (additional authors) array too, word by word.
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Short Title");
         Author author = new Author();
@@ -410,7 +410,7 @@ class EmuLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(responseMatchingAuthor);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -419,7 +419,7 @@ class EmuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_noAlternateTitle_usesOnlyPrimaryUnchanged() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
         Author author = new Author();
@@ -429,7 +429,7 @@ class EmuLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_WITH_ALL_FORMATS);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -441,7 +441,7 @@ class EmuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_withAlternateTitle_searchesBothAndMergesFlags() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
         book.setAlternateTitles(List.of("Test Book Alternate"));
@@ -454,7 +454,7 @@ class EmuLookupServiceTest {
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn(RESPONSE_NO_MATCH)
                 .thenReturn(RESPONSE_WITH_ALL_FORMATS);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -466,7 +466,7 @@ class EmuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_matchesAlternateAuthorLastName() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Confessions");
         Author author = new Author();
@@ -482,7 +482,7 @@ class EmuLookupServiceTest {
                 """;
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(heldAsAugustine);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -494,7 +494,7 @@ class EmuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_tooManyRequests_backsOffThenSucceeds() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
         Author author = new Author();
@@ -506,7 +506,7 @@ class EmuLookupServiceTest {
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenThrow(tooMany())
                 .thenReturn(RESPONSE_WITH_ALL_FORMATS);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = retrying.lookupAndUpdateBook(1L);
 
@@ -519,7 +519,7 @@ class EmuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_skipsARejectedRecordAndKeepsTheOther() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
         Author author = new Author();
@@ -539,7 +539,7 @@ class EmuLookupServiceTest {
                 """;
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(response);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 
@@ -551,7 +551,7 @@ class EmuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_rejectedOnlyRecordIsNotHeld() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
         Author author = new Author();
@@ -569,7 +569,7 @@ class EmuLookupServiceTest {
                 """;
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(emuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(response);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         EmuLookupResultDto result = emuLookupService.lookupAndUpdateBook(1L);
 

@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.service;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.dto.AclaLookupResultDto;
 import com.muczynski.library.repository.BookRepository;
@@ -52,7 +52,7 @@ class AclaLookupErrorPersistenceTest {
 
     @Test
     void longHttpErrorBody_isTruncatedAndPersisted() {
-        Book book = new Book();
+        Title book = new Title();
         book.setTitle("ACLA Overflow " + UUID.randomUUID());
         book.setStatus(BookStatus.ACTIVE);
         book.setDateAddedToLibrary(LocalDateTime.now());
@@ -74,14 +74,14 @@ class AclaLookupErrorPersistenceTest {
         assertEquals("Error: HTTP 403 Forbidden", result.getErrorMessage());
         assertDoesNotThrow(() -> bookRepository.flush());
 
-        Book reloaded = bookRepository.findById(book.getId()).orElseThrow();
+        Title reloaded = bookRepository.findById(book.getId()).orElseThrow();
         assertEquals("Error: HTTP 403 Forbidden", reloaded.getAclaLookupError());
         assertTrue(reloaded.getAclaLookupError().length() <= LookupErrorMessages.MAX_LENGTH);
     }
 
     @Test
     void longRuntimeMessage_isTruncatedAndPersisted() {
-        Book book = new Book();
+        Title book = new Title();
         book.setTitle("ACLA Long Message " + UUID.randomUUID());
         book.setStatus(BookStatus.ACTIVE);
         book.setDateAddedToLibrary(LocalDateTime.now());
@@ -96,7 +96,7 @@ class AclaLookupErrorPersistenceTest {
         assertEquals(LookupErrorMessages.MAX_LENGTH, result.getErrorMessage().length());
         assertDoesNotThrow(() -> bookRepository.flush());
 
-        Book reloaded = bookRepository.findById(book.getId()).orElseThrow();
+        Title reloaded = bookRepository.findById(book.getId()).orElseThrow();
         assertEquals(LookupErrorMessages.MAX_LENGTH, reloaded.getAclaLookupError().length());
         assertTrue(reloaded.getAclaLookupError().endsWith("..."));
     }

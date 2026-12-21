@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.service;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.dto.BookDto;
 import com.muczynski.library.mapper.BookMapper;
 import com.muczynski.library.repository.AuthorRepository;
@@ -54,7 +54,7 @@ class BookServiceUpdateTest {
     @Test
     void updateBook_writesClearedAndCheckedAvailabilityWithoutTouchingLookupMetadata() {
         LocalDateTime checked = LocalDateTime.of(2026, 3, 4, 5, 6);
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Confessions");
         book.setYdlAudioAvailable(true);
@@ -86,8 +86,8 @@ class BookServiceUpdateTest {
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(bookRepository.existsByTitle("Confessions")).thenReturn(false);
-        when(bookRepository.save(any(Book.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(bookMapper.toDto(any(Book.class))).thenReturn(new BookDto());
+        when(bookRepository.save(any(Title.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(bookMapper.toDto(any(Title.class))).thenReturn(new BookDto());
 
         BookDto incoming = new BookDto();
         incoming.setTitle("Confessions");
@@ -110,9 +110,9 @@ class BookServiceUpdateTest {
 
         bookService.updateBook(1L, incoming);
 
-        ArgumentCaptor<Book> saved = ArgumentCaptor.forClass(Book.class);
+        ArgumentCaptor<Title> saved = ArgumentCaptor.forClass(Title.class);
         verify(bookRepository).save(saved.capture());
-        Book result = saved.getValue();
+        Title result = saved.getValue();
 
         assertEquals(Boolean.FALSE, result.getYdlAudioAvailable());
         assertEquals(Boolean.TRUE, result.getYdlPaperAvailable());
@@ -145,7 +145,7 @@ class BookServiceUpdateTest {
 
     @Test
     void updateBook_keepsAvailabilityWhenTheCallerOmitsTheFlag() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Confessions");
         book.setEmuPaperAvailable(true);
@@ -155,15 +155,15 @@ class BookServiceUpdateTest {
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(bookRepository.existsByTitle("Confessions")).thenReturn(false);
-        when(bookRepository.save(any(Book.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(bookMapper.toDto(any(Book.class))).thenReturn(new BookDto());
+        when(bookRepository.save(any(Title.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(bookMapper.toDto(any(Title.class))).thenReturn(new BookDto());
 
         BookDto incoming = new BookDto();
         incoming.setTitle("Confessions");
 
         bookService.updateBook(1L, incoming);
 
-        ArgumentCaptor<Book> saved = ArgumentCaptor.forClass(Book.class);
+        ArgumentCaptor<Title> saved = ArgumentCaptor.forClass(Title.class);
         verify(bookRepository).save(saved.capture());
         assertEquals(Boolean.TRUE, saved.getValue().getEmuPaperAvailable());
         assertEquals(Boolean.FALSE, saved.getValue().getYdlAudioAvailable());

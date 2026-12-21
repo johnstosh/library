@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.domain.Photo;
 import com.muczynski.library.dto.AuthorDto;
@@ -62,7 +62,7 @@ class AuthorUpdateKeepsPhotosTest {
         portrait.setPhotoOrder(1);
         portrait = photoRepository.saveAndFlush(portrait);
 
-        Book book = new Book();
+        Title book = new Title();
         book.setTitle("Issue374 Book " + token);
         book.setAuthor(author);
         book.setStatus(BookStatus.ACTIVE);

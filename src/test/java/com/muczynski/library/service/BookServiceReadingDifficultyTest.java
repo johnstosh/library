@@ -5,7 +5,7 @@ package com.muczynski.library.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.ReadingDifficulty;
 import com.muczynski.library.dto.BookDto;
 import com.muczynski.library.dto.ReadingDifficultyLookupResultDto;
@@ -53,8 +53,8 @@ class BookServiceReadingDifficultyTest {
 
     @Test
     void lookupReadingDifficultyForBooks_fillsUnsetAndSkipsAlreadySet() {
-        Book unset = book(1L, "Little Women", ReadingDifficulty.UNSET);
-        Book already = book(2L, "Summa", ReadingDifficulty.DEMANDING);
+        Title unset = book(1L, "Little Women", ReadingDifficulty.UNSET);
+        Title already = book(2L, "Summa", ReadingDifficulty.DEMANDING);
         when(bookRepository.findAllById(List.of(1L, 2L, 99L))).thenReturn(List.of(unset, already));
         when(askGrok.suggestReadingDifficulties(anyList())).thenReturn(List.of("children"));
         BookDto updated = new BookDto();
@@ -84,7 +84,7 @@ class BookServiceReadingDifficultyTest {
     @Test
     void lookupReadingDifficultyForBooks_batchesTenAtATime() {
         List<Long> ids = new ArrayList<>();
-        List<Book> books = new ArrayList<>();
+        List<Title> books = new ArrayList<>();
         for (long i = 1; i <= 11; i++) {
             ids.add(i);
             books.add(book(i, "Book " + i, ReadingDifficulty.UNSET));
@@ -98,14 +98,14 @@ class BookServiceReadingDifficultyTest {
             }
             return keys;
         });
-        when(bookMapper.toDto(any(Book.class))).thenAnswer(invocation -> {
-            Book book = invocation.getArgument(0);
+        when(bookMapper.toDto(any(Title.class))).thenAnswer(invocation -> {
+            Title book = invocation.getArgument(0);
             BookDto dto = new BookDto();
             dto.setId(book.getId());
             dto.setReadingDifficulty(book.getReadingDifficulty());
             return dto;
         });
-        when(bookRepository.save(any(Book.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(bookRepository.save(any(Title.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         List<ReadingDifficultyLookupResultDto> results = bookService.lookupReadingDifficultyForBooks(ids);
 
@@ -120,7 +120,7 @@ class BookServiceReadingDifficultyTest {
 
     @Test
     void lookupReadingDifficultyForBooks_unparseableAnswerDoesNotSave() {
-        Book unset = book(1L, "Obscure", ReadingDifficulty.UNSET);
+        Title unset = book(1L, "Obscure", ReadingDifficulty.UNSET);
         when(bookRepository.findAllById(List.of(1L))).thenReturn(List.of(unset));
         when(askGrok.suggestReadingDifficulties(anyList())).thenReturn(List.of("bogus"));
 
@@ -141,8 +141,8 @@ class BookServiceReadingDifficultyTest {
         verify(askGrok, never()).suggestReadingDifficulties(anyList());
     }
 
-    private static Book book(long id, String title, ReadingDifficulty difficulty) {
-        Book book = new Book();
+    private static Title book(long id, String title, ReadingDifficulty difficulty) {
+        Title book = new Title();
         book.setId(id);
         book.setTitle(title);
         book.setReadingDifficulty(difficulty);

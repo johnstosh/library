@@ -4,7 +4,7 @@
 package com.muczynski.library.service.duplicate;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.domain.PublicLibrary;
 import com.muczynski.library.domain.RejectedHolding;
@@ -74,8 +74,8 @@ class DuplicateTitleActionIntegrationTest {
     void findLabelsACaseInsensitiveTitle() {
         Author augustine = author("Augustine");
         Author augustin = author("Augustin");
-        Book left = book("Confessions", BookStatus.ACTIVE, augustine);
-        Book right = book("confessions", BookStatus.LOST, augustin);
+        Title left = book("Confessions", BookStatus.ACTIVE, augustine);
+        Title right = book("confessions", BookStatus.LOST, augustin);
         bookRepository.flush();
 
         DuplicateTitlePairDto pair = pairOf(left.getId(), right.getId());
@@ -86,8 +86,8 @@ class DuplicateTitleActionIntegrationTest {
     void mergeAuthorsKeepsTheFullerNameAndUndoRestoresTheDeletedAuthor() {
         Author shorter = author("John Smith");
         Author fuller = author("John Paul Smith");
-        Book onShorter = book("City of God", BookStatus.ACTIVE, shorter);
-        Book onFuller = book("The City of God", BookStatus.ACTIVE, fuller);
+        Title onShorter = book("City of God", BookStatus.ACTIVE, shorter);
+        Title onFuller = book("The City of God", BookStatus.ACTIVE, fuller);
         bookRepository.flush();
         long before = actionRepository.count();
 
@@ -116,12 +116,12 @@ class DuplicateTitleActionIntegrationTest {
     @Test
     void mergeTitlesKeepsTheCallNumberAndUndoRestoresTheDeletedBook() {
         Author augustine = author("Augustine");
-        Book shelf = book("Confessions", BookStatus.ACTIVE, augustine);
+        Title shelf = book("Confessions", BookStatus.ACTIVE, augustine);
         shelf.setLocNumber("BR65 .A9");
         shelf.setFreeTextUrl("https://shelf.example/a");
         shelf.setElectronicResource(false);
         shelf.setAlternateTitles(List.of("The Confessions"));
-        Book electronic = book("Confession", BookStatus.ACTIVE, augustine);
+        Title electronic = book("Confession", BookStatus.ACTIVE, augustine);
         electronic.setElectronicResource(true);
         electronic.setFreeTextUrl("https://electronic.example/b");
         LocalDateTime searched = LocalDateTime.of(2024, 3, 4, 5, 6);
@@ -134,7 +134,7 @@ class DuplicateTitleActionIntegrationTest {
         refresh();
 
         assertFalse(bookRepository.existsById(electronic.getId()));
-        Book kept = bookRepository.findById(shelf.getId()).orElseThrow();
+        Title kept = bookRepository.findById(shelf.getId()).orElseThrow();
         assertEquals("BR65 .A9", kept.getLocNumber());
         assertEquals("https://shelf.example/a https://electronic.example/b", kept.getFreeTextUrl());
         assertEquals(List.of("The Confessions", "Confessiones", "Confession"), kept.getAlternateTitles());
@@ -144,11 +144,11 @@ class DuplicateTitleActionIntegrationTest {
         actionService.undoTitleMerge(merged.getActionId());
         refresh();
 
-        Book restored = bookRepository.findById(electronic.getId()).orElseThrow();
+        Title restored = bookRepository.findById(electronic.getId()).orElseThrow();
         assertEquals("Confession", restored.getTitle());
         assertEquals("https://electronic.example/b", restored.getFreeTextUrl());
         assertEquals(searched, restored.getFreeTextLastSearched());
-        Book shelfAgain = bookRepository.findById(shelf.getId()).orElseThrow();
+        Title shelfAgain = bookRepository.findById(shelf.getId()).orElseThrow();
         assertEquals("https://shelf.example/a", shelfAgain.getFreeTextUrl());
         assertEquals("BR65 .A9", shelfAgain.getLocNumber());
         assertEquals(List.of("The Confessions"), shelfAgain.getAlternateTitles());
@@ -159,9 +159,9 @@ class DuplicateTitleActionIntegrationTest {
     @Test
     void bothCallNumbersAreFixedInsteadOfMergedAndUndoRestoresTitles() {
         Author augustine = author("Augustine Hippo");
-        Book first = book("Confessions", BookStatus.ACTIVE, augustine);
+        Title first = book("Confessions", BookStatus.ACTIVE, augustine);
         first.setLocNumber("BR65");
-        Book second = book("Confession", BookStatus.ACTIVE, augustine);
+        Title second = book("Confession", BookStatus.ACTIVE, augustine);
         second.setLocNumber("BR65.A");
         bookRepository.saveAll(java.util.List.of(first, second));
         bookRepository.flush();
@@ -173,8 +173,8 @@ class DuplicateTitleActionIntegrationTest {
         DuplicateTitleActionResultDto fixed = actionService.fixTitles(first.getId(), second.getId());
         refresh();
 
-        Book lower = bookRepository.findById(first.getId()).orElseThrow();
-        Book higher = bookRepository.findById(second.getId()).orElseThrow();
+        Title lower = bookRepository.findById(first.getId()).orElseThrow();
+        Title higher = bookRepository.findById(second.getId()).orElseThrow();
         assertEquals("Confessions", lower.getTitle());
         assertEquals("Confession, c. 2", higher.getTitle());
         assertEquals(null, higher.getAlternateTitles());
@@ -193,9 +193,9 @@ class DuplicateTitleActionIntegrationTest {
     @Test
     void undoFixTitlesReadsAnOldStringAlternate() {
         Author augustine = author("Francis de Sales");
-        Book first = book("AltArray Snapshot Work", BookStatus.ACTIVE, augustine);
+        Title first = book("AltArray Snapshot Work", BookStatus.ACTIVE, augustine);
         first.setLocNumber("BV4817");
-        Book second = book("AltArray Snapshot Work, c. 2", BookStatus.ACTIVE, augustine);
+        Title second = book("AltArray Snapshot Work, c. 2", BookStatus.ACTIVE, augustine);
         second.setLocNumber("BV4817.A");
         second.setAlternateTitles(List.of("Confession"));
         bookRepository.saveAll(List.of(first, second));
@@ -215,7 +215,7 @@ class DuplicateTitleActionIntegrationTest {
         refresh();
 
         assertEquals("AltArray Snapshot Work", bookRepository.findById(first.getId()).orElseThrow().getTitle());
-        Book restored = bookRepository.findById(second.getId()).orElseThrow();
+        Title restored = bookRepository.findById(second.getId()).orElseThrow();
         assertEquals("AltArray Snapshot Other", restored.getTitle());
         assertEquals(List.of("On Loving God"), restored.getAlternateTitles());
     }
@@ -224,12 +224,12 @@ class DuplicateTitleActionIntegrationTest {
     void fixTitlesSkipsCopyNumbersTheCatalogAlreadyUses() {
         Author augustine = author("Augustine");
         Author augustin = author("Augustin");
-        Book first = book("Confessions", BookStatus.ACTIVE, augustine);
+        Title first = book("Confessions", BookStatus.ACTIVE, augustine);
         first.setLocNumber("BR65");
-        Book copy2 = book("Confessions, c. 2", BookStatus.ACTIVE, augustine);
-        Book copy3 = book("Confessions, c. 3", BookStatus.ACTIVE, augustine);
-        Book copy4 = book("Confessions, c. 4", BookStatus.ACTIVE, augustine);
-        Book near = book("confessions", BookStatus.ACTIVE, augustin);
+        Title copy2 = book("Confessions, c. 2", BookStatus.ACTIVE, augustine);
+        Title copy3 = book("Confessions, c. 3", BookStatus.ACTIVE, augustine);
+        Title copy4 = book("Confessions, c. 4", BookStatus.ACTIVE, augustine);
+        Title near = book("confessions", BookStatus.ACTIVE, augustin);
         near.setLocNumber("BR65.A");
         bookRepository.flush();
 
@@ -273,13 +273,13 @@ class DuplicateTitleActionIntegrationTest {
     @Test
     void mergeTitlesUnionsRejectedMatchesAndUndoRestoresThem() {
         Author augustine = author("Augustine of Hippo Rejected");
-        Book shelf = book("Confessions Rejected Shelf", BookStatus.ACTIVE, augustine);
+        Title shelf = book("Confessions Rejected Shelf", BookStatus.ACTIVE, augustine);
         shelf.setFreeTextUrl("https://gutenberg.org/1 https://archive.org/ok");
         shelf.setInvalidFreeTextUrls(List.of(new RejectedUrl(
                 "https://gutenberg.org/1", "wrong edition", null, "ada")));
         shelf.setInvalidHoldings(List.of(new RejectedHolding(
                 PublicLibrary.YDL, "shelf-1", null, "wrong book", null, "ada")));
-        Book electronic = book("Confession Rejected Copy", BookStatus.ACTIVE, augustine);
+        Title electronic = book("Confession Rejected Copy", BookStatus.ACTIVE, augustine);
         electronic.setFreeTextUrl("https://librivox.org/city");
         electronic.setInvalidFreeAudioUrls(List.of(new RejectedUrl(
                 "https://librivox.org/city", "wrong reading", null, "bea")));
@@ -293,7 +293,7 @@ class DuplicateTitleActionIntegrationTest {
         DuplicateTitleActionResultDto merged = actionService.mergeTitles(shelf.getId(), electronic.getId());
         refresh();
 
-        Book kept = bookRepository.findById(shelf.getId()).orElseThrow();
+        Title kept = bookRepository.findById(shelf.getId()).orElseThrow();
         assertEquals("https://archive.org/ok", kept.getFreeTextUrl());
         assertEquals(1, kept.getInvalidFreeTextUrls().size());
         assertEquals(1, kept.getInvalidFreeAudioUrls().size());
@@ -303,11 +303,11 @@ class DuplicateTitleActionIntegrationTest {
         actionService.undoTitleMerge(merged.getActionId());
         refresh();
 
-        Book restored = bookRepository.findById(electronic.getId()).orElseThrow();
+        Title restored = bookRepository.findById(electronic.getId()).orElseThrow();
         assertEquals("https://librivox.org/city", restored.getFreeTextUrl());
         assertEquals("emu-1", restored.getInvalidHoldings().get(0).getRecordKey());
         assertEquals(1, restored.getInvalidFreeAudioUrls().size());
-        Book shelfAgain = bookRepository.findById(shelf.getId()).orElseThrow();
+        Title shelfAgain = bookRepository.findById(shelf.getId()).orElseThrow();
         assertEquals("https://gutenberg.org/1 https://archive.org/ok", shelfAgain.getFreeTextUrl());
         assertEquals(1, shelfAgain.getInvalidFreeTextUrls().size());
         assertNull(shelfAgain.getInvalidFreeAudioUrls());
@@ -323,8 +323,8 @@ class DuplicateTitleActionIntegrationTest {
         sourceAuthor.setInvalidGrokipediaUrls(List.of(new RejectedUrl(
                 "https://grokipedia.com/page/Other", "source", null, "bea")));
         authorRepository.save(sourceAuthor);
-        Book onKeeper = book("Ada Rejected One", BookStatus.ACTIVE, keeperAuthor);
-        Book onSource = book("Ada Rejected Two", BookStatus.ACTIVE, sourceAuthor);
+        Title onKeeper = book("Ada Rejected One", BookStatus.ACTIVE, keeperAuthor);
+        Title onSource = book("Ada Rejected Two", BookStatus.ACTIVE, sourceAuthor);
         bookRepository.flush();
 
         DuplicateTitleActionResultDto merged = actionService.mergeAuthors(onKeeper.getId(), onSource.getId());
@@ -351,8 +351,8 @@ class DuplicateTitleActionIntegrationTest {
         return authorRepository.save(author);
     }
 
-    private Book book(String title, BookStatus status, Author author) {
-        Book book = new Book();
+    private Title book(String title, BookStatus status, Author author) {
+        Title book = new Title();
         book.setTitle(title);
         book.setStatus(status);
         book.setAuthor(author);

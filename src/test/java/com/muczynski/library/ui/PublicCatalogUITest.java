@@ -81,7 +81,7 @@ public class PublicCatalogUITest {
     @Test
     @DisplayName("Guest can view a book but not edit it")
     void testGuestCanViewBook() {
-        page.navigate(getBaseUrl() + "/books/1");
+        page.navigate(getBaseUrl() + "/titles/1");
         page.waitForLoadState(LoadState.NETWORKIDLE);
         page.waitForSelector("[data-test='book-title']", new Page.WaitForSelectorOptions()
                 .setTimeout(20000L)
@@ -134,7 +134,7 @@ public class PublicCatalogUITest {
     @Test
     @DisplayName("Guest is sent to login instead of the books list")
     void testGuestCannotUseBooksList() {
-        page.navigate(getBaseUrl() + "/books");
+        page.navigate(getBaseUrl() + "/titles");
         page.waitForLoadState(LoadState.NETWORKIDLE);
         page.waitForURL("**/login", new Page.WaitForURLOptions().setTimeout(10000L));
         assertThat(page.locator("[data-test='login-username']")).isVisible();

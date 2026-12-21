@@ -63,9 +63,9 @@ class LoanControllerIntegrationTest {
 
     private Library testLibrary;
     private Author testAuthor;
-    private Book testBook1;
-    private Book testBook2;
-    private Book testBook3;
+    private Title testBook1;
+    private Title testBook2;
+    private Title testBook3;
     private User testUser;
     private User otherUser;
     private User librarianUser;
@@ -93,21 +93,21 @@ class LoanControllerIntegrationTest {
         testAuthor = authorRepository.save(testAuthor);
 
         // Create test books
-        testBook1 = new Book();
+        testBook1 = new Title();
         testBook1.setTitle("Book 1 - Active Loan");
         testBook1.setAuthor(testAuthor);
         testBook1.setLibrary(testLibrary);
         testBook1.setStatus(BookStatus.ACTIVE);
         testBook1 = bookRepository.save(testBook1);
 
-        testBook2 = new Book();
+        testBook2 = new Title();
         testBook2.setTitle("Book 2 - Returned");
         testBook2.setAuthor(testAuthor);
         testBook2.setLibrary(testLibrary);
         testBook2.setStatus(BookStatus.ACTIVE);
         testBook2 = bookRepository.save(testBook2);
 
-        testBook3 = new Book();
+        testBook3 = new Title();
         testBook3.setTitle("Book 3 - Other User");
         testBook3.setAuthor(testAuthor);
         testBook3.setLibrary(testLibrary);
@@ -420,7 +420,7 @@ class LoanControllerIntegrationTest {
 
         // Create 20 random books
         for (int i = 1; i <= 20; i++) {
-            Book book = new Book();
+            Title book = new Title();
             book.setTitle("Random Book " + i);
             book.setAuthor(testAuthor); // Reuse one author for simplicity
             book.setLibrary(testLibrary);
@@ -447,7 +447,7 @@ class LoanControllerIntegrationTest {
             // Skip the librarian user and the test users from setUp
             if (user.getUsername().startsWith("randomuser")) {
                 loanCount++;
-                for (Book book : bookRepository.findAll()) {
+                for (Title book : bookRepository.findAll()) {
                     if (book.getTitle().startsWith("Random Book " + loanCount)) {
                         Loan loan = new Loan();
                         loan.setBook(book);

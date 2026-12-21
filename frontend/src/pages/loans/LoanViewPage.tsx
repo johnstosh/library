@@ -83,7 +83,7 @@ export function LoanViewPage() {
           <div className="flex items-start justify-between">
             <div>
               <h1 className="text-2xl font-bold text-gray-900" data-test="loan-book-title">
-                <EntityLink to={`/books/${loan.bookId}`}>{loan.bookTitle}</EntityLink>
+                <EntityLink to={`/titles/${loan.bookId}`}>{loan.bookTitle}</EntityLink>
               </h1>
               <p className="text-gray-600 mt-1">Borrowed by: {loan.userName}</p>
             </div>
@@ -154,7 +154,7 @@ export function LoanViewPage() {
               <div>
                 <p className="text-sm font-medium text-gray-500">Title</p>
                 <p className="text-gray-900">
-                  <EntityLink to={`/books/${loan.bookId}`}>{loan.bookTitle}</EntityLink>
+                  <EntityLink to={`/titles/${loan.bookId}`}>{loan.bookTitle}</EntityLink>
                 </p>
               </div>
               <div>

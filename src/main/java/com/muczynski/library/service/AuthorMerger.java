@@ -5,7 +5,7 @@ package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
 import com.muczynski.library.domain.AuthorNames;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Favorite;
 import com.muczynski.library.domain.Photo;
 import com.muczynski.library.repository.AuthorRepository;
@@ -115,7 +115,7 @@ public class AuthorMerger {
     }
 
     private void moveBooks(Author keeper, Author source) {
-        for (Book book : bookRepository.findByAuthorIdOrderByTitleAsc(source.getId())) {
+        for (Title book : bookRepository.findByAuthorIdOrderByTitleAsc(source.getId())) {
             book.setAuthor(keeper);
         }
     }

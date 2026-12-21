@@ -100,7 +100,7 @@ export function BookFromImageResultsModal({
                   </td>
                   <td className="px-4 py-3 overflow-hidden truncate text-sm text-gray-900">
                     {result.book?.title ? (
-                      <EntityLink to={`/books/${result.id}`}>{result.book.title}</EntityLink>
+                      <EntityLink to={`/titles/${result.id}`}>{result.book.title}</EntityLink>
                     ) : (
                       '—'
                     )}

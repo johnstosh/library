@@ -5,7 +5,7 @@ package com.muczynski.library.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Photo;
 import com.muczynski.library.dto.BookDto;
 import com.muczynski.library.exception.BookHasNoPhotosException;
@@ -60,7 +60,7 @@ class BookServiceTitleAuthorFromPhotoTest {
 
     @Test
     void getTitleAuthorFromPhoto_returnsPreviewWithoutPersistingBook() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Original Title");
 
@@ -96,7 +96,7 @@ class BookServiceTitleAuthorFromPhotoTest {
 
     @Test
     void getTitleAuthorFromPhoto_createsAuthorButDoesNotPersistBook() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
 
         BookDto dto = new BookDto();
@@ -131,7 +131,7 @@ class BookServiceTitleAuthorFromPhotoTest {
 
     @Test
     void getTitleAuthorFromPhoto_throwsWhenBookHasNoPhotos() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         BookDto dto = new BookDto();
         dto.setId(1L);
@@ -148,7 +148,7 @@ class BookServiceTitleAuthorFromPhotoTest {
 
     @Test
     void getBookFromTitleAuthor_whenAskGrokFails_propagatesWithoutPoisoningCaller() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Original");
 

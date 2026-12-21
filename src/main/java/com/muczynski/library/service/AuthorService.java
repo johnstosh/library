@@ -8,7 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
 import com.muczynski.library.domain.AuthorNames;
 import com.muczynski.library.domain.RejectedMatches;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.dto.AuthorAvailabilityDto;
 import com.muczynski.library.dto.AuthorDto;
 import com.muczynski.library.dto.AuthorEnrichmentResultDto;
@@ -531,7 +531,7 @@ public class AuthorService {
 
     private String buildGenerateMissingPrompt(Author author, Map<String, String> missingFieldSpecs) {
         List<String> bookTitles = bookRepository.findByAuthorIdOrderByTitleAsc(author.getId()).stream()
-                .map(Book::getTitle)
+                .map(Title::getTitle)
                 .filter(title -> !isBlank(title))
                 .collect(Collectors.toList());
 

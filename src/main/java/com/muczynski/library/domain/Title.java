@@ -21,6 +21,7 @@ import java.util.regex.Pattern;
 
 @Entity
 @Table(
+    name = "book",
     indexes = {
         @Index(name = "idx_book_title", columnList = "title")
     },
@@ -30,7 +31,7 @@ import java.util.regex.Pattern;
 )
 @Getter
 @Setter
-public class Book {
+public class Title {
 
     /**
      * Trailing copy-number suffix our catalog appends to disambiguate duplicate
@@ -329,7 +330,7 @@ public class Book {
      * A trailing {@code ", c. N"} suffix is removed. A case-insensitive repeat
      * is skipped. Never includes an author-only lookup.
      */
-    public static List<String> titlesToSearch(Book book) {
+    public static List<String> titlesToSearch(Title book) {
         List<String> titles = new ArrayList<>();
         if (book.getTitle() != null) {
             String primary = stripCopySuffix(book.getTitle());

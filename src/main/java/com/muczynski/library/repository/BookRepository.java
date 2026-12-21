@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.repository;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.domain.ItemType;
 import org.springframework.data.domain.Page;
@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface BookRepository extends JpaRepository<Book, Long> {
+public interface BookRepository extends JpaRepository<Title, Long> {
 
     /**
      * Interface projection for efficient saved book queries.
@@ -93,69 +93,69 @@ public interface BookRepository extends JpaRepository<Book, Long> {
     @Query(value = "SELECT id FROM book WHERE title ~ '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}'", nativeQuery = true)
     List<Long> findBookIdsWithTemporaryTitles();
 
-    @Query("SELECT DISTINCT b FROM Book b LEFT JOIN FETCH b.author LEFT JOIN FETCH b.library")
-    List<Book> findAllWithAuthorAndLibrary();
+    @Query("SELECT DISTINCT b FROM Title b LEFT JOIN FETCH b.author LEFT JOIN FETCH b.library")
+    List<Title> findAllWithAuthorAndLibrary();
 
     /**
      * Batch query for streaming export: books with id > :lastId, ordered by id.
      * Two-step to safely combine keyset pagination with JOIN FETCH (avoids Hibernate limit issues).
      * First finds IDs (Pageable limit applied), then fetches full entities.
      */
-    @Query("SELECT b.id FROM Book b WHERE b.id > :lastId ORDER BY b.id ASC")
+    @Query("SELECT b.id FROM Title b WHERE b.id > :lastId ORDER BY b.id ASC")
     List<Long> findBookIdsAfterId(@Param("lastId") Long lastId, Pageable pageable);
 
     /**
      * Fetch full books (with JOIN FETCH) for given IDs. Used in streaming export batching.
      */
-    @Query("SELECT DISTINCT b FROM Book b LEFT JOIN FETCH b.author LEFT JOIN FETCH b.library WHERE b.id IN :ids ORDER BY b.id ASC")
-    List<Book> findBooksByIdsWithAuthorAndLibrary(@Param("ids") List<Long> ids);
-    Page<Book> findByTitleContainingIgnoreCase(String title, Pageable pageable);
-    Page<Book> findByTitleContainingIgnoreCaseAndFreeTextUrlIsNotNull(String title, Pageable pageable);
-    Page<Book> findByTitleContainingIgnoreCaseAndElectronicResourceTrue(String title, Pageable pageable);
-    Page<Book> findByTitleContainingIgnoreCaseAndLocNumberIsNotNull(String title, Pageable pageable);
+    @Query("SELECT DISTINCT b FROM Title b LEFT JOIN FETCH b.author LEFT JOIN FETCH b.library WHERE b.id IN :ids ORDER BY b.id ASC")
+    List<Title> findBooksByIdsWithAuthorAndLibrary(@Param("ids") List<Long> ids);
+    Page<Title> findByTitleContainingIgnoreCase(String title, Pageable pageable);
+    Page<Title> findByTitleContainingIgnoreCaseAndFreeTextUrlIsNotNull(String title, Pageable pageable);
+    Page<Title> findByTitleContainingIgnoreCaseAndElectronicResourceTrue(String title, Pageable pageable);
+    Page<Title> findByTitleContainingIgnoreCaseAndLocNumberIsNotNull(String title, Pageable pageable);
     void deleteByPublisher(String publisher);
     long countByAuthorId(Long authorId);
-    List<Book> findByAuthorIdOrderByTitleAsc(Long authorId);
+    List<Title> findByAuthorIdOrderByTitleAsc(Long authorId);
     /** @deprecated Use findAllByTitleAndAuthor_NameOrderByIdAsc() instead to handle duplicates safely. */
     @Deprecated
-    Optional<Book> findByTitleAndAuthor_Name(String title, String authorName);
-    List<Book> findAllByTitleAndAuthor_NameOrderByIdAsc(String title, String authorName);
+    Optional<Title> findByTitleAndAuthor_Name(String title, String authorName);
+    List<Title> findAllByTitleAndAuthor_NameOrderByIdAsc(String title, String authorName);
     /** @deprecated Use findAllByTitleAndAuthorIsNullOrderByIdAsc() instead to handle duplicates safely. */
     @Deprecated
-    Optional<Book> findByTitleAndAuthorIsNull(String title);
-    List<Book> findAllByTitleAndAuthorIsNullOrderByIdAsc(String title);
-    List<Book> findAllByTitleOrderByIdAsc(String title);
+    Optional<Title> findByTitleAndAuthorIsNull(String title);
+    List<Title> findAllByTitleAndAuthorIsNullOrderByIdAsc(String title);
+    List<Title> findAllByTitleOrderByIdAsc(String title);
 
     @Modifying
-    @Query("UPDATE Book b SET b.lastModified = :now WHERE b.lastModified IS NULL")
+    @Query("UPDATE Title b SET b.lastModified = :now WHERE b.lastModified IS NULL")
     int backfillLastModified(@Param("now") LocalDateTime now);
 
-    @Query("SELECT MAX(b.dateAddedToLibrary) FROM Book b")
+    @Query("SELECT MAX(b.dateAddedToLibrary) FROM Title b")
     LocalDateTime findMaxDateAddedToLibrary();
 
-    @Query("SELECT b FROM Book b WHERE b.dateAddedToLibrary >= :startOfDay AND b.dateAddedToLibrary < :endOfDay ORDER BY b.dateAddedToLibrary DESC")
-    List<Book> findByDateAddedToLibraryBetweenOrderByDateAddedDesc(LocalDateTime startOfDay, LocalDateTime endOfDay);
+    @Query("SELECT b FROM Title b WHERE b.dateAddedToLibrary >= :startOfDay AND b.dateAddedToLibrary < :endOfDay ORDER BY b.dateAddedToLibrary DESC")
+    List<Title> findByDateAddedToLibraryBetweenOrderByDateAddedDesc(LocalDateTime startOfDay, LocalDateTime endOfDay);
 
-    @Query("SELECT DISTINCT b FROM Book b LEFT JOIN FETCH b.author LEFT JOIN FETCH b.library WHERE b.status = com.muczynski.library.domain.BookStatus.ACTIVE AND (b.locNumber IS NULL OR b.locNumber = '') AND (b.electronicResource IS NULL OR b.electronicResource = false)")
-    List<Book> findBooksWithoutLocNumber();
+    @Query("SELECT DISTINCT b FROM Title b LEFT JOIN FETCH b.author LEFT JOIN FETCH b.library WHERE b.status = com.muczynski.library.domain.BookStatus.ACTIVE AND (b.locNumber IS NULL OR b.locNumber = '') AND (b.electronicResource IS NULL OR b.electronicResource = false)")
+    List<Title> findBooksWithoutLocNumber();
 
-    @Query("SELECT DISTINCT b FROM Book b LEFT JOIN FETCH b.author LEFT JOIN FETCH b.library WHERE b.grokipediaUrl IS NULL OR b.grokipediaUrl = '' OR b.grokipediaUrl = '-'")
-    List<Book> findBooksWithoutGrokipediaUrl();
+    @Query("SELECT DISTINCT b FROM Title b LEFT JOIN FETCH b.author LEFT JOIN FETCH b.library WHERE b.grokipediaUrl IS NULL OR b.grokipediaUrl = '' OR b.grokipediaUrl = '-'")
+    List<Title> findBooksWithoutGrokipediaUrl();
 
     boolean existsByTitle(String title);
     boolean existsByTitleAndIdNot(String title, Long id);
 
-    @Query("SELECT b.title FROM Book b WHERE b.title = :title OR b.title LIKE :titlePattern")
+    @Query("SELECT b.title FROM Title b WHERE b.title = :title OR b.title LIKE :titlePattern")
     List<String> findTitlesByBasePattern(String title, String titlePattern);
 
     long countByLibraryId(Long libraryId);
-    List<Book> findAllByLibraryId(Long libraryId);
+    List<Title> findAllByLibraryId(Long libraryId);
 
     /**
      * Get summaries (id + lastModified) for all books.
      * Avoids loading full entities — used by /summaries endpoint for cache validation.
      */
-    @Query("SELECT b.id as id, b.lastModified as lastModified FROM Book b")
+    @Query("SELECT b.id as id, b.lastModified as lastModified FROM Title b")
     List<BookSummaryProjection> findAllSummaries();
 
     /**
@@ -163,13 +163,13 @@ public interface BookRepository extends JpaRepository<Book, Long> {
      * Excludes electronic resources (not shelved) and non-ACTIVE statuses
      * (lost, withdrawn, on order, requested) per issue #337.
      */
-    @Query("SELECT b.id as id, b.lastModified as lastModified FROM Book b WHERE b.status = com.muczynski.library.domain.BookStatus.ACTIVE AND (b.locNumber IS NULL OR b.locNumber = '') AND (b.electronicResource IS NULL OR b.electronicResource = false)")
+    @Query("SELECT b.id as id, b.lastModified as lastModified FROM Title b WHERE b.status = com.muczynski.library.domain.BookStatus.ACTIVE AND (b.locNumber IS NULL OR b.locNumber = '') AND (b.electronicResource IS NULL OR b.electronicResource = false)")
     List<BookSummaryProjection> findSummariesWithoutLocNumber();
 
     /**
      * Get summaries (id + lastModified) for books without Grokipedia URL.
      */
-    @Query("SELECT b.id as id, b.lastModified as lastModified FROM Book b WHERE b.grokipediaUrl IS NULL OR b.grokipediaUrl = '' OR b.grokipediaUrl = '-'")
+    @Query("SELECT b.id as id, b.lastModified as lastModified FROM Title b WHERE b.grokipediaUrl IS NULL OR b.grokipediaUrl = '' OR b.grokipediaUrl = '-'")
     List<BookSummaryProjection> findSummariesWithoutGrokipediaUrl();
 
     /**
@@ -272,40 +272,40 @@ public interface BookRepository extends JpaRepository<Book, Long> {
         """, nativeQuery = true)
     List<BookSummaryProjection> findSummariesFromMostRecentDay();
 
-    @Query("SELECT b.id, b.title, a.name FROM Book b LEFT JOIN b.author a WHERE b.id IN :ids")
+    @Query("SELECT b.id, b.title, a.name FROM Title b LEFT JOIN b.author a WHERE b.id IN :ids")
     List<Object[]> findTitleAndAuthorByIds(@Param("ids") List<Long> ids);
 
-    @Query("SELECT DISTINCT b.author.id FROM Book b WHERE b.author IS NOT NULL AND b.dateAddedToLibrary >= :start AND b.dateAddedToLibrary < :end")
+    @Query("SELECT DISTINCT b.author.id FROM Title b WHERE b.author IS NOT NULL AND b.dateAddedToLibrary >= :start AND b.dateAddedToLibrary < :end")
     List<Long> findAuthorIdsAddedBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
     /**
      * Count books that have the specified tag in their tagsList.
      */
-    @Query("SELECT COUNT(DISTINCT b) FROM Book b JOIN b.tagsList t WHERE t = :tag")
+    @Query("SELECT COUNT(DISTINCT b) FROM Title b JOIN b.tagsList t WHERE t = :tag")
     long countByTag(@Param("tag") String tag);
 
     long countByElectronicResourceTrue();
 
     /** Rows whose item type is exactly {@code itemType}. Null is not counted. */
-    @Query("SELECT COUNT(b) FROM Book b WHERE b.itemType = :itemType")
+    @Query("SELECT COUNT(b) FROM Title b WHERE b.itemType = :itemType")
     long countByItemType(@Param("itemType") ItemType itemType);
 
     /** Literature, including a null item type, which is stored as literature. */
-    @Query("SELECT COUNT(b) FROM Book b WHERE b.itemType IS NULL OR b.itemType = com.muczynski.library.domain.ItemType.LITERATURE")
+    @Query("SELECT COUNT(b) FROM Title b WHERE b.itemType IS NULL OR b.itemType = com.muczynski.library.domain.ItemType.LITERATURE")
     long countLiterature();
 
     /**
      * Count books with a non-blank LOC call number, excluding WITHDRAWN and REQUESTED.
      */
-    @Query("SELECT COUNT(b) FROM Book b WHERE b.locNumber IS NOT NULL AND TRIM(b.locNumber) <> '' "
+    @Query("SELECT COUNT(b) FROM Title b WHERE b.locNumber IS NOT NULL AND TRIM(b.locNumber) <> '' "
             + "AND b.status <> com.muczynski.library.domain.BookStatus.WITHDRAWN "
             + "AND b.status <> com.muczynski.library.domain.BookStatus.REQUESTED")
     long countWithCallNumber();
 
-    @Query("SELECT COUNT(b) FROM Book b WHERE b.freeTextUrl IS NOT NULL AND TRIM(b.freeTextUrl) <> ''")
+    @Query("SELECT COUNT(b) FROM Title b WHERE b.freeTextUrl IS NOT NULL AND TRIM(b.freeTextUrl) <> ''")
     long countWithFreeOnlineText();
 
-    @Query("SELECT COUNT(b) FROM Book b WHERE b.freeTextUrl IS NOT NULL AND LOWER(b.freeTextUrl) LIKE '%librivox%'")
+    @Query("SELECT COUNT(b) FROM Title b WHERE b.freeTextUrl IS NOT NULL AND LOWER(b.freeTextUrl) LIKE '%librivox%'")
     long countWithFreeOnlineAudio();
 
     long countByStatus(BookStatus status);
@@ -337,18 +337,18 @@ public interface BookRepository extends JpaRepository<Book, Long> {
     long countByWccAudioAvailableTrue();
     long countByMsuAudioAvailableTrue();
 
-    @Query("SELECT COUNT(b) FROM Book b WHERE b.ydlPaperAvailable = true OR b.ydlEbookAvailable = true OR b.ydlAudioAvailable = true")
+    @Query("SELECT COUNT(b) FROM Title b WHERE b.ydlPaperAvailable = true OR b.ydlEbookAvailable = true OR b.ydlAudioAvailable = true")
     long countAvailableAtYdl();
 
-    @Query("SELECT COUNT(b) FROM Book b WHERE b.emuPaperAvailable = true OR b.emuEbookAvailable = true OR b.emuAudioAvailable = true")
+    @Query("SELECT COUNT(b) FROM Title b WHERE b.emuPaperAvailable = true OR b.emuEbookAvailable = true OR b.emuAudioAvailable = true")
     long countAvailableAtEmu();
 
-    @Query("SELECT COUNT(b) FROM Book b WHERE b.aclaPaperAvailable = true OR b.aclaEbookAvailable = true OR b.aclaAudioAvailable = true")
+    @Query("SELECT COUNT(b) FROM Title b WHERE b.aclaPaperAvailable = true OR b.aclaEbookAvailable = true OR b.aclaAudioAvailable = true")
     long countAvailableAtAcla();
 
-    @Query("SELECT COUNT(b) FROM Book b WHERE b.wccPaperAvailable = true OR b.wccEbookAvailable = true OR b.wccAudioAvailable = true")
+    @Query("SELECT COUNT(b) FROM Title b WHERE b.wccPaperAvailable = true OR b.wccEbookAvailable = true OR b.wccAudioAvailable = true")
     long countAvailableAtWcc();
-    @Query("SELECT COUNT(b) FROM Book b WHERE b.msuPaperAvailable = true OR b.msuEbookAvailable = true OR b.msuAudioAvailable = true")
+    @Query("SELECT COUNT(b) FROM Title b WHERE b.msuPaperAvailable = true OR b.msuEbookAvailable = true OR b.msuAudioAvailable = true")
     long countAvailableAtMsu();
 
     /**
@@ -391,7 +391,7 @@ public interface BookRepository extends JpaRepository<Book, Long> {
                    SUM(CASE WHEN b.msuPaperAvailable = true THEN 1 ELSE 0 END) as msuPaperCount,
                    SUM(CASE WHEN b.msuEbookAvailable = true THEN 1 ELSE 0 END) as msuEbookCount,
                    SUM(CASE WHEN b.msuAudioAvailable = true THEN 1 ELSE 0 END) as msuAudioCount
-            FROM Book b
+            FROM Title b
             WHERE b.author IS NOT NULL
             GROUP BY b.author.id
             """)
@@ -407,7 +407,7 @@ public interface BookRepository extends JpaRepository<Book, Long> {
      * so a book was counted once per genre and cleaned as if that genre were its
      * whole list.
      */
-    @Query("SELECT b.id, b.title, t FROM Book b LEFT JOIN b.tagsList t")
+    @Query("SELECT b.id, b.title, t FROM Title b LEFT JOIN b.tagsList t")
     List<Object[]> findGenreMaintenanceRows();
 
     /**
@@ -433,7 +433,7 @@ public interface BookRepository extends JpaRepository<Book, Long> {
      */
     @Query("SELECT b.id as id, b.title as title, b.alternateTitles as alternateTitles, a.name as authorName, b.status as status, "
             + "a.id as authorId, b.locNumber as locNumber, b.electronicResource as electronicResource "
-            + "FROM Book b LEFT JOIN b.author a "
+            + "FROM Title b LEFT JOIN b.author a "
             + "WHERE b.status IS NULL OR b.status <> com.muczynski.library.domain.BookStatus.WITHDRAWN")
     List<DuplicateTitleProjection> findAllForDuplicateTitleScan();
 
@@ -441,7 +441,7 @@ public interface BookRepository extends JpaRepository<Book, Long> {
      * Free-text URLs for the Duplicate Titles rows already chosen.
      * Loaded after the scan so the full catalog's URL text is not read up front.
      */
-    @Query("SELECT b.id, b.freeTextUrl FROM Book b WHERE b.id IN :ids")
+    @Query("SELECT b.id, b.freeTextUrl FROM Title b WHERE b.id IN :ids")
     List<Object[]> findDuplicateTitleFreeText(@Param("ids") java.util.Collection<Long> ids);
 
     /**
@@ -453,16 +453,16 @@ public interface BookRepository extends JpaRepository<Book, Long> {
         String getTitle();
     }
 
-    @Query("SELECT b.id as id, b.title as title FROM Book b ORDER BY b.id ASC")
+    @Query("SELECT b.id as id, b.title as title FROM Title b ORDER BY b.id ASC")
     List<TitleMaintenanceProjection> findAllTitlesForMaintenance();
 
     /**
      * Books with no real Grokipedia URL. "-" counts as missing, matching the catalog filter.
      */
-    @Query("SELECT b.id FROM Book b WHERE b.grokipediaUrl IS NULL OR b.grokipediaUrl = '' OR b.grokipediaUrl = '-' ORDER BY b.id ASC")
+    @Query("SELECT b.id FROM Title b WHERE b.grokipediaUrl IS NULL OR b.grokipediaUrl = '' OR b.grokipediaUrl = '-' ORDER BY b.id ASC")
     List<Long> findIdsMissingGrokipediaUrl();
 
-    @Query("SELECT b.id FROM Book b ORDER BY b.id ASC")
+    @Query("SELECT b.id FROM Title b ORDER BY b.id ASC")
     List<Long> findAllIdsOrderById();
 
     /**
@@ -477,7 +477,7 @@ public interface BookRepository extends JpaRepository<Book, Long> {
     }
 
     @Query("SELECT b.id as id, b.title as title, b.freeTextLastSearched as freeTextLastSearched "
-            + "FROM Book b ORDER BY b.freeTextLastSearched ASC NULLS FIRST, b.id ASC")
+            + "FROM Title b ORDER BY b.freeTextLastSearched ASC NULLS FIRST, b.id ASC")
     List<FreeTextCandidateRow> findFreeTextCandidates();
 
     /**
@@ -496,26 +496,26 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 
     @Query("SELECT b.id as id, b.title as title, b.alternateTitles as alternateTitles, "
             + "b.freeTextUrl as freeTextUrl, a.name as authorName, a.alternateNames as authorAlternateNames "
-            + "FROM Book b LEFT JOIN b.author a WHERE b.id IN :ids")
+            + "FROM Title b LEFT JOIN b.author a WHERE b.id IN :ids")
     List<FreeTextSearchRow> findFreeTextSearchRows(@Param("ids") java.util.Collection<Long> ids);
 
     /** Stamp a finished search that did not change the stored links. */
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("UPDATE Book b SET b.freeTextLastSearched = :searchedAt WHERE b.id = :id")
+    @Query("UPDATE Title b SET b.freeTextLastSearched = :searchedAt WHERE b.id = :id")
     int updateFreeTextSearched(@Param("id") Long id, @Param("searchedAt") LocalDateTime searchedAt);
 
     /** Store a merged free-text URL and stamp the search that found it. */
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("UPDATE Book b SET b.freeTextUrl = :url, b.freeTextLastSearched = :searchedAt, b.lastModified = :searchedAt "
+    @Query("UPDATE Title b SET b.freeTextUrl = :url, b.freeTextLastSearched = :searchedAt, b.lastModified = :searchedAt "
             + "WHERE b.id = :id")
     int updateFreeTextFound(@Param("id") Long id, @Param("url") String url, @Param("searchedAt") LocalDateTime searchedAt);
 
-    @Query("SELECT b FROM Book b WHERE b.relatedFeastDay IS NOT NULL")
-    List<Book> findBooksWithFeastDay();
+    @Query("SELECT b FROM Title b WHERE b.relatedFeastDay IS NOT NULL")
+    List<Title> findBooksWithFeastDay();
 
-    @Query("SELECT b FROM Book b WHERE b.dateAddedToLibrary >= :start AND b.dateAddedToLibrary < :end")
-    List<Book> findAddedToLibraryBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
+    @Query("SELECT b FROM Title b WHERE b.dateAddedToLibrary >= :start AND b.dateAddedToLibrary < :end")
+    List<Title> findAddedToLibraryBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
-    @Query("SELECT DISTINCT b.id FROM Book b JOIN b.tagsList t WHERE t IN :tags")
+    @Query("SELECT DISTINCT b.id FROM Title b JOIN b.tagsList t WHERE t IN :tags")
     List<Long> findIdsByAnyTag(@Param("tags") java.util.Collection<String> tags);
 }

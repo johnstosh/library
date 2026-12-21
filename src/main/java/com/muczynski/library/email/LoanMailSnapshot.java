@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.email;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Loan;
 import com.muczynski.library.domain.User;
 
@@ -26,7 +26,7 @@ public record LoanMailSnapshot(
         if (loan == null) {
             return null;
         }
-        Book book = loan.getBook();
+        Title book = loan.getBook();
         User user = loan.getUser();
         return new LoanMailSnapshot(
                 loan.getId(),

@@ -110,7 +110,7 @@ public class BookByPhotoWorkflowTest {
         page.fill("[data-test='login-username']", "librarian");
         page.fill("[data-test='login-password']", "password");
         page.click("[data-test='login-submit']");
-        page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(20000L));
+        page.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(20000L));
         page.waitForLoadState(LoadState.NETWORKIDLE, new Page.WaitForLoadStateOptions().setTimeout(20000L));
     }
 
@@ -122,8 +122,8 @@ public class BookByPhotoWorkflowTest {
             loginAsLibrarian();
 
             // Step 2: Navigate to book 1 edit page
-            page.navigate("http://localhost:" + port + "/books/1/edit");
-            page.waitForURL("**/books/1/edit", new Page.WaitForURLOptions().setTimeout(20000L));
+            page.navigate("http://localhost:" + port + "/titles/1/edit");
+            page.waitForURL("**/titles/1/edit", new Page.WaitForURLOptions().setTimeout(20000L));
             page.waitForLoadState(LoadState.NETWORKIDLE, new Page.WaitForLoadStateOptions().setTimeout(20000L));
 
             // Step 3: Wait for the edit form to load with the existing title
@@ -160,7 +160,7 @@ public class BookByPhotoWorkflowTest {
             saveBtn.click();
 
             // Step 9: Wait for navigation back to the book view page after save
-            page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(20000L));
+            page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(20000L));
             page.waitForLoadState(LoadState.NETWORKIDLE, new Page.WaitForLoadStateOptions().setTimeout(20000L));
 
             // Step 10: Verify the book view page shows the updated title from AI
@@ -192,8 +192,8 @@ public class BookByPhotoWorkflowTest {
 
             loginAsLibrarian();
 
-            page.navigate("http://localhost:" + port + "/books/1/edit");
-            page.waitForURL("**/books/1/edit", new Page.WaitForURLOptions().setTimeout(20000L));
+            page.navigate("http://localhost:" + port + "/titles/1/edit");
+            page.waitForURL("**/titles/1/edit", new Page.WaitForURLOptions().setTimeout(20000L));
             page.waitForLoadState(LoadState.NETWORKIDLE, new Page.WaitForLoadStateOptions().setTimeout(20000L));
 
             Locator titleInput = page.locator("[data-test='book-title']");
@@ -213,7 +213,7 @@ public class BookByPhotoWorkflowTest {
             cancelBtn.scrollIntoViewIfNeeded();
             cancelBtn.click();
 
-            page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(20000L));
+            page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(20000L));
             page.waitForLoadState(LoadState.NETWORKIDLE, new Page.WaitForLoadStateOptions().setTimeout(20000L));
 
             Locator bookTitle = page.locator("[data-test='book-title']");

@@ -84,7 +84,7 @@ export function LoansPage() {
       header: 'Title',
       accessor: (loan) => (
         <div>
-          <EntityLink to={`/books/${loan.bookId}`} className="font-medium" data-test={`view-loan-book-${loan.id}`}>
+          <EntityLink to={`/titles/${loan.bookId}`} className="font-medium" data-test={`view-loan-book-${loan.id}`}>
             {loan.bookTitle}
           </EntityLink>
           {isLibrarian && loan.userName && (

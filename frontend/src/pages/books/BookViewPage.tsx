@@ -137,7 +137,7 @@ export function BookViewPage() {
   const handleClone = async () => {
     try {
       await cloneBook.mutateAsync(bookId)
-      navigate('/books')
+      navigate('/titles')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to clone book')
     }
@@ -146,7 +146,7 @@ export function BookViewPage() {
   const handleDelete = async () => {
     try {
       await deleteBook.mutateAsync(bookId)
-      navigate('/books')
+      navigate('/titles')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete title')
       setShowDeleteConfirm(false)
@@ -154,7 +154,7 @@ export function BookViewPage() {
   }
 
   const handleEdit = () => {
-    navigate(`/books/${bookId}/edit`)
+    navigate(`/titles/${bookId}/edit`)
   }
 
   const handleCheckoutThisBook = () => {
@@ -163,7 +163,7 @@ export function BookViewPage() {
   }
 
   const handleBack = () => {
-    navigate(isAuthenticated ? '/books' : '/search')
+    navigate(isAuthenticated ? '/titles' : '/search')
   }
 
   if (isLoading) {

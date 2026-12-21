@@ -5,7 +5,7 @@ package com.muczynski.library.service;
 import com.muczynski.library.exception.LibraryException;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Photo;
 import com.muczynski.library.dto.PhotoDto;
 import com.muczynski.library.mapper.PhotoMapper;
@@ -93,7 +93,7 @@ public class PhotoService {
     @Transactional
     public PhotoDto addPhoto(Long bookId, MultipartFile file) {
         try {
-            Book book = bookRepository.findById(bookId)
+            Title book = bookRepository.findById(bookId)
                     .orElseThrow(() -> new LibraryException("Title not found"));
             List<Photo> existingPhotos = photoRepository.findByBookIdOrderByPhotoOrder(bookId);
             int maxOrder = existingPhotos.stream()
@@ -223,7 +223,7 @@ public class PhotoService {
             // Use getReference to avoid loading the full Book entity into the persistence context.
             // This prevents Hibernate from dirty-checking the book and triggering @PreUpdate,
             // which would change the book's lastModified/dateAddedToLibrary timestamps.
-            Book book = entityManager.getReference(Book.class, bookId);
+            Title book = entityManager.getReference(Title.class, bookId);
             List<Photo> existingPhotos = photoRepository.findByBookIdOrderByPhotoOrder(bookId);
             int maxOrder = existingPhotos.stream()
                     .mapToInt(Photo::getPhotoOrder)
@@ -568,7 +568,7 @@ public class PhotoService {
             Photo photoToDelete = photoRepository.findById(photoId)
                     .orElseThrow(() -> new LibraryException("Photo not found"));
 
-            Book book = photoToDelete.getBook();
+            Title book = photoToDelete.getBook();
             if (book != null) {
                 photoRepository.delete(photoToDelete);
                 reorderPhotos(photoRepository.findByBookIdOrderByPhotoOrder(book.getId()));
@@ -700,7 +700,7 @@ public class PhotoService {
                     .orElseThrow(() -> new LibraryException("Photo not found"));
 
             // Get the book or author from the original photo
-            Book book = originalPhoto.getBook();
+            Title book = originalPhoto.getBook();
             Author author = originalPhoto.getAuthor();
 
             if (book == null && author == null) {

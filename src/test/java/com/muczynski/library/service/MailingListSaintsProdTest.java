@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.service;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.MailingFrequency;
 import com.muczynski.library.domain.MainCharacterSex;
 import com.muczynski.library.service.MailingListWindows.DayWindow;
@@ -43,7 +43,7 @@ class MailingListSaintsProdTest {
 
     @Test
     void weeklySignupListsMenAndWomenWhenTheWindowHasFeastBooks() throws Exception {
-        List<Book> books = feastBooks();
+        List<Title> books = feastBooks();
         DayWindow window = MailingListWindows.saintDays(
                 MailingFrequency.WEEKLY, SendOrigin.SIGNUP, WEEKLY_SEND);
         assertEquals(LocalDate.of(2026, 12, 6), window.startInclusive());
@@ -57,7 +57,7 @@ class MailingListSaintsProdTest {
         int female = 0;
         int blank = 0;
         List<String> sample = new ArrayList<>();
-        for (Book book : books) {
+        for (Title book : books) {
             if (!MailingListIssues.eligible(book)
                     || !MailingListWindows.feastInWindow(book.getRelatedFeastDay(), window)) {
                 continue;
@@ -103,7 +103,7 @@ class MailingListSaintsProdTest {
         assertTrue(men.bookCount() > 0 && women.bookCount() > 0, diagnosis);
     }
 
-    private static List<Book> feastBooks() throws Exception {
+    private static List<Title> feastBooks() throws Exception {
         String url = System.getenv("LIBRARY_JDBC_URL");
         String password = System.getenv("DB_PASSWORD");
         String sql = """
@@ -111,12 +111,12 @@ class MailingListSaintsProdTest {
                 FROM book
                 WHERE related_feast_day IS NOT NULL
                 """;
-        List<Book> books = new ArrayList<>();
+        List<Title> books = new ArrayList<>();
         try (Connection conn = DriverManager.getConnection(url, "postgres", password);
              PreparedStatement statement = conn.prepareStatement(sql);
              ResultSet rows = statement.executeQuery()) {
             while (rows.next()) {
-                Book book = new Book();
+                Title book = new Title();
                 book.setId(rows.getLong("id"));
                 book.setTitle(rows.getString("title"));
                 LocalDate feast = rows.getObject("related_feast_day", LocalDate.class);

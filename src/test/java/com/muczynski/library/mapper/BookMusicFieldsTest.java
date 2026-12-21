@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.mapper;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.dto.BookDto;
 import com.muczynski.library.dto.importdtos.ImportBookDto;
@@ -18,7 +18,7 @@ class BookMusicFieldsTest {
 
     @Test
     void applyClearsBlankLinesAndDefaultsTheType() {
-        Book book = new Book();
+        Title book = new Title();
         BookDto dto = new BookDto();
         dto.setFeastDay(List.of(" Corpus Christi ", " "));
         dto.setAdditionalAuthors(List.of("Thomas Aquinas", "Thomas Aquinas"));
@@ -37,7 +37,7 @@ class BookMusicFieldsTest {
 
     @Test
     void importLeavesMissingListsAndClearsAnEmptyList() {
-        Book book = new Book();
+        Title book = new Title();
         book.setItemType(ItemType.MUSIC);
         book.setFeastDay(List.of("Corpus Christi"));
         book.setSatb(List.of("Soprano"));

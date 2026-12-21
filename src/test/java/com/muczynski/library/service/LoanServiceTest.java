@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.service;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.dto.TitleLoanedDto;
 import com.muczynski.library.exception.ResourceNotFoundException;
 import com.muczynski.library.repository.BookRepository;
@@ -33,7 +33,7 @@ class LoanServiceTest {
 
     @Test
     void getTitleLoaned_returnsTrueWhenBookHasOpenLoan() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Initial Book");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
@@ -48,7 +48,7 @@ class LoanServiceTest {
 
     @Test
     void getTitleLoaned_returnsFalseWhenBookHasNoOpenLoan() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(2L);
         book.setTitle("Available Book");
         when(bookRepository.findById(2L)).thenReturn(Optional.of(book));

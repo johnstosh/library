@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.PublicLibrary;
 import com.muczynski.library.domain.RejectedHolding;
 import com.muczynski.library.dto.MsuLookupResultDto;
@@ -81,10 +81,10 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_marksPaperEbookAndAudioFromMsuFormatLabels() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(ALL_FORMATS);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         MsuLookupResultDto result = msuLookupService.lookupAndUpdateBook(1L);
 
@@ -110,7 +110,7 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_bookPlusElectronicIsEbookNotPaper() {
-        Book book = bookWithAuthor("Online Only", "Test Author");
+        Title book = bookWithAuthor("Online Only", "Test Author");
         String body = """
                 {"status":"OK","records":[
                   {"title":"Online Only","shortTitle":"Online Only","formats":["Book","Electronic"],
@@ -119,7 +119,7 @@ class MsuLookupServiceTest {
                 """;
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(body);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         MsuLookupResultDto result = msuLookupService.lookupAndUpdateBook(1L);
 
@@ -131,7 +131,7 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_matchesShortTitleAndAuthorKey() {
-        Book book = bookWithAuthor("Short Title", "Ellen White");
+        Title book = bookWithAuthor("Short Title", "Ellen White");
         String body = """
                 {"status":"OK","records":[
                   {"title":"Short Title / White, Ellen.","shortTitle":"Short Title","formats":["Book"],
@@ -140,7 +140,7 @@ class MsuLookupServiceTest {
                 """;
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(body);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         MsuLookupResultDto result = msuLookupService.lookupAndUpdateBook(1L);
 
@@ -151,7 +151,7 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_doesNotMatchSubstringAuthor() {
-        Book book = bookWithAuthor("Short Title", "Ellen White");
+        Title book = bookWithAuthor("Short Title", "Ellen White");
         String body = """
                 {"status":"OK","records":[
                   {"title":"Short Title","shortTitle":"Short Title","formats":["Book"],
@@ -160,7 +160,7 @@ class MsuLookupServiceTest {
                 """;
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(body);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         MsuLookupResultDto result = msuLookupService.lookupAndUpdateBook(1L);
 
@@ -170,7 +170,7 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_doesNotMatchLongerTitle() {
-        Book book = bookWithAuthor("Joshua", "Test Author");
+        Title book = bookWithAuthor("Joshua", "Test Author");
         String body = """
                 {"status":"OK","records":[
                   {"title":"Joshua in a Troubled World","shortTitle":"Joshua in a Troubled World","formats":["Book"],
@@ -179,7 +179,7 @@ class MsuLookupServiceTest {
                 """;
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(body);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         MsuLookupResultDto result = msuLookupService.lookupAndUpdateBook(1L);
 
@@ -188,13 +188,13 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_noMatch_clearsStaleHoldings() {
-        Book book = bookWithAuthor("Nonexistent Book Title", "Test Author");
+        Title book = bookWithAuthor("Nonexistent Book Title", "Test Author");
         book.setMsuAudioAvailable(true);
         book.setMsuPaperAvailable(true);
         book.setMsuEbookAvailable(true);
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(NONE);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         MsuLookupResultDto result = msuLookupService.lookupAndUpdateBook(1L);
 
@@ -207,11 +207,11 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_htmlBlockPage_isAnErrorNotAMiss() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenReturn("<html><title>Your access to the catalog has been limited</title></html>");
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         MsuLookupResultDto result = msuLookupService.lookupAndUpdateBook(1L);
 
@@ -224,7 +224,7 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_fallsBackToTitleBeforeColon() {
-        Book book = bookWithAuthor("Crucial Conversations: Tools for Talking When Stakes Are High", "Kerry Patterson");
+        Title book = bookWithAuthor("Crucial Conversations: Tools for Talking When Stakes Are High", "Kerry Patterson");
         String miss = NONE;
         String hit = """
                 {"status":"OK","records":[
@@ -235,7 +235,7 @@ class MsuLookupServiceTest {
                 """;
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(miss, hit);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         MsuLookupResultDto result = msuLookupService.lookupAndUpdateBook(1L);
 
@@ -246,7 +246,7 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_longTitleMatchesWithoutAuthor() {
-        Book book = bookWithAuthor("Crucial Conversations Tools For Talking", "Test Author");
+        Title book = bookWithAuthor("Crucial Conversations Tools For Talking", "Test Author");
         String body = """
                 {"status":"OK","records":[
                   {"title":"Crucial Conversations Tools For Talking","formats":["Cassette"]}
@@ -254,7 +254,7 @@ class MsuLookupServiceTest {
                 """;
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(body);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         MsuLookupResultDto result = msuLookupService.lookupAndUpdateBook(1L);
 
@@ -265,10 +265,10 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_stripsCopySuffixBeforeSearching() {
-        Book book = bookWithAuthor("Test Book, c. 2 (DVD)", "Test Author");
+        Title book = bookWithAuthor("Test Book, c. 2 (DVD)", "Test Author");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(ALL_FORMATS);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         assertTrue(msuLookupService.lookupAndUpdateBook(1L).isSuccess());
 
@@ -281,7 +281,7 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_withAlternateTitle_searchesBoth() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
         book.setAlternateTitles(List.of("Other Title"));
         String other = """
                 {"status":"OK","records":[
@@ -291,7 +291,7 @@ class MsuLookupServiceTest {
                 """;
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(NONE, other);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         MsuLookupResultDto result = msuLookupService.lookupAndUpdateBook(1L);
 
@@ -302,7 +302,7 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_tooManyRequests_backsOffThenSucceeds() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
         List<Long> pauses = new ArrayList<>();
         MsuLookupService retrying = service(3, 2_000, 0, pauses::add);
 
@@ -310,7 +310,7 @@ class MsuLookupServiceTest {
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenThrow(tooManyRequests("30"))
                 .thenReturn(ALL_FORMATS);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         MsuLookupResultDto result = retrying.lookupAndUpdateBook(1L);
 
@@ -323,14 +323,14 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_tooManyRequests_exhaustedRetriesStoreStatusAndReserveNextWait() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
         List<Long> pauses = new ArrayList<>();
         MsuLookupService retrying = service(2, 2_000, 0, pauses::add);
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenThrow(tooManyRequests(null));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         MsuLookupResultDto result = retrying.lookupAndUpdateBook(1L);
 
@@ -351,7 +351,7 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_ioTimeout_retriesThenSucceeds() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
         List<Long> pauses = new ArrayList<>();
         MsuLookupService retrying = service(1, 2_000, 0, pauses::add);
 
@@ -359,7 +359,7 @@ class MsuLookupServiceTest {
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenThrow(new ResourceAccessException("Read timed out"))
                 .thenReturn(ALL_FORMATS);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         assertTrue(retrying.lookupAndUpdateBook(1L).isSuccess());
         verify(msuRestTemplate, times(2)).getForObject(any(URI.class), eq(String.class));
@@ -369,13 +369,13 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_badRequest_doesNotRetryOrBackOff() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class)))
                 .thenThrow(HttpClientErrorException.create(
                         HttpStatus.BAD_REQUEST, "Bad Request", HttpHeaders.EMPTY,
                         new byte[0], StandardCharsets.UTF_8));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         MsuLookupResultDto result = msuLookupService.lookupAndUpdateBook(1L);
 
@@ -386,7 +386,7 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_spacesSearchesForTheNextTitleCandidate() {
-        Book book = bookWithAuthor("Crucial Conversations: Tools for Talking When Stakes Are High", "Kerry Patterson");
+        Title book = bookWithAuthor("Crucial Conversations: Tools for Talking When Stakes Are High", "Kerry Patterson");
         List<Long> pauses = new ArrayList<>();
         MsuLookupService paced = service(0, 0, 1_000, pauses::add);
         String hit = """
@@ -397,7 +397,7 @@ class MsuLookupServiceTest {
                 """;
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(NONE, hit);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         assertTrue(paced.lookupAndUpdateBook(1L).isSuccess());
         assertEquals(1, pauses.size());
@@ -446,7 +446,7 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_skipsARejectedRecordAndKeepsTheOther() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
         book.setInvalidHoldings(List.of(new RejectedHolding(
                 PublicLibrary.MSU, "drop-me", null, "different edition", null, null)));
         String body = """
@@ -459,7 +459,7 @@ class MsuLookupServiceTest {
                 """;
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(body);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         MsuLookupResultDto result = msuLookupService.lookupAndUpdateBook(1L);
 
@@ -471,7 +471,7 @@ class MsuLookupServiceTest {
 
     @Test
     void lookupAndUpdateBook_rejectedOnlyRecordIsNotHeld() {
-        Book book = bookWithAuthor("Test Book", "Test Author");
+        Title book = bookWithAuthor("Test Book", "Test Author");
         book.setMsuPaperAvailable(true);
         book.setInvalidHoldings(List.of(new RejectedHolding(
                 PublicLibrary.MSU, "DROP-ME", null, "wrong book", null, null)));
@@ -483,7 +483,7 @@ class MsuLookupServiceTest {
                 """;
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(msuRestTemplate.getForObject(any(URI.class), eq(String.class))).thenReturn(body);
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         MsuLookupResultDto result = msuLookupService.lookupAndUpdateBook(1L);
 
@@ -492,8 +492,8 @@ class MsuLookupServiceTest {
         assertFalse(book.getMsuPaperAvailable());
     }
 
-    private static Book bookWithAuthor(String title, String authorName) {
-        Book book = new Book();
+    private static Title bookWithAuthor(String title, String authorName) {
+        Title book = new Title();
         book.setId(1L);
         book.setTitle(title);
         Author author = new Author();

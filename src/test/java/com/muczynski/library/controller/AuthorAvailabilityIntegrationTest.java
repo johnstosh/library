@@ -4,7 +4,7 @@
 package com.muczynski.library.controller;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.repository.AuthorRepository;
 import com.muczynski.library.repository.BookRepository;
@@ -65,7 +65,7 @@ class AuthorAvailabilityIntegrationTest {
         msuAuthor.setName("Availability MSU Author");
         msuAuthor = authorRepository.save(msuAuthor);
 
-        Book ydlBook = new Book();
+        Title ydlBook = new Title();
         ydlBook.setTitle("YDL Paper and Audio");
         ydlBook.setAuthor(ydlAuthor);
         ydlBook.setStatus(BookStatus.ACTIVE);
@@ -75,7 +75,7 @@ class AuthorAvailabilityIntegrationTest {
         ydlBook.setYdlAudioAvailable(true);
         bookRepository.save(ydlBook);
 
-        Book emuBook = new Book();
+        Title emuBook = new Title();
         emuBook.setTitle("EMU Ebook");
         emuBook.setAuthor(emuAuthor);
         emuBook.setStatus(BookStatus.ACTIVE);
@@ -83,7 +83,7 @@ class AuthorAvailabilityIntegrationTest {
         emuBook.setEmuEbookAvailable(true);
         bookRepository.save(emuBook);
 
-        Book noneBook = new Book();
+        Title noneBook = new Title();
         noneBook.setTitle("No Holdings");
         noneBook.setAuthor(noneAuthor);
         noneBook.setStatus(BookStatus.ACTIVE);
@@ -91,7 +91,7 @@ class AuthorAvailabilityIntegrationTest {
         noneBook.setYdlPaperAvailable(false);
         bookRepository.save(noneBook);
 
-        Book aclaBook = new Book();
+        Title aclaBook = new Title();
         aclaBook.setTitle("ACLA Paper and Ebook");
         aclaBook.setAuthor(aclaAuthor);
         aclaBook.setStatus(BookStatus.ACTIVE);
@@ -101,7 +101,7 @@ class AuthorAvailabilityIntegrationTest {
         aclaBook.setAclaAudioAvailable(false);
         bookRepository.save(aclaBook);
 
-        Book wccBook = new Book();
+        Title wccBook = new Title();
         wccBook.setTitle("WCC Audio");
         wccBook.setAuthor(wccAuthor);
         wccBook.setStatus(BookStatus.ACTIVE);
@@ -110,7 +110,7 @@ class AuthorAvailabilityIntegrationTest {
         wccBook.setWccPaperAvailable(false);
         wccBook.setWccEbookAvailable(false);
         bookRepository.save(wccBook);
-        Book msuBook = new Book();
+        Title msuBook = new Title();
         msuBook.setTitle("MSU Audio");
         msuBook.setAuthor(msuAuthor);
         msuBook.setStatus(BookStatus.ACTIVE);

@@ -27,7 +27,7 @@ export function AuthorBooksTable({ books, isLoading = false }: AuthorBooksTableP
       header: 'Title',
       accessor: (book) => (
         <div>
-          <EntityLink to={`/books/${book.id}`} className="font-medium" data-test={`author-book-title-${book.id}`}>
+          <EntityLink to={`/titles/${book.id}`} className="font-medium" data-test={`author-book-title-${book.id}`}>
             {book.title}
           </EntityLink>
           {book.library && <div className="text-sm text-gray-500">{book.library}</div>}
@@ -54,7 +54,7 @@ export function AuthorBooksTable({ books, isLoading = false }: AuthorBooksTableP
   ]
 
   const handleRowClick = (book: BookDto) => {
-    navigate(`/books/${book.id}`)
+    navigate(`/titles/${book.id}`)
   }
 
   return (
@@ -69,7 +69,7 @@ export function AuthorBooksTable({ books, isLoading = false }: AuthorBooksTableP
           <>
             <FavoriteStar itemType="BOOK" itemId={book.id} />
             <IconButton
-              to={`/books/${book.id}`}
+              to={`/titles/${book.id}`}
               icon={<BookIcon />}
               label="View Details"
               onClick={(e) => e.stopPropagation()}
@@ -77,7 +77,7 @@ export function AuthorBooksTable({ books, isLoading = false }: AuthorBooksTableP
             />
             {isLibrarian && (
               <IconButton
-                to={`/books/${book.id}/edit`}
+                to={`/titles/${book.id}/edit`}
                 icon={<EditIcon />}
                 label="Edit"
                 tone="primary"

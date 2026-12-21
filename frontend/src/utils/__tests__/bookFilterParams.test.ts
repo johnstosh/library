@@ -284,7 +284,7 @@ describe('bookFilterParamsForUrl', () => {
 
 describe('booksPathFromFilters', () => {
   it('opens intake when Search has nothing to copy', () => {
-    expect(booksPathFromFilters({ chips: chips(), labels: [], q: '' })).toBe('/books')
+    expect(booksPathFromFilters({ chips: chips(), labels: [], q: '' })).toBe('/titles')
   })
 
   it('copies discovery filters and query onto /books without turning Recent Arrivals on', () => {
@@ -297,7 +297,7 @@ describe('booksPathFromFilters', () => {
         favoriteLists: ['Have Read'],
         q: 'Summa',
       }),
-    ).toBe('/books?q=Summa&labels=classic&readingDifficulty=demanding&status=in-library&favoriteLists=Have+Read')
+    ).toBe('/titles?q=Summa&labels=classic&readingDifficulty=demanding&status=in-library&favoriteLists=Have+Read')
   })
 
   it('copies mostRecent=true from Search even if other filters present (now combinable)', () => {
@@ -307,7 +307,7 @@ describe('booksPathFromFilters', () => {
         labels: [],
         q: '',
       }),
-    ).toBe('/books?freeText=true&mostRecent=true')
+    ).toBe('/titles?freeText=true&mostRecent=true')
   })
 
   it('copies No genres onto Books', () => {
@@ -317,7 +317,7 @@ describe('booksPathFromFilters', () => {
         labels: [],
         q: 'Summa',
       }),
-    ).toBe('/books?q=Summa&withoutGenres=true')
+    ).toBe('/titles?q=Summa&withoutGenres=true')
   })
 })
 
@@ -373,7 +373,7 @@ describe('booksPathFromPriceFilters', () => {
   it('opens /books with Recent Arrivals off when Prices has no filters', () => {
     expect(
       booksPathFromPriceFilters({ chips: chips({ mostRecent: false }), labels: [], q: '' }),
-    ).toBe('/books')
+    ).toBe('/titles')
   })
 
   it('copies Prices inventory filters onto /books', () => {
@@ -386,7 +386,7 @@ describe('booksPathFromPriceFilters', () => {
         q: 'Summa',
       }),
     ).toBe(
-      '/books?q=Summa&labels=classic&readingDifficulty=demanding&status=in-library&noPrices=true&lookupErrors=true',
+      '/titles?q=Summa&labels=classic&readingDifficulty=demanding&status=in-library&noPrices=true&lookupErrors=true',
     )
   })
 })
@@ -453,13 +453,13 @@ describe('library data older than', () => {
       libraryCheckedOlderDays: 45,
     }
     expect(booksPathFromFilters(shared)).toBe(
-      '/books?libraryCheckedOlder=ACLA&libraryCheckedOlderDays=45',
+      '/titles?libraryCheckedOlder=ACLA&libraryCheckedOlderDays=45',
     )
     expect(pricesPathFromFilters(shared)).toBe(
       '/prices?libraryCheckedOlder=ACLA&libraryCheckedOlderDays=45',
     )
     expect(booksPathFromPriceFilters(shared)).toBe(
-      '/books?libraryCheckedOlder=ACLA&libraryCheckedOlderDays=45',
+      '/titles?libraryCheckedOlder=ACLA&libraryCheckedOlderDays=45',
     )
     expect(bookListFilterQuery({
       chips: chips(),
@@ -493,9 +493,9 @@ describe('free text not searched recently', () => {
     })
     expect(bookFilterParamsForUrl(state, 'search')).toEqual({})
     expect(bookFilterParamsForUrl(state, 'prices')).toEqual({})
-    expect(booksPathFromFilters(state)).toBe('/books')
+    expect(booksPathFromFilters(state)).toBe('/titles')
     expect(pricesPathFromFilters(state)).toBe('/prices')
-    expect(booksPathFromPriceFilters(state)).toBe('/books')
+    expect(booksPathFromPriceFilters(state)).toBe('/titles')
     expect(bookListFilterQuery({
       chips: chips(),
       freeTextSearchedOlderDays: 45,
@@ -543,11 +543,11 @@ describe('library lookup error', () => {
       libraryLookupError: 'YDL',
     }
     expect(booksPathFromFilters(shared)).toBe(
-      '/books?libraryLookupError=YDL',
+      '/titles?libraryLookupError=YDL',
     )
     expect(pricesPathFromFilters(shared)).toBe('/prices?libraryLookupError=YDL')
     expect(booksPathFromPriceFilters(shared)).toBe(
-      '/books?libraryLookupError=YDL',
+      '/titles?libraryLookupError=YDL',
     )
     expect(bookListFilterQuery({
       chips: chips(),

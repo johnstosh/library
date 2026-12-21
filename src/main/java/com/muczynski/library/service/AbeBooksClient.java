@@ -244,7 +244,7 @@ public class AbeBooksClient {
         if (title == null) {
             return null;
         }
-        String cleaned = com.muczynski.library.domain.Book.stripCopySuffix(title);
+        String cleaned = com.muczynski.library.domain.Title.stripCopySuffix(title);
         if (cleaned == null) {
             return null;
         }

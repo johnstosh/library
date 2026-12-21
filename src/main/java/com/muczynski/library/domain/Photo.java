@@ -29,7 +29,7 @@ public class Photo {
 
     @ManyToOne
     @JoinColumn(name = "book_id")
-    private Book book;
+    private Title book;
 
     @ManyToOne
     @JoinColumn(name = "author_id")

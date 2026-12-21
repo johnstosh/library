@@ -6,7 +6,7 @@ package com.muczynski.library.util;
 import org.springframework.web.client.RestClientResponseException;
 
 /**
- * Builds catalog-lookup error strings that fit {@code Book}'s varchar(255)
+ * Builds catalog-lookup error strings that fit {@code Title}'s varchar(255)
  * lookup-error columns. HTTP error bodies (HTML block pages, JSON dumps) must
  * not be persisted — they overflow the column and the flush is misreported as
  * a duplicate-key conflict.

@@ -168,7 +168,7 @@ public class SearchUITest {
         page.fill("[data-test='login-username']", "librarian");
         page.fill("[data-test='login-password']", "password");
         page.click("[data-test='login-submit']");
-        page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(10000L));
 
         page.navigate(getBaseUrl() + "/search");
         page.waitForLoadState(LoadState.NETWORKIDLE);
@@ -239,7 +239,7 @@ public class SearchUITest {
             mobilePage.fill("[data-test='login-username']", "librarian");
             mobilePage.fill("[data-test='login-password']", "password");
             mobilePage.click("[data-test='login-submit']");
-            mobilePage.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(10000L));
+            mobilePage.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(10000L));
 
             Locator booksInput = mobilePage.locator("[data-test='books-title-filter']");
             booksInput.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE));
@@ -622,7 +622,7 @@ public class SearchUITest {
         assertThat(viewButton).isVisible();
         String href = viewButton.getAttribute("href");
         Assertions.assertNotNull(href, "View button should have href attribute");
-        Assertions.assertTrue(href.matches(".*/books/\\d+$"), "href should be /books/{id}, got: " + href);
+        Assertions.assertTrue(href.matches(".*/titles/\\d+$"), "href should be /titles/{id}, got: " + href);
     }
 
     @Test
@@ -898,18 +898,18 @@ public class SearchUITest {
         page.fill("[data-test='login-username']", "librarian");
         page.fill("[data-test='login-password']", "password");
         page.click("[data-test='login-submit']");
-        page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(10000L));
 
         page.navigate(getBaseUrl() + "/search?q=Summa&inLib=true");
         page.waitForLoadState(LoadState.NETWORKIDLE);
         page.waitForSelector("[data-test='open-in-books']",
                 new Page.WaitForSelectorOptions().setTimeout(10000L));
         assertThat(page.locator("[data-test='open-in-books']")).hasAttribute("href",
-                java.util.regex.Pattern.compile(".*/books\\?q=Summa.*"));
+                java.util.regex.Pattern.compile(".*/titles\\?q=Summa.*"));
         page.click("[data-test='open-in-books']");
-        page.waitForURL("**/books?*", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles?*", new Page.WaitForURLOptions().setTimeout(10000L));
         String booksUrl = page.url();
-        Assertions.assertTrue(booksUrl.contains("/books"), "Should navigate to Books, got: " + booksUrl);
+        Assertions.assertTrue(booksUrl.contains("/titles"), "Should navigate to Books, got: " + booksUrl);
         Assertions.assertTrue(booksUrl.contains("q=Summa"), "Should copy query, got: " + booksUrl);
         Assertions.assertTrue(booksUrl.contains("status=in-library"), "Should copy in-library status, got: " + booksUrl);
     }

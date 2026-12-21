@@ -4,7 +4,7 @@
 package com.muczynski.library.mapper;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.dto.BookDto;
 import org.junit.jupiter.api.Test;
@@ -23,7 +23,7 @@ class BookMapperAuthorGrokipediaTest {
         author.setName("Mark Twain");
         author.setGrokipediaUrl("https://grokipedia.com/page/Mark_Twain");
 
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Adventures of Huckleberry Finn");
         book.setStatus(BookStatus.ACTIVE);
@@ -42,7 +42,7 @@ class BookMapperAuthorGrokipediaTest {
         author.setId(8L);
         author.setName("Unknown Author");
 
-        Book book = new Book();
+        Title book = new Title();
         book.setId(2L);
         book.setTitle("Obscure Title");
         book.setStatus(BookStatus.ACTIVE);

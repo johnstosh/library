@@ -19,7 +19,7 @@ import com.itextpdf.layout.properties.AreaBreakType;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 import com.itextpdf.layout.properties.VerticalAlignment;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.util.LocCallNumberFormatter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -78,7 +78,7 @@ public class LabelsPdfService {
     /**
      * Generate labels PDF for the given list of books
      */
-    public byte[] generateLabelsPdf(List<Book> books) {
+    public byte[] generateLabelsPdf(List<Title> books) {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
         try {
@@ -96,7 +96,7 @@ public class LabelsPdfService {
             int rowIndex = 0;
             int colIndex = 0;
 
-            for (Book book : books) {
+            for (Title book : books) {
                 // Create new table for each page
                 if (labelIndex % LABELS_PER_PAGE == 0) {
                     if (currentTable != null) {
@@ -175,7 +175,7 @@ public class LabelsPdfService {
      * Create a label cell for a book
      * @param isLastRow true if this cell is in the last (5th) row on the page
      */
-    private Cell createLabelCell(Book book, boolean isLastRow, boolean isLastCol,
+    private Cell createLabelCell(Title book, boolean isLastRow, boolean isLastCol,
                                  PdfFont regularFont, PdfFont boldFont) {
         float paddingTop = 6;
         float paddingBottom = isLastRow ? 0 : 6;

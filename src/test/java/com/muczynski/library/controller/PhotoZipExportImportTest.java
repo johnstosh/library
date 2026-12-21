@@ -6,7 +6,7 @@ package com.muczynski.library.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
 import com.muczynski.library.domain.Authority;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Loan;
 import com.muczynski.library.domain.Photo;
 import com.muczynski.library.domain.User;
@@ -97,8 +97,8 @@ class PhotoZipExportImportTest {
     @MockitoBean
     private GooglePhotosLibraryClient googlePhotosLibraryClient;
 
-    private Book testBook;
-    private Book testBook2;
+    private Title testBook;
+    private Title testBook2;
     private Author testAuthor;
     private User testUser;
     private Loan testLoan;
@@ -129,12 +129,12 @@ class PhotoZipExportImportTest {
         testAuthor = authorRepository.save(testAuthor);
 
         // Create test books
-        testBook = new Book();
+        testBook = new Title();
         testBook.setTitle("The Adventures of Tom Sawyer");
         testBook.setAuthor(testAuthor);
         testBook = bookRepository.save(testBook);
 
-        testBook2 = new Book();
+        testBook2 = new Title();
         testBook2.setTitle("Adventures of Huckleberry Finn");
         testBook2.setAuthor(testAuthor);
         testBook2 = bookRepository.save(testBook2);
@@ -183,7 +183,7 @@ class PhotoZipExportImportTest {
         return hexString.toString();
     }
 
-    private Photo createBookPhoto(Book book, String caption, int order) throws Exception {
+    private Photo createBookPhoto(Title book, String caption, int order) throws Exception {
         byte[] imageBytes = createDummyImage(200 + order, 300 + order);
         Photo photo = new Photo();
         photo.setBook(book);
@@ -746,7 +746,7 @@ class PhotoZipExportImportTest {
     void exportThenChunkedImport_longestTitles_roundTrip() throws Exception {
         // Create books with the 12 longest titles
         for (int i = 0; i < LONGEST_TITLES.length; i++) {
-            Book book = new Book();
+            Title book = new Title();
             book.setTitle(LONGEST_TITLES[i]);
             book.setAuthor(testAuthor);
             book = bookRepository.save(book);
@@ -806,7 +806,7 @@ class PhotoZipExportImportTest {
 
             // Verify each title got its photo back
             for (String title : LONGEST_TITLES) {
-                Book book = bookRepository.findAll().stream()
+                Title book = bookRepository.findAll().stream()
                         .filter(b -> b.getTitle().equals(title))
                         .findFirst()
                         .orElseThrow(() -> new AssertionError("Title not found: " + title));

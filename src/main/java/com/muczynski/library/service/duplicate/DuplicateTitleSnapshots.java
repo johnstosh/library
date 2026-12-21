@@ -6,7 +6,7 @@ package com.muczynski.library.service.duplicate;
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookPrice;
 import com.muczynski.library.domain.Favorite;
 import com.muczynski.library.domain.Loan;
@@ -162,7 +162,7 @@ public final class DuplicateTitleSnapshots {
         private Long libraryId;
         private List<String> tags = new ArrayList<>();
 
-        static BookState from(Book book) {
+        static BookState from(Title book) {
             BookState state = new BookState();
             state.id = book.getId();
             state.title = book.getTitle();

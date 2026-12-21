@@ -4,7 +4,7 @@
 package com.muczynski.library.service.duplicate;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.dto.DuplicateTitlePairDto;
 import com.muczynski.library.dto.DuplicateTitlesResultDto;
@@ -59,11 +59,11 @@ class DuplicateTitleScanIntegrationTest {
         Author augustine = author("Augustine of Hippo");
         Author melville = author("Herman Melville");
 
-        Book active = book("The Confessions of Augustine", BookStatus.ACTIVE, augustine);
-        Book withdrawnNear = book("Confession of Augustine", BookStatus.WITHDRAWN, augustine);
-        Book lostNear = book("Confessions of Augustine", BookStatus.LOST, augustine);
-        Book withdrawnOnly = book("City of God", BookStatus.WITHDRAWN, augustine);
-        Book nullStatus = book("Moby Dick", null, melville);
+        Title active = book("The Confessions of Augustine", BookStatus.ACTIVE, augustine);
+        Title withdrawnNear = book("Confession of Augustine", BookStatus.WITHDRAWN, augustine);
+        Title lostNear = book("Confessions of Augustine", BookStatus.LOST, augustine);
+        Title withdrawnOnly = book("City of God", BookStatus.WITHDRAWN, augustine);
+        Title nullStatus = book("Moby Dick", null, melville);
         bookRepository.flush();
 
         DuplicateTitlesResultDto result = duplicateTitleService.findDuplicates();
@@ -91,11 +91,11 @@ class DuplicateTitleScanIntegrationTest {
         Author augustine = author("Augustine");
         Author rousseau = author("Jean-Jacques Rousseau");
 
-        Book kept = book("The Confessions of Augustine", BookStatus.ACTIVE, augustine);
-        Book copy = book("The Confessions of Augustine, c. 2", BookStatus.ACTIVE, augustine);
-        Book near = book("Confession of Augustine", BookStatus.LOST, augustine);
-        Book otherA = book("The Confessions of Rousseau", BookStatus.ACTIVE, rousseau);
-        Book otherB = book("Confession of Rousseau", BookStatus.LOST, rousseau);
+        Title kept = book("The Confessions of Augustine", BookStatus.ACTIVE, augustine);
+        Title copy = book("The Confessions of Augustine, c. 2", BookStatus.ACTIVE, augustine);
+        Title near = book("Confession of Augustine", BookStatus.LOST, augustine);
+        Title otherA = book("The Confessions of Rousseau", BookStatus.ACTIVE, rousseau);
+        Title otherB = book("Confession of Rousseau", BookStatus.LOST, rousseau);
         bookRepository.flush();
 
         assertTrue(pairsContain(duplicateTitleService.findDuplicates(), kept.getId(), near.getId()));
@@ -131,9 +131,9 @@ class DuplicateTitleScanIntegrationTest {
     @WithMockUser(authorities = "LIBRARIAN")
     void dismissAndUndoEndpointsRoundTrip() throws Exception {
         Author augustine = author("Augustine");
-        Book kept = book("The Confessions of Augustine", BookStatus.ACTIVE, augustine);
+        Title kept = book("The Confessions of Augustine", BookStatus.ACTIVE, augustine);
         book("The Confessions of Augustine, c. 2", BookStatus.ACTIVE, augustine);
-        Book near = book("Confession of Augustine", BookStatus.LOST, augustine);
+        Title near = book("Confession of Augustine", BookStatus.LOST, augustine);
         bookRepository.flush();
 
         String body = """
@@ -185,8 +185,8 @@ class DuplicateTitleScanIntegrationTest {
         return authorRepository.save(author);
     }
 
-    private Book book(String title, BookStatus status, Author author) {
-        Book book = new Book();
+    private Title book(String title, BookStatus status, Author author) {
+        Title book = new Title();
         book.setTitle(title);
         book.setStatus(status);
         book.setAuthor(author);

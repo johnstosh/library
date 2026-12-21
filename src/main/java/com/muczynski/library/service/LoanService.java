@@ -5,7 +5,7 @@ package com.muczynski.library.service;
 import com.muczynski.library.exception.BookAlreadyLoanedException;
 import com.muczynski.library.exception.LibraryException;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Loan;
 import com.muczynski.library.domain.Photo;
 import com.muczynski.library.domain.User;
@@ -63,14 +63,14 @@ public class LoanService {
      */
     @Transactional(readOnly = true)
     public TitleLoanedDto getTitleLoaned(Long bookId) {
-        Book book = bookRepository.findById(bookId)
+        Title book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new ResourceNotFoundException("Title", bookId));
         long activeLoans = loanRepository.countByBookIdAndReturnDateIsNull(bookId);
         return new TitleLoanedDto(book.getId(), book.getTitle(), activeLoans > 0);
     }
 
     public LoanDto checkoutBook(LoanDto loanDto) {
-        Book book = bookRepository.findById(loanDto.getBookId()).orElseThrow(() -> new LibraryException("Title not found: " + loanDto.getBookId()));
+        Title book = bookRepository.findById(loanDto.getBookId()).orElseThrow(() -> new LibraryException("Title not found: " + loanDto.getBookId()));
         User user = userRepository.findById(loanDto.getUserId()).orElseThrow(() -> new LibraryException("User not found: " + loanDto.getUserId()));
 
         // Check if book is already on loan (has an active loan with no return date)
@@ -112,7 +112,7 @@ public class LoanService {
         if (!existing.isEmpty()) {
             return existing.get(0);
         }
-        Book book = bookRepository.findById(bookId).orElseThrow(() -> new LibraryException("Title not found: " + bookId));
+        Title book = bookRepository.findById(bookId).orElseThrow(() -> new LibraryException("Title not found: " + bookId));
         User user = userRepository.findById(userId).orElseThrow(() -> new LibraryException("User not found: " + userId));
         Loan loan = new Loan();
         loan.setBook(book);
@@ -132,7 +132,7 @@ public class LoanService {
      * @return The created loan DTO with photo information
      */
     public LoanDto checkoutBookWithPhoto(LoanDto loanDto, byte[] imageBytes, String contentType) {
-        Book book = bookRepository.findById(loanDto.getBookId()).orElseThrow(() -> new LibraryException("Title not found: " + loanDto.getBookId()));
+        Title book = bookRepository.findById(loanDto.getBookId()).orElseThrow(() -> new LibraryException("Title not found: " + loanDto.getBookId()));
         User user = userRepository.findById(loanDto.getUserId()).orElseThrow(() -> new LibraryException("User not found: " + loanDto.getUserId()));
 
         // Check if book is already on loan (has an active loan with no return date)

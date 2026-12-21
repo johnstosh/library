@@ -9,7 +9,7 @@ function user(authority: CurrentUser['authority']): CurrentUser {
 
 describe('homePathForUser', () => {
   it('sends librarians to the books catalog', () => {
-    expect(homePathForUser(user('LIBRARIAN'))).toBe('/books')
+    expect(homePathForUser(user('LIBRARIAN'))).toBe('/titles')
   })
 
   it('sends patrons to Search', () => {

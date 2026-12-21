@@ -155,7 +155,7 @@ function UrlQuery() {
   )
 }
 
-function renderBooksPage(path = '/books') {
+function renderBooksPage(path = '/titles') {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
@@ -175,7 +175,7 @@ beforeEach(() => {
 
 describe('BooksPage No genres', () => {
   it('shows the chip to a librarian and selects titles with no genres', () => {
-    renderBooksPage('/books?mostRecent=false&labels=fiction')
+    renderBooksPage('/titles?mostRecent=false&labels=fiction')
 
     const chip = screen.getByTestId('filter-without-genres')
     expect(screen.getByTestId('book-label-filters')).toContainElement(chip)
@@ -192,7 +192,7 @@ describe('BooksPage No genres', () => {
 
   it('hides the chip from a patron and ignores the URL flag', () => {
     librarianState.current = false
-    renderBooksPage('/books?mostRecent=false&withoutGenres=true')
+    renderBooksPage('/titles?mostRecent=false&withoutGenres=true')
 
     expect(screen.queryByTestId('filter-without-genres')).not.toBeInTheDocument()
     expect(lastBookFilters.current?.chips?.withoutGenres).toBe(false)
@@ -202,7 +202,7 @@ describe('BooksPage No genres', () => {
 describe('BooksPage Pricing filters', () => {
   it('shows Pricing at the bottom of the filters for librarians', () => {
     librarianState.current = true
-    renderBooksPage('/books?mostRecent=false')
+    renderBooksPage('/titles?mostRecent=false')
     expect(screen.getByTestId('book-price-filters')).toHaveTextContent('Pricing')
     expect(screen.getByTestId('filter-with-prices')).toBeInTheDocument()
     expect(screen.getByTestId('filter-no-prices')).toHaveTextContent('Titles without Pricing')
@@ -217,14 +217,14 @@ describe('BooksPage Pricing filters', () => {
 
   it('does not show price statistics on the books page', () => {
     librarianState.current = true
-    renderBooksPage('/books?mostRecent=false')
+    renderBooksPage('/titles?mostRecent=false')
     expect(screen.queryByTestId('price-statistics')).not.toBeInTheDocument()
   })
 })
 
 describe('BooksPage Recent Arrivals', () => {
   it('leaves the chip off on an empty Books URL', () => {
-    renderBooksPage('/books')
+    renderBooksPage('/titles')
     expect(screen.getByTestId('filter-most-recent')).toHaveAttribute('aria-pressed', 'false')
     expect(lastBookFilters.current?.chips?.mostRecent).toBe(false)
   })
@@ -233,7 +233,7 @@ describe('BooksPage Recent Arrivals', () => {
 describe('BooksPage library data age', () => {
   it('selecting a library does not turn Recent Arrivals on', () => {
     librarianState.current = true
-    renderBooksPage('/books')
+    renderBooksPage('/titles')
 
     fireEvent.change(screen.getByTestId('filter-library-checked-older'), { target: { value: 'MSU' } })
 
@@ -250,7 +250,7 @@ describe('BooksPage library data age', () => {
 
   it('selecting a lookup error does not turn Recent Arrivals on', () => {
     librarianState.current = true
-    renderBooksPage('/books')
+    renderBooksPage('/titles')
 
     fireEvent.change(screen.getByTestId('filter-library-lookup-error'), { target: { value: 'WCC' } })
 
@@ -268,7 +268,7 @@ describe('BooksPage library data age', () => {
 describe('BooksPage free text age', () => {
   it('turning the chip on does not turn Recent Arrivals on', () => {
     librarianState.current = true
-    renderBooksPage('/books')
+    renderBooksPage('/titles')
 
     fireEvent.click(screen.getByTestId('filter-free-text-searched-older'))
 
@@ -285,7 +285,7 @@ describe('BooksPage free text age', () => {
 describe('BooksPage Open in Prices', () => {
   it('hands current filters to /prices as a URL', () => {
     librarianState.current = true
-    renderBooksPage('/books?q=Initial&status=in-library')
+    renderBooksPage('/titles?q=Initial&status=in-library')
 
     const link = screen.getByTestId('open-in-prices')
     expect(link).toHaveTextContent('Open in Prices')
@@ -325,7 +325,7 @@ describe('BooksPage title filter', () => {
   })
 
   it('replaces a typed title when the URL query changes', () => {
-    renderBooksPage('/books?q=Initial')
+    renderBooksPage('/titles?q=Initial')
     const input = screen.getByTestId('books-title-filter')
     expect(input).toHaveValue('Initial')
 
@@ -339,19 +339,19 @@ describe('BooksPage title filter', () => {
 
 describe('BooksPage reading difficulty filter', () => {
   it('ORs selected difficulties and treats a missing value as Unset', () => {
-    renderBooksPage('/books?readingDifficulty=children')
+    renderBooksPage('/titles?readingDifficulty=children')
     expect(screen.getByTestId('book-row-1')).toBeInTheDocument()
     expect(screen.queryByTestId('book-row-2')).not.toBeInTheDocument()
   })
 
   it('keeps Unset books when Unset is selected', () => {
-    renderBooksPage('/books?readingDifficulty=unset')
+    renderBooksPage('/titles?readingDifficulty=unset')
     expect(screen.queryByTestId('book-row-1')).not.toBeInTheDocument()
     expect(screen.getByTestId('book-row-2')).toBeInTheDocument()
   })
 
   it('writes the selected chip into the URL', () => {
-    renderBooksPage('/books?mostRecent=false')
+    renderBooksPage('/titles?mostRecent=false')
     fireEvent.click(screen.getByTestId('reading-difficulty-filter-children'))
     expect(screen.getByTestId('url-reading-difficulty')).toHaveTextContent('children')
   })
@@ -359,19 +359,19 @@ describe('BooksPage reading difficulty filter', () => {
 
 describe('BooksPage binding filter', () => {
   it('ORs selected bindings and treats a missing value as Unknown', () => {
-    renderBooksPage('/books?binding=HARDCOVER')
+    renderBooksPage('/titles?binding=HARDCOVER')
     expect(screen.getByTestId('book-row-1')).toBeInTheDocument()
     expect(screen.queryByTestId('book-row-2')).not.toBeInTheDocument()
   })
 
   it('keeps Unknown titles when Unknown is selected', () => {
-    renderBooksPage('/books?binding=UNKNOWN')
+    renderBooksPage('/titles?binding=UNKNOWN')
     expect(screen.queryByTestId('book-row-1')).not.toBeInTheDocument()
     expect(screen.getByTestId('book-row-2')).toBeInTheDocument()
   })
 
   it('writes the selected chip into the URL', () => {
-    renderBooksPage('/books?mostRecent=false')
+    renderBooksPage('/titles?mostRecent=false')
     fireEvent.click(screen.getByTestId('binding-filter-library-binding'))
     expect(screen.getByTestId('url-binding')).toHaveTextContent('LIBRARY_BINDING')
   })
@@ -379,17 +379,17 @@ describe('BooksPage binding filter', () => {
 
 describe('BooksPage item type filter', () => {
   it('treats a missing item type as literature', () => {
-    renderBooksPage('/books?itemType=music')
+    renderBooksPage('/titles?itemType=music')
     expect(screen.queryByTestId('book-row-1')).not.toBeInTheDocument()
     expect(screen.queryByTestId('book-row-2')).not.toBeInTheDocument()
 
-    renderBooksPage('/books?itemType=literature')
+    renderBooksPage('/titles?itemType=literature')
     expect(screen.getByTestId('book-row-1')).toBeInTheDocument()
     expect(screen.getByTestId('book-row-2')).toBeInTheDocument()
   })
 
   it('writes the selected chip into the URL', () => {
-    renderBooksPage('/books?mostRecent=false')
+    renderBooksPage('/titles?mostRecent=false')
     fireEvent.click(screen.getByTestId('item-type-filter-music'))
     expect(screen.getByTestId('url-item-type')).toHaveTextContent('music')
   })
@@ -397,7 +397,7 @@ describe('BooksPage item type filter', () => {
 
 describe('BooksPage status filter', () => {
   it('writes the selected status chip into the URL', () => {
-    renderBooksPage('/books?mostRecent=false')
+    renderBooksPage('/titles?mostRecent=false')
     fireEvent.click(screen.getByTestId('status-filter-requested'))
     expect(screen.getByTestId('url-status')).toHaveTextContent('requested')
   })
@@ -408,7 +408,7 @@ describe('BooksPage favorite list filter', () => {
     favoriteState.current = {
       lists: [{ listName: 'ACLA, read in Pittsburgh', bookIds: [1], authorIds: [] }],
     }
-    renderBooksPage('/books?mostRecent=false')
+    renderBooksPage('/titles?mostRecent=false')
     const chip = screen.getByTestId('favorite-filter-acla-read-in-pittsburgh')
     expect(chip).toHaveTextContent('1 ACLA, read in Pittsburgh')
     expect(chip.className).not.toContain('border-primary-500')

@@ -101,7 +101,7 @@ public class BooksUITest {
         page.click("[data-test='login-submit']");
 
         // Wait for successful login and redirect to books page
-        page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(10000L));
     }
 
     @Test
@@ -228,7 +228,7 @@ public class BooksUITest {
         assertThat(tableLink).hasAttribute("href", "https://grokipedia.com/page/Initial_Author");
 
         page.click("text=Initial Book");
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
         Locator viewLink = page.locator("[data-test='book-author-grokipedia-link']");
         assertThat(viewLink).isVisible();
         assertThat(viewLink).hasAttribute("href", "https://grokipedia.com/page/Initial_Author");
@@ -243,7 +243,7 @@ public class BooksUITest {
         page.click("[data-test='add-book']");
 
         // Wait for navigation to /books/new
-        page.waitForURL("**/books/new", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/new", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Verify we're on the add book page
         assertThat(page.locator("text=Add New Title")).isVisible();
@@ -276,7 +276,7 @@ public class BooksUITest {
         page.click("[data-test='add-book']");
 
         // Wait for navigation to /books/new
-        page.waitForURL("**/books/new", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/new", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Wait for form to load
         page.waitForSelector("[data-test='book-title']", new Page.WaitForSelectorOptions().setTimeout(10000L));
@@ -305,7 +305,7 @@ public class BooksUITest {
         page.click("[data-test='book-form-submit']");
 
         // Should navigate back to /books after successful creation
-        page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(15000L));
+        page.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(15000L));
 
         // Wait for network to settle after navigation
         page.waitForLoadState(LoadState.NETWORKIDLE);
@@ -325,7 +325,7 @@ public class BooksUITest {
         page.click("[data-test='add-book']");
 
         // Wait for navigation to /books/new
-        page.waitForURL("**/books/new", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/new", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Wait for form to load
         page.waitForSelector("[data-test='book-title']", new Page.WaitForSelectorOptions().setTimeout(10000L));
@@ -350,13 +350,13 @@ public class BooksUITest {
         page.click("text=Initial Book");
 
         // Wait for navigation to /books/1
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Click edit button
         page.click("[data-test='book-view-edit']");
 
         // Wait for navigation to /books/1/edit
-        page.waitForURL("**/books/1/edit", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1/edit", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Wait for form to load
         page.waitForSelector("text=Edit Title", new Page.WaitForSelectorOptions().setTimeout(10000L));
@@ -373,7 +373,7 @@ public class BooksUITest {
         page.click("[data-test='book-form-submit']");
 
         // Should navigate back to /books/1 (view page) after successful edit
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Verify updated title and both alternate titles on the view page
         assertThat(page.locator("[data-test='book-title']")).containsText("Updated Book Title");
@@ -385,9 +385,9 @@ public class BooksUITest {
     @DisplayName("Should save a rejected Grokipedia URL and a rejected catalog match")
     void testSaveRejectedMatches() {
         page.click("text=Initial Book");
-        page.waitForURL("**/books/1");
+        page.waitForURL("**/titles/1");
         page.click("[data-test='book-view-edit']");
-        page.waitForURL("**/books/1/edit");
+        page.waitForURL("**/titles/1/edit");
         page.waitForSelector("[data-test='book-invalid-grokipedia']");
 
         page.locator("[data-test='book-invalid-grokipedia'] summary").click();
@@ -401,10 +401,10 @@ public class BooksUITest {
         page.fill("[data-test='book-invalid-holdings-reason']", "wrong book");
         page.click("[data-test='book-invalid-holdings-add']");
         page.click("[data-test='book-form-submit']");
-        page.waitForURL("**/books/1");
+        page.waitForURL("**/titles/1");
 
         page.click("[data-test='book-view-edit']");
-        page.waitForURL("**/books/1/edit");
+        page.waitForURL("**/titles/1/edit");
         page.locator("[data-test='book-invalid-grokipedia'] summary").click();
         page.locator("[data-test='book-invalid-holdings'] summary").click();
         assertThat(page.locator("[data-test='book-invalid-grokipedia']")).containsText("https://grokipedia.com/page/Other_Book");
@@ -417,9 +417,9 @@ public class BooksUITest {
         page.waitForLoadState(LoadState.NETWORKIDLE);
         page.waitForSelector("text=Initial Book", new Page.WaitForSelectorOptions().setTimeout(10000L));
         page.click("text=Initial Book");
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
         page.click("[data-test='book-view-edit']");
-        page.waitForURL("**/books/1/edit", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1/edit", new Page.WaitForURLOptions().setTimeout(10000L));
         page.waitForSelector("[data-test='book-emu-paper-available']", new Page.WaitForSelectorOptions().setTimeout(10000L));
 
         page.locator("[data-test='book-emu-paper-available']").check();
@@ -428,7 +428,7 @@ public class BooksUITest {
         page.locator("[data-test='book-wcc-paper-available']").check();
         page.locator("[data-test='book-msu-paper-available']").check();
         page.click("[data-test='book-form-submit']");
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
 
         assertThat(page.locator("[data-test='emu-paper-status']")).containsText("Available");
         assertThat(page.locator("[data-test='ydl-audio-status']")).containsText("Available");
@@ -438,7 +438,7 @@ public class BooksUITest {
         assertThat(page.locator("[data-test='emu-last-checked']")).containsText("never");
 
         page.click("[data-test='book-view-edit']");
-        page.waitForURL("**/books/1/edit", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1/edit", new Page.WaitForURLOptions().setTimeout(10000L));
         assertThat(page.locator("[data-test='book-emu-paper-available']")).isChecked();
         page.locator("[data-test='book-emu-paper-available']").uncheck();
         page.locator("[data-test='book-ydl-audio-available']").uncheck();
@@ -446,7 +446,7 @@ public class BooksUITest {
         page.locator("[data-test='book-wcc-paper-available']").uncheck();
         page.locator("[data-test='book-msu-paper-available']").uncheck();
         page.click("[data-test='book-form-submit']");
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
 
         assertThat(page.locator("[data-test='emu-paper-status']")).containsText("Not available");
         assertThat(page.locator("[data-test='ydl-audio-status']")).containsText("Not available");
@@ -468,7 +468,7 @@ public class BooksUITest {
         page.click("text=Initial Book");
 
         // Wait for navigation to /books/1
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Click delete button
         page.click("[data-test='book-view-delete']");
@@ -480,7 +480,7 @@ public class BooksUITest {
         page.click("[data-test='confirm-delete-book']");
 
         // Should navigate back to /books after successful deletion
-        page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(15000L));
+        page.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(15000L));
 
         // Wait for the books list to refetch after deletion
         page.waitForLoadState(LoadState.NETWORKIDLE);
@@ -572,7 +572,7 @@ public class BooksUITest {
     @Test
     @DisplayName("Books filters restore from the URL")
     void testBooksFiltersRestoreFromUrl() {
-        page.navigate(getBaseUrl() + "/books?q=Initial&withoutLoc=true");
+        page.navigate(getBaseUrl() + "/titles?q=Initial&withoutLoc=true");
         page.waitForLoadState(LoadState.NETWORKIDLE);
         page.waitForSelector("[data-test='books-title-filter']",
                 new Page.WaitForSelectorOptions().setTimeout(10000L));
@@ -589,7 +589,7 @@ public class BooksUITest {
         page.waitForLoadState(LoadState.NETWORKIDLE);
         page.waitForSelector("text=Initial Book", new Page.WaitForSelectorOptions().setTimeout(10000L));
         page.click("text=Initial Book");
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
 
         assertThat(page.locator("[data-test='book-loaned-badge']"))
                 .hasText("Available", new LocatorAssertions.HasTextOptions().setTimeout(10000));
@@ -602,7 +602,7 @@ public class BooksUITest {
         page.waitForLoadState(LoadState.NETWORKIDLE);
         page.waitForSelector("text=Initial Book", new Page.WaitForSelectorOptions().setTimeout(10000L));
         page.click("text=Initial Book");
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
 
         page.click("[data-test='checkout-this-book']");
         page.waitForURL(url -> url.contains("/loans/new") && url.contains("bookId=1"),
@@ -628,7 +628,7 @@ public class BooksUITest {
         page.click("[data-test='login-submit']");
         page.waitForURL("**/search", new Page.WaitForURLOptions().setTimeout(10000L));
 
-        page.navigate(getBaseUrl() + "/books/1");
+        page.navigate(getBaseUrl() + "/titles/1");
         page.waitForSelector("[data-test='book-title']", new Page.WaitForSelectorOptions().setTimeout(10000L));
         assertThat(page.locator("[data-test='book-loaned-badge']"))
                 .hasText("Available", new LocatorAssertions.HasTextOptions().setTimeout(10000));
@@ -659,13 +659,13 @@ public class BooksUITest {
         page.click("text=Initial Book");
 
         // Wait for navigation to /books/1
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Click edit button
         page.click("[data-test='book-view-edit']");
 
         // Wait for navigation to /books/1/edit
-        page.waitForURL("**/books/1/edit", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1/edit", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Wait for edit page to load
         page.waitForSelector("text=Edit Title", new Page.WaitForSelectorOptions().setTimeout(10000L));
@@ -693,7 +693,7 @@ public class BooksUITest {
         page.click("[data-test='add-book']");
 
         // Wait for navigation to /books/new
-        page.waitForURL("**/books/new", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/new", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Wait for form to load
         page.waitForSelector("[data-test='book-title']", new Page.WaitForSelectorOptions().setTimeout(10000L));
@@ -712,7 +712,7 @@ public class BooksUITest {
         page.click("[data-test='add-book']");
 
         // Wait for navigation to /books/new
-        page.waitForURL("**/books/new", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/new", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Wait for form to load
         page.waitForSelector("text=Add New Title", new Page.WaitForSelectorOptions().setTimeout(10000L));
@@ -721,7 +721,7 @@ public class BooksUITest {
         page.click("[data-test='book-form-cancel']");
 
         // Should navigate back to /books
-        page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Verify we're back on books list page
         assertThat(page.locator("h1")).containsText("Titles");
@@ -757,7 +757,7 @@ public class BooksUITest {
     @DisplayName("Books on a phone use a card list that fits the screen")
     void testBooksLayoutOnPhone() {
         page.setViewportSize(375, 667);
-        page.navigate(getBaseUrl() + "/books");
+        page.navigate(getBaseUrl() + "/titles");
         page.waitForLoadState(LoadState.NETWORKIDLE);
         page.waitForSelector("[data-test='books-phone-list']",
                 new Page.WaitForSelectorOptions().setTimeout(10000L));
@@ -797,7 +797,7 @@ public class BooksUITest {
         page.click("text=Initial Book");
 
         // Wait for navigation to /books/1
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Verify Edit, Clone, and Delete buttons are visible for librarian
         assertThat(page.locator("[data-test='book-view-edit']")).isVisible();
@@ -825,7 +825,7 @@ public class BooksUITest {
         page.click("text=Initial Book");
 
         // Wait for navigation to /books/1
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Verify the YDL Availability section and its lookup button are visible
         assertThat(page.locator("[data-test='ydl-availability-section']")).isVisible();
@@ -871,7 +871,7 @@ public class BooksUITest {
         page.click("text=Initial Book");
 
         // Wait for navigation to /books/1
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Verify the EMU Availability section and its lookup button are visible
         assertThat(page.locator("[data-test='emu-availability-section']")).isVisible();
@@ -906,7 +906,7 @@ public class BooksUITest {
 
         page.waitForSelector("text=Initial Book", new Page.WaitForSelectorOptions().setTimeout(10000L));
         page.click("text=Initial Book");
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
 
         assertThat(page.locator("[data-test='acla-availability-section']")).isVisible();
         assertThat(page.locator("[data-test='book-view-acla-check-link']")).isVisible();
@@ -971,13 +971,13 @@ public class BooksUITest {
         page.click("text=Initial Book");
 
         // Wait for navigation to /books/1
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Click Edit button
         page.click("[data-test='book-view-edit']");
 
         // Wait for navigation to /books/1/edit
-        page.waitForURL("**/books/1/edit", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1/edit", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Wait for edit form to load
         page.waitForSelector("text=Edit Title", new Page.WaitForSelectorOptions().setTimeout(10000L));
@@ -999,13 +999,13 @@ public class BooksUITest {
         page.click("text=Initial Book");
 
         // Wait for navigation to /books/1
-        page.waitForURL("**/books/1", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles/1", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Click Clone button
         page.click("[data-test='book-view-clone']");
 
         // Should navigate back to /books after successful clone
-        page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(15000L));
+        page.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(15000L));
 
         // Wait for the books list to refetch after cloning
         page.waitForLoadState(LoadState.NETWORKIDLE);

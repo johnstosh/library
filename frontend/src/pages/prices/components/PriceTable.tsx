@@ -50,7 +50,7 @@ export function PriceTable({ prices, isLoading }: PriceTableProps) {
       accessor: (price) => (
         <div className="break-words">
           <EntityLink
-            to={`/books/${price.bookId}`}
+            to={`/titles/${price.bookId}`}
             className="font-medium"
             data-test={`price-book-${price.id}`}
           >

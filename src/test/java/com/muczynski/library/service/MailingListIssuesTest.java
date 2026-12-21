@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.MainCharacterSex;
 import com.muczynski.library.domain.MailingFrequency;
 import com.muczynski.library.service.MailingListWindows.InstantWindow;
@@ -27,17 +27,17 @@ class MailingListIssuesTest {
 
     @Test
     void tagRulesPickOneRandomBookAndSkipBlankTitles() {
-        Book onlyChildrens = book(1L, "Only kids", "childrens");
-        Book both = book(2L, "Both", "childrens", "fiction");
-        Book fiction = book(3L, "Novel", "fiction");
-        Book blank = book(4L, "  ", "childrens", "fiction");
-        Book adult = book(5L, "Grown", "adult", "fiction");
-        Book readAloud = book(6L, "Aloud", "read-aloud");
-        Book variant = book(7L, "Variant", "Children's", "Fiction");
-        Book noId = new Book();
+        Title onlyChildrens = book(1L, "Only kids", "childrens");
+        Title both = book(2L, "Both", "childrens", "fiction");
+        Title fiction = book(3L, "Novel", "fiction");
+        Title blank = book(4L, "  ", "childrens", "fiction");
+        Title adult = book(5L, "Grown", "adult", "fiction");
+        Title readAloud = book(6L, "Aloud", "read-aloud");
+        Title variant = book(7L, "Variant", "Children's", "Fiction");
+        Title noId = new Title();
         noId.setTitle("Missing id");
         noId.setTagsList(List.of("childrens", "fiction"));
-        List<Book> books = List.of(onlyChildrens, both, fiction, blank, adult, readAloud, variant, noId);
+        List<Title> books = List.of(onlyChildrens, both, fiction, blank, adult, readAloud, variant, noId);
         Random last = new Random() {
             @Override
             public int nextInt(int bound) {
@@ -54,7 +54,7 @@ class MailingListIssuesTest {
 
         assertEquals(1, childrens.bookCount());
         assertTrue(childrens.html().contains("Variant"));
-        assertTrue(childrens.html().contains(BASE + "/books/7"));
+        assertTrue(childrens.html().contains(BASE + "/titles/7"));
         assertFalse(childrens.text().contains("Only kids"));
         assertFalse(childrens.text().contains("Novel"));
         assertFalse(childrens.text().contains("Grown"));
@@ -65,16 +65,16 @@ class MailingListIssuesTest {
         assertFalse(adults.text().contains("Both"));
         assertEquals(1, aloud.bookCount());
         assertTrue(aloud.html().contains("Aloud"));
-        assertTrue(aloud.html().contains(BASE + "/books/6"));
+        assertTrue(aloud.html().contains(BASE + "/titles/6"));
     }
 
     @Test
     void saintsIncludeEveryFeastInTheWindowWithTheDateAndExplanation() {
-        Book leap = feast(1L, "Leap Saint", MonthDay.of(2, 29), "kept in\nordinary February");
-        Book late = feast(2L, "February 28", MonthDay.of(2, 28), null);
-        Book march = feast(3L, "March Saint", MonthDay.of(3, 1), "not February");
-        Book blank = feast(4L, " ", MonthDay.of(2, 29), "no title");
-        Book escaped = feast(5L, "Tom & <Jerry>", MonthDay.of(2, 2), "a <note> & more");
+        Title leap = feast(1L, "Leap Saint", MonthDay.of(2, 29), "kept in\nordinary February");
+        Title late = feast(2L, "February 28", MonthDay.of(2, 28), null);
+        Title march = feast(3L, "March Saint", MonthDay.of(3, 1), "not February");
+        Title blank = feast(4L, " ", MonthDay.of(2, 29), "no title");
+        Title escaped = feast(5L, "Tom & <Jerry>", MonthDay.of(2, 2), "a <note> & more");
         var window = MailingListWindows.saintDays(
                 MailingFrequency.MONTHLY, SendOrigin.SIGNUP, LocalDate.of(2026, 3, 1));
 
@@ -85,9 +85,9 @@ class MailingListIssuesTest {
         assertTrue(issue.text().startsWith("Title | Saint | Feast day"));
         assertTrue(issue.text().indexOf("Tom & <Jerry>") < issue.text().indexOf("February 28"));
         assertTrue(issue.text().indexOf("February 28 |  | February 28") < issue.text().indexOf("Leap Saint"));
-        assertTrue(issue.text().contains("Tom & <Jerry> | a <note> & more | February 2\n" + BASE + "/books/5"));
-        assertTrue(issue.text().contains("February 28 |  | February 28\n" + BASE + "/books/2"));
-        assertTrue(issue.text().contains("Leap Saint | kept in ordinary February | February 29\n" + BASE + "/books/1"));
+        assertTrue(issue.text().contains("Tom & <Jerry> | a <note> & more | February 2\n" + BASE + "/titles/5"));
+        assertTrue(issue.text().contains("February 28 |  | February 28\n" + BASE + "/titles/2"));
+        assertTrue(issue.text().contains("Leap Saint | kept in ordinary February | February 29\n" + BASE + "/titles/1"));
         assertFalse(issue.text().contains("March Saint"));
         assertFalse(issue.text().contains("no title"));
         assertFalse(issue.text().contains("kept in\nordinary"));
@@ -99,7 +99,7 @@ class MailingListIssuesTest {
         assertTrue(issue.html().contains("kept in ordinary February"));
         assertFalse(issue.html().contains("Tom & <Jerry>"));
         assertFalse(issue.html().contains("kept in\nordinary"));
-        assertTrue(issue.html().contains("href=\"" + BASE + "/books/5\""));
+        assertTrue(issue.html().contains("href=\"" + BASE + "/titles/5\""));
         assertTrue(issue.html().contains("color:#2F664B"));
         assertEquals(1, count(issue.html(), "<table"));
         assertEquals(3, count(issue.html(), "<th "));
@@ -108,17 +108,17 @@ class MailingListIssuesTest {
 
     @Test
     void weeklySaintTableNamesTheSaintFromTheTitle() {
-        Book ambrose = feast(1L, "Saint Ambrose", MonthDay.of(12, 7), null);
-        Book life = feast(2L, "The Life and Times of St. Ambrose", MonthDay.of(12, 7), null);
-        Book mary = feast(3L, "The Immaculate Conception of the Most Blessed Virgin Mary, Mother of God",
+        Title ambrose = feast(1L, "Saint Ambrose", MonthDay.of(12, 7), null);
+        Title life = feast(2L, "The Life and Times of St. Ambrose", MonthDay.of(12, 7), null);
+        Title mary = feast(3L, "The Immaculate Conception of the Most Blessed Virgin Mary, Mother of God",
                 MonthDay.of(12, 8), null);
-        Book motherOfGod = feast(4L, "The Immaculate Conception of the Mother of God", MonthDay.of(12, 8), null);
-        Book guadalupe = feast(5L, "Our Lady of Guadalupe: Mother of the Civilization of Love",
+        Title motherOfGod = feast(4L, "The Immaculate Conception of the Mother of God", MonthDay.of(12, 8), null);
+        Title guadalupe = feast(5L, "Our Lady of Guadalupe: Mother of the Civilization of Love",
                 MonthDay.of(12, 12), null);
-        Book conquest = feast(6L, "Our Lady of Guadalupe and the Conquest of Darkness", MonthDay.of(12, 12), null);
-        Book handbook = feast(7L, "A Handbook on Guadalupe", MonthDay.of(12, 12), null);
-        Book loreto = feast(8L, "The Miracle of the Holy House of Loreto", MonthDay.of(12, 10), null);
-        Book sheen = feast(9L, "Treasure in Clay: The Autobiography of Fulton J Sheen", MonthDay.of(12, 9),
+        Title conquest = feast(6L, "Our Lady of Guadalupe and the Conquest of Darkness", MonthDay.of(12, 12), null);
+        Title handbook = feast(7L, "A Handbook on Guadalupe", MonthDay.of(12, 12), null);
+        Title loreto = feast(8L, "The Miracle of the Holy House of Loreto", MonthDay.of(12, 10), null);
+        Title sheen = feast(9L, "Treasure in Clay: The Autobiography of Fulton J Sheen", MonthDay.of(12, 9),
                 "December 9 (dies natalis / designated memorial).");
         var window = MailingListWindows.saintDays(
                 MailingFrequency.WEEKLY, SendOrigin.SIGNUP, LocalDate.of(2026, 12, 5));
@@ -149,9 +149,9 @@ class MailingListIssuesTest {
         assertTrue(issue.html().contains("Our Lady of Guadalupe"));
         assertEquals(1, count(issue.html(), "<table"));
 
-        Book heart = feast(10L, "Life of Blessed Margaret Mary Alacoque of the Sacred Heart", MonthDay.of(10, 16), null);
-        Book fursey = feast(11L, "St. Fursey's Life and Visions, and Other Essays", MonthDay.of(1, 16), null);
-        Book medal = feast(12L, "Saint Catherine Labouré of the Miraculous Medal", MonthDay.of(11, 28), null);
+        Title heart = feast(10L, "Life of Blessed Margaret Mary Alacoque of the Sacred Heart", MonthDay.of(10, 16), null);
+        Title fursey = feast(11L, "St. Fursey's Life and Visions, and Other Essays", MonthDay.of(1, 16), null);
+        Title medal = feast(12L, "Saint Catherine Labouré of the Miraculous Medal", MonthDay.of(11, 28), null);
         var year = new MailingListWindows.DayWindow(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
         MailingListIssues.Issue names = MailingListIssues.saints(List.of(heart, fursey, medal), year, BASE);
         assertTrue(names.text().contains(
@@ -163,12 +163,12 @@ class MailingListIssuesTest {
 
     @Test
     void menAndWomenSaintListsKeepThatSexAndABlankMainCharacter() {
-        Book man = feast(1L, "A Man", MonthDay.of(8, 11), null);
+        Title man = feast(1L, "A Man", MonthDay.of(8, 11), null);
         man.setMainCharacterSex(MainCharacterSex.MALE);
-        Book woman = feast(2L, "A Woman", MonthDay.of(8, 11), null);
+        Title woman = feast(2L, "A Woman", MonthDay.of(8, 11), null);
         woman.setMainCharacterSex(MainCharacterSex.FEMALE);
-        Book unknown = feast(3L, "Unknown Saint", MonthDay.of(8, 12), null);
-        List<Book> books = List.of(man, woman, unknown);
+        Title unknown = feast(3L, "Unknown Saint", MonthDay.of(8, 12), null);
+        List<Title> books = List.of(man, woman, unknown);
         var window = MailingListWindows.saintDays(
                 MailingFrequency.MONTHLY, SendOrigin.SCHEDULED, LocalDate.of(2026, 8, 1));
 
@@ -190,7 +190,7 @@ class MailingListIssuesTest {
 
     @Test
     void htmlBookBlockShowsTheAuthorAndLeavesPlainTextWithoutIt() {
-        Book book = book(9L, "A Book", "read-aloud");
+        Title book = book(9L, "A Book", "read-aloud");
         Author author = new Author();
         author.setName("Ada & <Bob>");
         book.setAuthor(author);
@@ -202,19 +202,19 @@ class MailingListIssuesTest {
         assertTrue(issue.html().contains("Ada &amp; &lt;Bob&gt;"));
         assertTrue(issue.html().contains("color:#6B2D3C"));
         assertFalse(issue.text().contains("Ada"));
-        assertTrue(issue.text().startsWith("A Book\n" + BASE + "/books/9"));
+        assertTrue(issue.text().startsWith("A Book\n" + BASE + "/titles/9"));
     }
 
     @Test
     void newCatalogUsesTheEasternDayAndSkipsBlankTitles() {
         InstantWindow yesterday = MailingListWindows.catalogAdded(
                 MailingFrequency.DAILY, SendOrigin.SCHEDULED, LocalDate.of(2026, 11, 25));
-        Book included = added(1L, "Inside", yesterday.startUtcInclusive());
-        Book end = added(2L, "Last instant", yesterday.endUtcExclusive().minusNanos(1));
-        Book tooEarly = added(3L, "Too early", yesterday.startUtcInclusive().minusNanos(1));
-        Book today = added(4L, "Today", yesterday.endUtcExclusive());
-        Book blank = added(5L, " ", yesterday.startUtcInclusive());
-        Book missing = new Book();
+        Title included = added(1L, "Inside", yesterday.startUtcInclusive());
+        Title end = added(2L, "Last instant", yesterday.endUtcExclusive().minusNanos(1));
+        Title tooEarly = added(3L, "Too early", yesterday.startUtcInclusive().minusNanos(1));
+        Title today = added(4L, "Today", yesterday.endUtcExclusive());
+        Title blank = added(5L, " ", yesterday.startUtcInclusive());
+        Title missing = new Title();
         missing.setId(6L);
         missing.setTitle("No date");
 
@@ -223,8 +223,8 @@ class MailingListIssuesTest {
 
         assertEquals(2, issue.bookCount());
         assertTrue(issue.text().indexOf("Inside") < issue.text().indexOf("Last instant"));
-        assertTrue(issue.html().contains(BASE + "/books/1"));
-        assertTrue(issue.html().contains(BASE + "/books/2"));
+        assertTrue(issue.html().contains(BASE + "/titles/1"));
+        assertTrue(issue.html().contains(BASE + "/titles/2"));
         assertFalse(issue.text().contains("Too early"));
         assertFalse(issue.text().contains("Today"));
         assertFalse(issue.text().contains("No date"));
@@ -254,23 +254,23 @@ class MailingListIssuesTest {
         return found;
     }
 
-    private static Book book(Long id, String title, String... tags) {
-        Book book = new Book();
+    private static Title book(Long id, String title, String... tags) {
+        Title book = new Title();
         book.setId(id);
         book.setTitle(title);
         book.setTagsList(List.of(tags));
         return book;
     }
 
-    private static Book feast(Long id, String title, MonthDay feast, String explanation) {
-        Book book = book(id, title);
+    private static Title feast(Long id, String title, MonthDay feast, String explanation) {
+        Title book = book(id, title);
         book.setRelatedFeastDay(feast);
         book.setRelatedFeastDayExplanation(explanation);
         return book;
     }
 
-    private static Book added(Long id, String title, LocalDateTime added) {
-        Book book = book(id, title);
+    private static Title added(Long id, String title, LocalDateTime added) {
+        Title book = book(id, title);
         book.setDateAddedToLibrary(added);
         return book;
     }

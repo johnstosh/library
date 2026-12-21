@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.Library;
 import com.muczynski.library.domain.Loan;
 import com.muczynski.library.domain.Photo;
@@ -89,7 +89,7 @@ class TestDataServiceTest {
         // Arrange
         when(branchRepository.findAll()).thenReturn(Collections.emptyList());
         when(randomAuthor.create()).thenReturn(new Author());
-        when(randomBook.create(any(Author.class))).thenReturn(new Book());
+        when(randomBook.create(any(Author.class))).thenReturn(new Title());
 
         // Act
         testDataService.generateTestData(1);
@@ -97,7 +97,7 @@ class TestDataServiceTest {
         // Assert
         verify(branchRepository, times(1)).save(any(Library.class));
         verify(authorRepository, times(1)).save(any(Author.class));
-        verify(bookRepository, times(1)).save(any(Book.class));
+        verify(bookRepository, times(1)).save(any(Title.class));
     }
 
     @Test
@@ -106,7 +106,7 @@ class TestDataServiceTest {
         Library existingLibrary = new Library();
         when(branchRepository.findAll()).thenReturn(Collections.singletonList(existingLibrary));
         when(randomAuthor.create()).thenReturn(new Author());
-        when(randomBook.create(any(Author.class))).thenReturn(new Book());
+        when(randomBook.create(any(Author.class))).thenReturn(new Title());
 
         // Act
         testDataService.generateTestData(1);
@@ -114,7 +114,7 @@ class TestDataServiceTest {
         // Assert
         verify(branchRepository, never()).save(any(Library.class));
         verify(authorRepository, times(1)).save(any(Author.class));
-        verify(bookRepository, times(1)).save(any(Book.class));
+        verify(bookRepository, times(1)).save(any(Title.class));
     }
 
     @Test
@@ -123,7 +123,7 @@ class TestDataServiceTest {
         Library library = new Library();
         when(branchRepository.findAll()).thenReturn(Collections.singletonList(library));
         when(randomAuthor.create()).thenReturn(new Author());
-        when(randomBook.create(any(Author.class))).thenReturn(new Book());
+        when(randomBook.create(any(Author.class))).thenReturn(new Title());
 
         // Act
         testDataService.generateTestData(5);
@@ -132,7 +132,7 @@ class TestDataServiceTest {
         verify(randomAuthor, times(5)).create();
         verify(randomBook, times(5)).create(any(Author.class));
         verify(authorRepository, times(5)).save(any(Author.class));
-        verify(bookRepository, times(5)).save(any(Book.class));
+        verify(bookRepository, times(5)).save(any(Title.class));
     }
 
     @Test
@@ -148,7 +148,7 @@ class TestDataServiceTest {
         verify(randomAuthor, never()).create();
         verify(randomBook, never()).create(any(Author.class));
         verify(authorRepository, never()).save(any(Author.class));
-        verify(bookRepository, never()).save(any(Book.class));
+        verify(bookRepository, never()).save(any(Title.class));
     }
 
     @Test
@@ -200,10 +200,10 @@ class TestDataServiceTest {
     @Test
     void testDeleteTestData_DeletesLoansAndPrefixMatchedBooks() {
         // Arrange — generators use "test-data - …", not exact "test-data"
-        Book testBook = new Book();
+        Title testBook = new Title();
         testBook.setId(10L);
         testBook.setPublisher("test-data - Penguin Random House");
-        Book normalBook = new Book();
+        Title normalBook = new Title();
         normalBook.setId(11L);
         normalBook.setPublisher("Real Publisher");
 

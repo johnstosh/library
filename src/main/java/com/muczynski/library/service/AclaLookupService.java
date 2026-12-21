@@ -8,7 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.muczynski.library.domain.AuthorNames;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.PublicLibrary;
 import com.muczynski.library.dto.AclaLookupResultDto;
 import com.muczynski.library.dto.CatalogMatchRef;
@@ -65,7 +65,7 @@ public class AclaLookupService {
     /**
      * Matches trailing physical-format labels our own titles often carry that ACLA's
      * catalog titles don't have, e.g. " (DVD)", ", Audio CD". Copy-number suffixes
-     * (", c. 2") are stripped separately via {@link Book#stripCopySuffix(String)}.
+     * (", c. 2") are stripped separately via {@link Title#stripCopySuffix(String)}.
      * Applied repeatedly so stacked suffixes (", c. 2, Audio CD") are all stripped
      * before the title is used to search or match against ACLA.
      */
@@ -111,14 +111,14 @@ public class AclaLookupService {
      * Lookup and update ACLA availability for a single book.
      */
     public AclaLookupResultDto lookupAndUpdateBook(Long bookId) {
-        Book book = bookRepository.findById(bookId)
+        Title book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new com.muczynski.library.exception.LibraryException("Title not found: " + bookId));
 
         return performAclaLookup(book);
     }
 
-    private AclaLookupResultDto performAclaLookup(Book book) {
-        List<String> titles = Book.titlesToSearch(book);
+    private AclaLookupResultDto performAclaLookup(Title book) {
+        List<String> titles = Title.titlesToSearch(book);
         // Temporary-title skip on primary only
         if (BooksFromFeedService.isTemporaryTitle(book.getTitle())) {
             log.info("Skipping ACLA lookup for temporary title: {}", book.getTitle());
@@ -268,7 +268,7 @@ public class AclaLookupService {
     /**
      * Strips trailing catalog noise (copy numbers, physical format labels) from a title
      * before it's used to search or match against ACLA.
-     * See {@link Book#stripCopySuffix(String)} and {@link #TRAILING_FORMAT_SUFFIX_PATTERN}.
+     * See {@link Title#stripCopySuffix(String)} and {@link #TRAILING_FORMAT_SUFFIX_PATTERN}.
      */
     private String cleanTitle(String title) {
         if (title == null) {
@@ -278,7 +278,7 @@ public class AclaLookupService {
         String previous;
         do {
             previous = cleaned;
-            cleaned = Book.stripCopySuffix(cleaned);
+            cleaned = Title.stripCopySuffix(cleaned);
             cleaned = TRAILING_FORMAT_SUFFIX_PATTERN.matcher(cleaned).replaceAll("").trim();
         } while (!cleaned.equals(previous) && !cleaned.isEmpty());
         return cleaned.isEmpty() ? title.trim() : cleaned;
@@ -308,7 +308,7 @@ public class AclaLookupService {
         }
     }
 
-    private JsonNode searchMissingFormats(String title, String authorLastName, String[] formatFilters, Book book) {
+    private JsonNode searchMissingFormats(String title, String authorLastName, String[] formatFilters, Title book) {
         ArrayNode combined = objectMapper.createArrayNode();
         for (String formatFilter : formatFilters) {
             try {

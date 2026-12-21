@@ -15,7 +15,7 @@ public class SpaController {
     /**
      * Forward all non-API routes to index.html for React Router.
      * This allows React to handle client-side routing for paths like:
-     * - /books
+     * - /titles (and /books, which the client redirects)
      * - /authors
      * - /loans
      * - /prices
@@ -27,6 +27,8 @@ public class SpaController {
      */
     @GetMapping(value = {
             "/",
+            "/titles",
+            "/titles/**",
             "/books",
             "/books/**",
             "/authors",

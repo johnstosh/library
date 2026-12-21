@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.service.duplicate;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -65,7 +65,7 @@ public final class TitleNormalizer {
             return new NormalizedTitle("", Collections.emptySet());
         }
 
-        String stripped = Book.stripCopySuffix(rawTitle);
+        String stripped = Title.stripCopySuffix(rawTitle);
         if (stripped == null || stripped.isBlank()) {
             return new NormalizedTitle("", Collections.emptySet());
         }
@@ -120,7 +120,7 @@ public final class TitleNormalizer {
         if (rawTitle == null || rawTitle.isBlank()) {
             return "";
         }
-        String stripped = Book.stripCopySuffix(rawTitle);
+        String stripped = Title.stripCopySuffix(rawTitle);
         if (stripped == null || stripped.isBlank()) {
             return "";
         }

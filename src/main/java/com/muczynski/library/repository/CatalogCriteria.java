@@ -2,7 +2,7 @@
 package com.muczynski.library.repository;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.BookPrice;
 import com.muczynski.library.domain.BookStatus;
@@ -59,16 +59,16 @@ public class CatalogCriteria {
     @PersistenceContext
     private EntityManager entityManager;
 
-    public Page<Book> searchBooks(BookCatalogFilter filter, Pageable pageable) {
+    public Page<Title> searchBooks(BookCatalogFilter filter, Pageable pageable) {
         HibernateCriteriaBuilder cb = builder();
-        JpaCriteriaQuery<Book> data = cb.createQuery(Book.class);
-        JpaRoot<Book> book = data.from(Book.class);
+        JpaCriteriaQuery<Title> data = cb.createQuery(Title.class);
+        JpaRoot<Title> book = data.from(Title.class);
         data.select(book);
         data.where(bookSearchWhere(cb, data, book, filter));
         applyOrders(data, pageableOrders(cb, book, pageable));
 
         JpaCriteriaQuery<Long> count = cb.createQuery(Long.class);
-        JpaRoot<Book> countRoot = count.from(Book.class);
+        JpaRoot<Title> countRoot = count.from(Title.class);
         count.select(cb.count(countRoot));
         count.where(bookSearchWhere(cb, count, countRoot, filter));
         return page(data, count, pageable);
@@ -141,9 +141,9 @@ public class CatalogCriteria {
     public List<BookRepository.DatedBookSummaryProjection> bookSummaries(BookCatalogFilter filter) {
         HibernateCriteriaBuilder cb = builder();
         JpaCriteriaQuery<Tuple> data = cb.createTupleQuery();
-        JpaRoot<Book> book = data.from(Book.class);
+        JpaRoot<Title> book = data.from(Title.class);
         String text = text(filter.query);
-        Join<Book, Author> author = text.isEmpty() ? null : book.join("author", JoinType.LEFT);
+        Join<Title, Author> author = text.isEmpty() ? null : book.join("author", JoinType.LEFT);
         data.multiselect(book.get("id"), book.get("lastModified"), book.get("dateAddedToLibrary"));
         data.where(bookSummaryWhere(cb, data, book, author, filter));
         data.orderBy(
@@ -172,7 +172,7 @@ public class CatalogCriteria {
         return rows;
     }
 
-    private Predicate bookSearchWhere(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Book> book,
+    private Predicate bookSearchWhere(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Title> book,
             BookCatalogFilter filter) {
         List<Predicate> parts = new ArrayList<>();
         addBookText(cb, book, null, filter, false, parts);
@@ -181,8 +181,8 @@ public class CatalogCriteria {
         return and(cb, parts);
     }
 
-    private Predicate bookSummaryWhere(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Book> book,
-            Join<Book, Author> author, BookCatalogFilter filter) {
+    private Predicate bookSummaryWhere(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Title> book,
+            Join<Title, Author> author, BookCatalogFilter filter) {
         List<Predicate> parts = new ArrayList<>();
         addBookText(cb, book, author, filter, true, parts);
         parts.add(bookChips(cb, query, book, filter));
@@ -199,7 +199,7 @@ public class CatalogCriteria {
             parts.add(idsIn(cb, author.get("id"), filter.favoriteAuthorIds));
         }
         Subquery<Integer> books = query.subquery(Integer.class);
-        Root<Book> book = books.from(Book.class);
+        Root<Title> book = books.from(Title.class);
         List<Predicate> bookParts = new ArrayList<>();
         bookParts.add(cb.equal(book.get("author"), author));
         addBookText(cb, book, null, filter, false, bookParts);
@@ -217,7 +217,7 @@ public class CatalogCriteria {
      * Audio, Book, and Ebook OR within one public library and AND across
      * libraries. A Without chip requires that flag to be false or unset.
      */
-    private Predicate bookChips(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Book> book,
+    private Predicate bookChips(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Title> book,
             BookCatalogFilter filter) {
         List<Predicate> parts = new ArrayList<>();
         parts.add(statusPredicate(cb, book, filter));
@@ -286,7 +286,7 @@ public class CatalogCriteria {
      * Inclusive bounds on the trimmed detailed description. Either side may
      * be unset. Null and blank count as 0. Search does not use this predicate.
      */
-    private void addDescriptionLength(HibernateCriteriaBuilder cb, Root<Book> book,
+    private void addDescriptionLength(HibernateCriteriaBuilder cb, Root<Title> book,
             BookCatalogFilter filter, List<Predicate> parts) {
         if (filter.descriptionMinChars == null && filter.descriptionMaxChars == null) {
             return;
@@ -324,7 +324,7 @@ public class CatalogCriteria {
                 cb.lessThan(cb.length(cb.trim(field)), CatalogFilterService.PROPER_TEXT_MIN_CHARS));
     }
 
-    private Predicate statusPredicate(HibernateCriteriaBuilder cb, Root<Book> book, BookCatalogFilter filter) {
+    private Predicate statusPredicate(HibernateCriteriaBuilder cb, Root<Title> book, BookCatalogFilter filter) {
         EnumSet<BookStatusFilter> selected = EnumSet.noneOf(BookStatusFilter.class);
         if (filter.statuses != null) {
             selected.addAll(filter.statuses);
@@ -376,7 +376,7 @@ public class CatalogCriteria {
      * only when it is strictly before the cutoff. An unknown library code
      * adds no predicate.
      */
-    private void addLibraryCheckedOlder(HibernateCriteriaBuilder cb, Root<Book> book,
+    private void addLibraryCheckedOlder(HibernateCriteriaBuilder cb, Root<Title> book,
             BookCatalogFilter filter, List<Predicate> parts) {
         String field = lastCheckedField(filter.libraryCheckedOlder);
         if (field == null) {
@@ -397,7 +397,7 @@ public class CatalogCriteria {
      * Never searched, or last searched strictly before the cutoff.
      * Days of 0 or less leaves the filter off. Search and Prices leave the days at 0.
      */
-    private void addFreeTextSearchedOlder(HibernateCriteriaBuilder cb, Root<Book> book,
+    private void addFreeTextSearchedOlder(HibernateCriteriaBuilder cb, Root<Title> book,
             BookCatalogFilter filter, List<Predicate> parts) {
         if (filter.freeTextSearchedOlderDays <= 0) {
             return;
@@ -415,7 +415,7 @@ public class CatalogCriteria {
      * {@code Error:}. Not-held and not-ready results stay out. An unknown
      * library code adds no predicate.
      */
-    private void addLibraryLookupError(HibernateCriteriaBuilder cb, Root<Book> book,
+    private void addLibraryLookupError(HibernateCriteriaBuilder cb, Root<Title> book,
             BookCatalogFilter filter, List<Predicate> parts) {
         String field = lookupErrorField(filter.libraryLookupError);
         if (field == null) {
@@ -455,7 +455,7 @@ public class CatalogCriteria {
         };
     }
 
-    private Predicate mostRecent(HibernateCriteriaBuilder cb, Root<Book> book, BookCatalogFilter filter) {
+    private Predicate mostRecent(HibernateCriteriaBuilder cb, Root<Title> book, BookCatalogFilter filter) {
         List<Predicate> arms = new ArrayList<>();
         if (filter.mostRecentCutoff != null) {
             arms.add(cb.greaterThanOrEqualTo(book.get("dateAddedToLibrary"), filter.mostRecentCutoff));
@@ -476,7 +476,7 @@ public class CatalogCriteria {
                 cb.between(cb.substring(loc, 3, 1), "A", "Z"));
     }
 
-    private void addReadingDifficulty(HibernateCriteriaBuilder cb, Root<Book> book, BookCatalogFilter filter,
+    private void addReadingDifficulty(HibernateCriteriaBuilder cb, Root<Title> book, BookCatalogFilter filter,
             List<Predicate> parts) {
         List<ReadingDifficulty> values = filter.readingDifficulties == null ? List.of() : filter.readingDifficulties;
         if (values.isEmpty()) {
@@ -495,7 +495,7 @@ public class CatalogCriteria {
     }
 
     /** Books and Prices list filters. Omitted entirely when the flag is off. */
-    private Predicate listExtras(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Book> book,
+    private Predicate listExtras(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Title> book,
             BookCatalogFilter filter) {
         List<Predicate> parts = new ArrayList<>();
         if (filter.bindings != null && !filter.bindings.isEmpty()) {
@@ -541,7 +541,7 @@ public class CatalogCriteria {
      * Both on keeps books with no saved price or whose newest saved price is
      * older than the cutoff (a null looked-up time counts as the epoch).
      */
-    private Predicate priceAge(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Book> book,
+    private Predicate priceAge(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Title> book,
             BookCatalogFilter filter) {
         if (!filter.noPrices && !filter.priceOlder) {
             return cb.conjunction();
@@ -559,7 +559,7 @@ public class CatalogCriteria {
                 cb.lessThan(newestSavedLookup(cb, query, book), priceCutoff(filter)));
     }
 
-    private Subquery<Integer> savedPrices(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Book> book) {
+    private Subquery<Integer> savedPrices(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Title> book) {
         Subquery<Integer> prices = query.subquery(Integer.class);
         Root<BookPrice> price = prices.from(BookPrice.class);
         prices.select(cb.literal(1));
@@ -568,7 +568,7 @@ public class CatalogCriteria {
     }
 
     private Expression<LocalDateTime> newestSavedLookup(HibernateCriteriaBuilder cb, AbstractQuery<?> query,
-            Root<Book> book) {
+            Root<Title> book) {
         Subquery<LocalDateTime> newest = query.subquery(LocalDateTime.class);
         Root<BookPrice> price = newest.from(BookPrice.class);
         Expression<LocalDateTime> lookedUpAt = price.get("lookedUpAt");
@@ -577,7 +577,7 @@ public class CatalogCriteria {
         return cb.coalesce(newest, EPOCH);
     }
 
-    private Predicate savedPrice(HibernateCriteriaBuilder cb, Root<BookPrice> price, Root<Book> book) {
+    private Predicate savedPrice(HibernateCriteriaBuilder cb, Root<BookPrice> price, Root<Title> book) {
         Path<String> error = price.get("lookupError");
         return cb.and(
                 cb.equal(price.get("book"), book),
@@ -585,7 +585,7 @@ public class CatalogCriteria {
                 cb.or(cb.isNull(error), cb.equal(cb.trim(error), "")));
     }
 
-    private Subquery<Integer> lookupErrors(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Book> book) {
+    private Subquery<Integer> lookupErrors(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Title> book) {
         Subquery<Integer> prices = query.subquery(Integer.class);
         Root<BookPrice> price = prices.from(BookPrice.class);
         Path<String> error = price.get("lookupError");
@@ -599,22 +599,22 @@ public class CatalogCriteria {
         return prices;
     }
 
-    private void addLabels(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Book> book,
+    private void addLabels(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Title> book,
             BookCatalogFilter filter, List<Predicate> parts) {
         if (filter.labels == null || filter.labels.isEmpty()) {
             return;
         }
         Subquery<Long> counted = query.subquery(Long.class);
-        Root<Book> labeled = counted.from(Book.class);
-        Join<Book, String> tag = labeled.join("tagsList");
+        Root<Title> labeled = counted.from(Title.class);
+        Join<Title, String> tag = labeled.join("tagsList");
         counted.select(cb.count(tag));
         counted.where(cb.equal(labeled, book), tag.in(filter.labels));
         parts.add(cb.equal(counted, (long) filter.labels.size()));
     }
 
-    private Subquery<Integer> tagsExist(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Book> book) {
+    private Subquery<Integer> tagsExist(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Title> book) {
         Subquery<Integer> tags = query.subquery(Integer.class);
-        Root<Book> tagged = tags.from(Book.class);
+        Root<Title> tagged = tags.from(Title.class);
         tagged.join("tagsList");
         tags.select(cb.literal(1));
         tags.where(cb.equal(tagged, book));
@@ -719,7 +719,7 @@ public class CatalogCriteria {
     private Subquery<Integer> authorBooksWithAnyFlag(HibernateCriteriaBuilder cb, AbstractQuery<?> query,
             Root<Author> author, List<String> trueFlags) {
         Subquery<Integer> books = query.subquery(Integer.class);
-        Root<Book> book = books.from(Book.class);
+        Root<Title> book = books.from(Title.class);
         books.select(cb.literal(1));
         List<Predicate> arms = new ArrayList<>();
         for (String flag : trueFlags) {
@@ -732,7 +732,7 @@ public class CatalogCriteria {
     private Subquery<Integer> authorBooks(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Author> author,
             String trueFlag) {
         Subquery<Integer> books = query.subquery(Integer.class);
-        Root<Book> book = books.from(Book.class);
+        Root<Title> book = books.from(Title.class);
         books.select(cb.literal(1));
         if (trueFlag == null) {
             books.where(cb.equal(book.get("author"), author));
@@ -759,7 +759,7 @@ public class CatalogCriteria {
         return and(cb, parts);
     }
 
-    private void addBookText(HibernateCriteriaBuilder cb, Root<Book> book, Join<Book, Author> author,
+    private void addBookText(HibernateCriteriaBuilder cb, Root<Title> book, Join<Title, Author> author,
             BookCatalogFilter filter, boolean matchAuthorName, List<Predicate> parts) {
         String text = text(filter == null ? null : filter.query);
         if (text.isEmpty()) {
@@ -768,7 +768,7 @@ public class CatalogCriteria {
         parts.add(bookText(cb, book, author, text, matchAuthorName));
     }
 
-    private Predicate bookText(HibernateCriteriaBuilder cb, Root<Book> book, Join<Book, Author> author, String text,
+    private Predicate bookText(HibernateCriteriaBuilder cb, Root<Title> book, Join<Title, Author> author, String text,
             boolean matchAuthorName) {
         List<Predicate> parts = new ArrayList<>();
         parts.add(contains(cb, book.get("title"), text));
@@ -820,7 +820,7 @@ public class CatalogCriteria {
      * Selected formats OR. Without chips AND, and a null flag matches Without
      * the same way false does.
      */
-    private void addLibraryHoldings(HibernateCriteriaBuilder cb, Root<Book> book, List<Predicate> parts,
+    private void addLibraryHoldings(HibernateCriteriaBuilder cb, Root<Title> book, List<Predicate> parts,
             boolean audio, boolean paper, boolean ebook,
             boolean withoutAudio, boolean withoutPaper, boolean withoutEbook,
             String audioAttr, String paperAttr, String ebookAttr) {

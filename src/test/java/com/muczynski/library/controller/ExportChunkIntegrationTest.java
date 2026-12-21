@@ -68,7 +68,7 @@ class ExportChunkIntegrationTest {
         author = authorRepository.save(author);
 
         for (int i = 1; i <= 5; i++) {
-            Book book = new Book();
+            Title book = new Title();
             book.setTitle("Chunk Book " + i);
             book.setPublicationYear(2000 + i);
             book.setPlotEssay("LOB summary " + i);

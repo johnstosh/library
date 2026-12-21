@@ -100,7 +100,7 @@ export function PriceLookupResultsModal({
                     )}
                   </td>
                   <td className="px-4 py-3 truncate">
-                    <EntityLink to={`/books/${result.bookId}`}>{result.bookTitle ?? `Title ${result.bookId}`}</EntityLink>
+                    <EntityLink to={`/titles/${result.bookId}`}>{result.bookTitle ?? `Title ${result.bookId}`}</EntityLink>
                     {result.errorMessage && !result.success && (
                       <p className="text-xs text-gray-500 truncate">{result.errorMessage}</p>
                     )}

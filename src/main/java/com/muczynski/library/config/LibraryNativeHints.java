@@ -18,7 +18,7 @@ public class LibraryNativeHints implements RuntimeHintsRegistrar {
     public void registerHints(RuntimeHints hints, ClassLoader classLoader) {
 
         // JPA entities — Spring AOT usually detects these but being explicit is safer
-        for (Class<?> cls : new Class<?>[]{ Book.class, Author.class, Loan.class,
+        for (Class<?> cls : new Class<?>[]{ Title.class, Author.class, Loan.class,
                 User.class, Photo.class, Library.class, Applied.class,
                 GlobalSettings.class, Authority.class, PhotoUploadSession.class,
                 RandomBook.class, RandomAuthor.class, RandomLoan.class,

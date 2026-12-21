@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatusFilter;
 import com.muczynski.library.domain.ReadingDifficulty;
 import com.muczynski.library.dto.AuthorDto;
@@ -269,7 +269,7 @@ public class SearchService {
             filter.mostRecentTempTitleIds = tempIds == null ? List.of() : tempIds;
         }
 
-        Page<Book> bookPage = catalogCriteria.searchBooks(filter, bookPageable);
+        Page<Title> bookPage = catalogCriteria.searchBooks(filter, bookPageable);
 
         // Optional chips and labels switch authors to "authors of matching books".
         // Default withdrawn/requested hide always applies to the book WHERE, including

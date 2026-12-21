@@ -5,7 +5,7 @@ package com.muczynski.library.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookLabels;
 import com.muczynski.library.domain.CatalogMaintenanceAction;
 import com.muczynski.library.dto.GenreChangeLineDto;
@@ -85,7 +85,7 @@ public class MaintenanceService {
         for (int i = 0; i < plan.books.size(); i += batchSize) {
             int end = Math.min(i + batchSize, plan.books.size());
             for (BookChange change : plan.books.subList(i, end)) {
-                Book book = bookRepository.findById(change.bookId).orElse(null);
+                Title book = bookRepository.findById(change.bookId).orElse(null);
                 if (book == null) {
                     continue;
                 }
@@ -152,7 +152,7 @@ public class MaintenanceService {
             if (change == null || change.getBookId() == null) {
                 continue;
             }
-            Book book = bookRepository.findById(change.getBookId()).orElse(null);
+            Title book = bookRepository.findById(change.getBookId()).orElse(null);
             if (book == null || !sameTags(book.getTagsList(), change.getAfter())) {
                 skipped++;
                 continue;

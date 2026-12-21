@@ -12,11 +12,11 @@ export function BookEditPage() {
   const { data: book, isLoading } = useBook(bookId)
 
   const handleSuccess = () => {
-    navigate(`/books/${bookId}`)
+    navigate(`/titles/${bookId}`)
   }
 
   const handleCancel = () => {
-    navigate(`/books/${bookId}`)
+    navigate(`/titles/${bookId}`)
   }
 
   if (isLoading) {
@@ -28,7 +28,7 @@ export function BookEditPage() {
       <EntityNotFound
         title="Title Not Found"
         entityLabel="title"
-        onBack={() => navigate('/books')}
+        onBack={() => navigate('/titles')}
         backLabel="Return to Titles"
       />
     )

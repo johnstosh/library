@@ -5,7 +5,7 @@ package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
 import com.muczynski.library.domain.AuthorNames;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.dto.BookLocStatusDto;
 import com.muczynski.library.dto.LocLookupResultDto;
 import com.muczynski.library.exception.GrokCreditsExhaustedException;
@@ -49,7 +49,7 @@ public class LocBulkLookupService {
      * Get all books with their current LOC status, sorted by date added (most recent first)
      */
     public List<BookLocStatusDto> getAllBooksWithLocStatus() {
-        List<Book> books = bookRepository.findAll();
+        List<Title> books = bookRepository.findAll();
         return books.stream()
                 .map(this::mapToBookLocStatusDto)
                 .sorted(createDateAddedComparator())
@@ -60,7 +60,7 @@ public class LocBulkLookupService {
      * Get books that don't have LOC numbers, sorted by date added (most recent first)
      */
     public List<BookLocStatusDto> getBooksWithMissingLoc() {
-        List<Book> books = bookRepository.findAll();
+        List<Title> books = bookRepository.findAll();
         return books.stream()
                 .filter(book -> book.getLocNumber() == null || book.getLocNumber().trim().isEmpty())
                 .map(this::mapToBookLocStatusDto)
@@ -82,7 +82,7 @@ public class LocBulkLookupService {
         LocalDateTime startOfDay = mostRecentDate.atStartOfDay();
         LocalDateTime endOfDay = mostRecentDate.plusDays(1).atStartOfDay();
 
-        List<Book> books = bookRepository.findByDateAddedToLibraryBetweenOrderByDateAddedDesc(startOfDay, endOfDay);
+        List<Title> books = bookRepository.findByDateAddedToLibraryBetweenOrderByDateAddedDesc(startOfDay, endOfDay);
         return books.stream()
                 .map(this::mapToBookLocStatusDto)
                 .collect(Collectors.toList());
@@ -92,7 +92,7 @@ public class LocBulkLookupService {
      * Lookup and update LOC number for a single book
      */
     public LocLookupResultDto lookupAndUpdateBook(Long bookId) {
-        Book book = bookRepository.findById(bookId)
+        Title book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new LibraryException("Title not found: " + bookId));
 
         return performLocLookup(book);
@@ -125,13 +125,13 @@ public class LocBulkLookupService {
      * Lookup and update all books that are missing LOC numbers
      */
     public List<LocLookupResultDto> lookupAllMissingLoc() {
-        List<Book> booksWithMissingLoc = bookRepository.findAll().stream()
+        List<Title> booksWithMissingLoc = bookRepository.findAll().stream()
                 .filter(book -> book.getLocNumber() == null || book.getLocNumber().trim().isEmpty())
                 .collect(Collectors.toList());
 
         List<LocLookupResultDto> results = new ArrayList<>();
 
-        for (Book book : booksWithMissingLoc) {
+        for (Title book : booksWithMissingLoc) {
             try {
                 LocLookupResultDto result = performLocLookup(book);
                 results.add(result);
@@ -157,7 +157,7 @@ public class LocBulkLookupService {
      * 4. Truncated title at colon only (final fallback)
      * Skips temporary titles (those starting with date pattern).
      */
-    private LocLookupResultDto performLocLookup(Book book) {
+    private LocLookupResultDto performLocLookup(Title book) {
         // Skip temporary titles (those starting with date pattern like 2025-01-15_...)
         if (BooksFromFeedService.isTemporaryTitle(book.getTitle())) {
             log.info("Skipping LOC lookup for temporary title: {}", book.getTitle());
@@ -354,7 +354,7 @@ public class LocBulkLookupService {
      * Returns a successful result if AI provides a suggestion, a failed result with the
      * out-of-credits message if Grok has no credits, or null if AI otherwise fails.
      */
-    private LocLookupResultDto attemptAiSuggest(Book book) {
+    private LocLookupResultDto attemptAiSuggest(Title book) {
         try {
             String authorName = null;
             if (book.getAuthor() != null) {
@@ -400,7 +400,7 @@ public class LocBulkLookupService {
     /**
      * Map Book entity to BookLocStatusDto
      */
-    private BookLocStatusDto mapToBookLocStatusDto(Book book) {
+    private BookLocStatusDto mapToBookLocStatusDto(Title book) {
         String dateAddedStr = null;
         if (book.getDateAddedToLibrary() != null) {
             dateAddedStr = book.getDateAddedToLibrary().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));

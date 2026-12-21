@@ -6,7 +6,7 @@ package com.muczynski.library.service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.BookPrice;
 import com.muczynski.library.domain.BookStatus;
@@ -74,21 +74,21 @@ class CatalogFilterServiceIntegrationTest {
         String token = "Filter" + UUID.randomUUID().toString().replace("-", "");
         Author author = authorRepository.save(authorNamed("Author " + token));
 
-        Book shortPlot = bookRepository.save(book(token + " short", author, "short", proper()));
-        Book bothProper = bookRepository.save(book(token + " proper", author, proper(), proper()));
-        Book leadingSpace = bookRepository.save(book(
+        Title shortPlot = bookRepository.save(book(token + " short", author, "short", proper()));
+        Title bothProper = bookRepository.save(book(token + " proper", author, proper(), proper()));
+        Title leadingSpace = bookRepository.save(book(
                 token + " leading",
                 author,
                 " " + "x".repeat(CatalogFilterService.PROPER_TEXT_MIN_CHARS - 1),
                 proper()));
-        Book padded = bookRepository.save(book(
+        Title padded = bookRepository.save(book(
                 token + " padded",
                 author,
                 "  " + proper() + "  ",
                 "  " + proper() + "  "));
-        Book priced = bookRepository.save(book(token + " priced", author, null, null));
-        Book unmatched = bookRepository.save(book(token + " missing", author, null, null));
-        Book errored = bookRepository.save(book(token + " errored", author, null, null));
+        Title priced = bookRepository.save(book(token + " priced", author, null, null));
+        Title unmatched = bookRepository.save(book(token + " missing", author, null, null));
+        Title errored = bookRepository.save(book(token + " errored", author, null, null));
         savePrice(priced, new BigDecimal("4.86"), null);
         savePrice(unmatched, null, "No matching listing");
         savePrice(errored, null, "AbeBooks rate limited");
@@ -136,10 +136,10 @@ class CatalogFilterServiceIntegrationTest {
         errors.lookupErrors = true;
         assertEquals(List.of(errored.getId()), ids(catalogFilterService.bookSummaries(errors, null, true)));
 
-        Book lowerTitle = bookRepository.save(book("the history of " + token, author, null, null));
-        Book chicagoTitle = bookRepository.save(book("Already " + token, author, null, null));
+        Title lowerTitle = bookRepository.save(book("the history of " + token, author, null, null));
+        Title chicagoTitle = bookRepository.save(book("Already " + token, author, null, null));
         Author inverted = authorRepository.save(authorNamed("Simpson, " + token));
-        Book invertedBook = bookRepository.save(book("Canonical " + token, inverted, null, null));
+        Title invertedBook = bookRepository.save(book("Canonical " + token, inverted, null, null));
 
         CatalogFilterService.BookCatalogFilter titles = query(token);
         titles.titleNotChicago = true;
@@ -159,18 +159,18 @@ class CatalogFilterServiceIntegrationTest {
         String token = "DescLen" + UUID.randomUUID().toString().replace("-", "");
         Author author = authorRepository.save(authorNamed("Author " + token));
 
-        Book exactMin = bookRepository.save(book(token + " min", author, proper(), "x".repeat(10)));
-        Book belowMin = bookRepository.save(book(token + " below", author, proper(), "x".repeat(9)));
-        Book exactMax = bookRepository.save(book(token + " max", author, "x".repeat(5), "x".repeat(20)));
-        Book aboveMax = bookRepository.save(book(token + " above", author, "x".repeat(5), "x".repeat(21)));
-        Book empty = bookRepository.save(book(token + " empty", author, proper(), null));
-        Book spaces = bookRepository.save(book(token + " spaces", author, proper(), " \t\n\r "));
-        Book padded = bookRepository.save(book(token + " padded", author, "x".repeat(3), "  " + "x".repeat(10) + "\n"));
-        Book review = book(token + " review", author, "x".repeat(12), "x".repeat(1500));
+        Title exactMin = bookRepository.save(book(token + " min", author, proper(), "x".repeat(10)));
+        Title belowMin = bookRepository.save(book(token + " below", author, proper(), "x".repeat(9)));
+        Title exactMax = bookRepository.save(book(token + " max", author, "x".repeat(5), "x".repeat(20)));
+        Title aboveMax = bookRepository.save(book(token + " above", author, "x".repeat(5), "x".repeat(21)));
+        Title empty = bookRepository.save(book(token + " empty", author, proper(), null));
+        Title spaces = bookRepository.save(book(token + " spaces", author, proper(), " \t\n\r "));
+        Title padded = bookRepository.save(book(token + " padded", author, "x".repeat(3), "  " + "x".repeat(10) + "\n"));
+        Title review = book(token + " review", author, "x".repeat(12), "x".repeat(1500));
         review.setFreeTextUrl("https://example.com/" + token);
         review = bookRepository.save(review);
-        Book bothLong = bookRepository.save(book(token + " both", author, proper(), "x".repeat(1500)));
-        Book blurbWithUrl = book(token + " blurb", author, proper(), "x".repeat(10));
+        Title bothLong = bookRepository.save(book(token + " both", author, proper(), "x".repeat(1500)));
+        Title blurbWithUrl = book(token + " blurb", author, proper(), "x".repeat(10));
         blurbWithUrl.setFreeTextUrl("https://example.com/blurb-" + token);
         blurbWithUrl = bookRepository.save(blurbWithUrl);
         bookRepository.flush();
@@ -269,25 +269,25 @@ class CatalogFilterServiceIntegrationTest {
         LocalDateTime old = LocalDateTime.now(ZoneOffset.UTC).minusDays(120);
         LocalDateTime fresh = LocalDateTime.now(ZoneOffset.UTC).minusDays(2);
 
-        Book staleHeld = book(token + " held", author, null, null);
+        Title staleHeld = book(token + " held", author, null, null);
         staleHeld.setMsuLastChecked(old);
         staleHeld.setMsuPaperAvailable(true);
         staleHeld = bookRepository.save(staleHeld);
 
-        Book staleNotHeld = book(token + " not held", author, null, null);
+        Title staleNotHeld = book(token + " not held", author, null, null);
         staleNotHeld.setMsuLastChecked(old);
         staleNotHeld.setMsuPaperAvailable(false);
         staleNotHeld.setMsuLookupError("Not held by Michigan State University");
         staleNotHeld = bookRepository.save(staleNotHeld);
 
-        Book freshHeld = book(token + " fresh", author, null, null);
+        Title freshHeld = book(token + " fresh", author, null, null);
         freshHeld.setMsuLastChecked(fresh);
         freshHeld.setMsuPaperAvailable(true);
         freshHeld = bookRepository.save(freshHeld);
 
-        Book never = bookRepository.save(book(token + " never", author, null, null));
+        Title never = bookRepository.save(book(token + " never", author, null, null));
 
-        Book otherLibrary = book(token + " ydl", author, null, null);
+        Title otherLibrary = book(token + " ydl", author, null, null);
         otherLibrary.setYdlLastChecked(old);
         otherLibrary.setYdlPaperAvailable(true);
         otherLibrary = bookRepository.save(otherLibrary);
@@ -318,13 +318,13 @@ class CatalogFilterServiceIntegrationTest {
         LocalDateTime old = LocalDateTime.now(ZoneOffset.UTC).minusDays(120);
         LocalDateTime fresh = LocalDateTime.now(ZoneOffset.UTC).minusDays(2);
 
-        Book never = bookRepository.save(book(token + " never", author, null, null));
+        Title never = bookRepository.save(book(token + " never", author, null, null));
 
-        Book stale = book(token + " stale", author, null, null);
+        Title stale = book(token + " stale", author, null, null);
         stale.setFreeTextLastSearched(old);
         stale = bookRepository.save(stale);
 
-        Book recent = book(token + " recent", author, null, null);
+        Title recent = book(token + " recent", author, null, null);
         recent.setFreeTextLastSearched(fresh);
         recent = bookRepository.save(recent);
 
@@ -349,34 +349,34 @@ class CatalogFilterServiceIntegrationTest {
         LocalDateTime old = LocalDateTime.now(ZoneOffset.UTC).minusDays(120);
         LocalDateTime fresh = LocalDateTime.now(ZoneOffset.UTC).minusDays(2);
 
-        Book failed = book(token + " failed", author, null, null);
+        Title failed = book(token + " failed", author, null, null);
         failed.setMsuLastChecked(fresh);
         failed.setMsuLookupError("Error: HTTP 429 Too Many Requests");
         failed = bookRepository.save(failed);
 
-        Book staleFailed = book(token + " stale failed", author, null, null);
+        Title staleFailed = book(token + " stale failed", author, null, null);
         staleFailed.setMsuLastChecked(old);
         staleFailed.setMsuLookupError("Error: connection timed out");
         staleFailed = bookRepository.save(staleFailed);
 
-        Book notHeld = book(token + " not held", author, null, null);
+        Title notHeld = book(token + " not held", author, null, null);
         notHeld.setMsuLastChecked(old);
         notHeld.setMsuLookupError("Not held by Michigan State University");
         notHeld = bookRepository.save(notHeld);
 
-        Book notReady = book(token + " not ready", author, null, null);
+        Title notReady = book(token + " not ready", author, null, null);
         notReady.setMsuLastChecked(old);
         notReady.setMsuLookupError("Not Ready - Temporary title");
         notReady = bookRepository.save(notReady);
 
-        Book blank = book(token + " blank", author, null, null);
+        Title blank = book(token + " blank", author, null, null);
         blank.setMsuLastChecked(old);
         blank.setMsuLookupError("   ");
         blank = bookRepository.save(blank);
 
-        Book never = bookRepository.save(book(token + " never", author, null, null));
+        Title never = bookRepository.save(book(token + " never", author, null, null));
 
-        Book otherLibrary = book(token + " ydl", author, null, null);
+        Title otherLibrary = book(token + " ydl", author, null, null);
         otherLibrary.setYdlLastChecked(old);
         otherLibrary.setYdlLookupError("Error: HTTP 500 Internal Server Error");
         otherLibrary = bookRepository.save(otherLibrary);
@@ -421,9 +421,9 @@ class CatalogFilterServiceIntegrationTest {
         authorRepository.save(recent);
         authorRepository.save(older);
 
-        Book recentBook = book(token + " recent book", recent, null, null);
+        Title recentBook = book(token + " recent book", recent, null, null);
         recentBook.setDateAddedToLibrary(LocalDateTime.of(2026, 9, 30, 15, 0));
-        Book olderBook = book(token + " older book", older, null, null);
+        Title olderBook = book(token + " older book", older, null, null);
         olderBook.setDateAddedToLibrary(LocalDateTime.of(2020, 1, 1, 0, 0));
         bookRepository.save(recentBook);
         bookRepository.save(olderBook);
@@ -492,16 +492,16 @@ class CatalogFilterServiceIntegrationTest {
         String token = "Music" + UUID.randomUUID().toString().replace("-", "");
         Author author = authorRepository.save(authorNamed("Author " + token));
 
-        Book hymn = book(token + " Adoro", author, "plot", "desc");
+        Title hymn = book(token + " Adoro", author, "plot", "desc");
         hymn.setItemType(ItemType.MUSIC);
         hymn.setAdditionalAuthors(List.of("Thomas Aquinas"));
         hymn.setFeastDay(List.of("Corpus " + token));
         hymn.setSatb(List.of("Soprano", "Alto"));
         hymn = bookRepository.saveAndFlush(hymn);
 
-        Book novel = bookRepository.saveAndFlush(book(token + " Novel", author, "plot", "desc"));
+        Title novel = bookRepository.saveAndFlush(book(token + " Novel", author, "plot", "desc"));
 
-        Book reloaded = bookRepository.findById(hymn.getId()).orElseThrow();
+        Title reloaded = bookRepository.findById(hymn.getId()).orElseThrow();
         assertEquals(ItemType.MUSIC, reloaded.getItemType());
         assertEquals(List.of("Corpus " + token), reloaded.getFeastDay());
         assertEquals(ItemType.LITERATURE, bookRepository.findById(novel.getId()).orElseThrow().getItemType());
@@ -538,8 +538,8 @@ class CatalogFilterServiceIntegrationTest {
         return author;
     }
 
-    private static Book book(String title, Author author, String plot, String description) {
-        Book book = new Book();
+    private static Title book(String title, Author author, String plot, String description) {
+        Title book = new Title();
         book.setTitle(title);
         book.setAuthor(author);
         book.setStatus(BookStatus.ACTIVE);
@@ -549,7 +549,7 @@ class CatalogFilterServiceIntegrationTest {
         return book;
     }
 
-    private void savePrice(Book book, BigDecimal dollars, String lookupError) {
+    private void savePrice(Title book, BigDecimal dollars, String lookupError) {
         BookPrice price = new BookPrice();
         price.setBook(book);
         price.setCover(BookCoverType.HARDCOVER);

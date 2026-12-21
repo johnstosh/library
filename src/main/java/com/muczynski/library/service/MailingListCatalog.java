@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.service;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.repository.BookRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,15 +27,15 @@ public class MailingListCatalog {
         this.bookRepository = bookRepository;
     }
 
-    public List<Book> feastBooks() {
+    public List<Title> feastBooks() {
         return snapshots(bookRepository.findBooksWithFeastDay(), false);
     }
 
-    public List<Book> addedBetween(LocalDateTime startUtcInclusive, LocalDateTime endUtcExclusive) {
+    public List<Title> addedBetween(LocalDateTime startUtcInclusive, LocalDateTime endUtcExclusive) {
         return snapshots(bookRepository.findAddedToLibraryBetween(startUtcInclusive, endUtcExclusive), false);
     }
 
-    public List<Book> tagged(Collection<String> tags) {
+    public List<Title> tagged(Collection<String> tags) {
         if (tags == null || tags.isEmpty()) {
             return List.of();
         }
@@ -46,12 +46,12 @@ public class MailingListCatalog {
         return snapshots(bookRepository.findAllById(ids), true);
     }
 
-    private static List<Book> snapshots(List<Book> books, boolean withTags) {
+    private static List<Title> snapshots(List<Title> books, boolean withTags) {
         if (books == null || books.isEmpty()) {
             return List.of();
         }
-        List<Book> copies = new ArrayList<>(books.size());
-        for (Book book : books) {
+        List<Title> copies = new ArrayList<>(books.size());
+        for (Title book : books) {
             if (book == null) {
                 continue;
             }
@@ -60,8 +60,8 @@ public class MailingListCatalog {
         return copies;
     }
 
-    private static Book snapshot(Book book, boolean withTags) {
-        Book copy = new Book();
+    private static Title snapshot(Title book, boolean withTags) {
+        Title copy = new Title();
         copy.setId(book.getId());
         copy.setTitle(book.getTitle());
         copy.setRelatedFeastDay(book.getRelatedFeastDay());

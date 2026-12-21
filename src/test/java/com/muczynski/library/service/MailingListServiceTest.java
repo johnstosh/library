@@ -6,7 +6,7 @@ package com.muczynski.library.service;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.EmailMethod;
 import com.muczynski.library.domain.GlobalSettings;
 import com.muczynski.library.domain.MailingFrequency;
@@ -116,7 +116,7 @@ class MailingListServiceTest {
         ZonedDateTime now = ZonedDateTime.of(2026, 11, 25, 10, 0, 0, 0, MailingListWindows.ZONE);
         InstantWindow window = MailingListWindows.catalogAdded(
                 MailingFrequency.DAILY, SendOrigin.SIGNUP, now.toLocalDate());
-        Book book = new Book();
+        Title book = new Title();
         book.setId(9L);
         book.setTitle("Tom & Jerry");
         book.setDateAddedToLibrary(window.startUtcInclusive());
@@ -140,7 +140,7 @@ class MailingListServiceTest {
         assertTrue(catalogHtml.contains("Frequency: daily."));
         assertTrue(catalogHtml.contains("unsubscribe and sign up again"));
         assertTrue(catalogHtml.contains("Tom &amp; Jerry"));
-        assertTrue(catalogHtml.contains("href=\"https://library.example/books/9\""));
+        assertTrue(catalogHtml.contains("href=\"https://library.example/titles/9\""));
         assertTrue(catalogHtml.contains("God bless,"));
         assertTrue(catalogHtml.contains("-Saint Martin de Porres"));
         int firstUnsub = catalogHtml.indexOf(">Unsubscribe</a>");
@@ -186,7 +186,7 @@ class MailingListServiceTest {
         assertEquals(1, sender.sent.size());
         assertEquals("WEEKLY:2026-11-29", rows.get(0).getLastOccurrenceKey());
 
-        Book book = new Book();
+        Title book = new Title();
         book.setId(4L);
         book.setTitle("The Boxcar Children");
         book.setTagsList(List.of("childrens", "fiction"));

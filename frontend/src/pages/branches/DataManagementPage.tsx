@@ -157,7 +157,7 @@ function DuplicateBookCell({
   return (
     <td className="px-4 py-3 align-top break-words">
       <Link
-        to={`/books/${bookId}`}
+        to={`/titles/${bookId}`}
         className="text-indigo-700 hover:underline font-medium"
         data-test={`dup-book-${side}-link-${bookId}`}
       >

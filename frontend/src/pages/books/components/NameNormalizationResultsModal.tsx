@@ -73,7 +73,7 @@ export function NameNormalizationResultsModal({
             const id = isAuthorResult(result) ? result.authorId : result.bookId
             const label = isAuthorResult(result) ? result.name : result.title
             const mergedInto = isAuthorResult(result) ? result.mergedIntoAuthorId : undefined
-            const href = isAuthorResult(result) ? `/authors/${mergedInto ?? id}` : `/books/${id}`
+            const href = isAuthorResult(result) ? `/authors/${mergedInto ?? id}` : `/titles/${id}`
             const fallback = isAuthorResult(result) ? `Author #${id}` : `Title #${id}`
             return (
             <div

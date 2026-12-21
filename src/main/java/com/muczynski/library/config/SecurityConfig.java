@@ -80,7 +80,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/sellers/**", "/api/listings/**").hasAuthority("LIBRARIAN")
                         .requestMatchers("/api/auth/**", "/login", "/search", "/oauth2/**", "/css/**", "/js/**", "/images/**", "/fonts/**", "/assets/**", "/vite.svg", "/", "/index.html", "/favicon.ico", "/apply-for-card.html", "/apply").permitAll()
                         // Serve the SPA for public catalog views (React still protects list/edit routes)
-                        .requestMatchers(HttpMethod.GET, "/books/**", "/authors/**", "/photos/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/titles/**", "/books/**", "/authors/**", "/photos/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.service;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.dto.BookLocStatusDto;
 import com.muczynski.library.exception.LibraryException;
 import com.muczynski.library.repository.BookRepository;
@@ -51,7 +51,7 @@ public class LabelsService {
         java.time.LocalDateTime endOfDay = mostRecentDate.plusDays(1).atStartOfDay();
 
         // Get books from most recent day - intentionally includes all books regardless of LOC status
-        List<Book> books = bookRepository.findByDateAddedToLibraryBetweenOrderByDateAddedDesc(startOfDay, endOfDay);
+        List<Title> books = bookRepository.findByDateAddedToLibraryBetweenOrderByDateAddedDesc(startOfDay, endOfDay);
 
         return books.stream()
                 .map(this::mapToBookLocStatusDto)
@@ -65,8 +65,8 @@ public class LabelsService {
      */
     public List<BookLocStatusDto> getAllBooksForLabels() {
         // Get all books - intentionally includes books without LOC numbers
-        List<Book> books = bookRepository.findAll().stream()
-                .sorted(Comparator.comparing(Book::getDateAddedToLibrary,
+        List<Title> books = bookRepository.findAll().stream()
+                .sorted(Comparator.comparing(Title::getDateAddedToLibrary,
                         Comparator.nullsLast(Comparator.reverseOrder())))
                 .collect(Collectors.toList());
 
@@ -83,14 +83,14 @@ public class LabelsService {
             throw new LibraryException("No titles selected for labels");
         }
 
-        List<Book> books = new java.util.ArrayList<>(bookRepository.findAllById(bookIds));
+        List<Title> books = new java.util.ArrayList<>(bookRepository.findAllById(bookIds));
 
         if (books.isEmpty()) {
             throw new LibraryException("No titles found for the given IDs");
         }
 
         // Sort by dateAddedToLibrary descending (most recent first)
-        books.sort(Comparator.comparing(Book::getDateAddedToLibrary,
+        books.sort(Comparator.comparing(Title::getDateAddedToLibrary,
                 Comparator.nullsLast(Comparator.reverseOrder())));
 
         log.info("Generating labels PDF for {} books", books.size());
@@ -101,7 +101,7 @@ public class LabelsService {
     /**
      * Map Book entity to BookLocStatusDto
      */
-    private BookLocStatusDto mapToBookLocStatusDto(Book book) {
+    private BookLocStatusDto mapToBookLocStatusDto(Title book) {
         return BookLocStatusDto.builder()
                 .id(book.getId())
                 .title(book.getTitle())

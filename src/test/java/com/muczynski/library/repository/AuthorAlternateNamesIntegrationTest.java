@@ -4,7 +4,7 @@
 package com.muczynski.library.repository;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.dto.AuthorNameMatchDto;
 import com.muczynski.library.service.AuthorNameMatchService;
@@ -55,7 +55,7 @@ class AuthorAlternateNamesIntegrationTest {
         plain.setName("Issue372 Plain Author");
         plain = authorRepository.saveAndFlush(plain);
 
-        Book book = new Book();
+        Title book = new Title();
         book.setTitle("Issue372 Confessions");
         book.setAuthor(author);
         book.setStatus(BookStatus.ACTIVE);

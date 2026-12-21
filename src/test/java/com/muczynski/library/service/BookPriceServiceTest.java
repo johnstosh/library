@@ -6,7 +6,7 @@ package com.muczynski.library.service;
 import com.muczynski.library.domain.AbeSeller;
 import com.muczynski.library.domain.AdditionalShippingSource;
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.BookListing;
 import com.muczynski.library.domain.BookPrice;
@@ -61,7 +61,7 @@ class BookPriceServiceTest {
 
     @Test
     void lookupAndUpdateBook_savesHardcoverAndSoftcover() {
-        Book book = book("Pride and Prejudice", "Jane Austen");
+        Title book = book("Pride and Prejudice", "Jane Austen");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(bookPriceRepository.findByBook_IdAndCover(eq(1L), any())).thenReturn(Optional.empty());
         when(bookPriceRepository.save(any(BookPrice.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -95,7 +95,7 @@ class BookPriceServiceTest {
 
     @Test
     void lookupAndUpdateBook_savesLibraryBindingWhenFound() {
-        Book book = book("Pride and Prejudice", "Jane Austen");
+        Title book = book("Pride and Prejudice", "Jane Austen");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(bookPriceRepository.findByBook_IdAndCover(eq(1L), any())).thenReturn(Optional.empty());
         when(bookPriceRepository.save(any(BookPrice.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -134,7 +134,7 @@ class BookPriceServiceTest {
 
     @Test
     void lookupAndUpdateBook_noListing_savesError() {
-        Book book = book("Unknown Book", "Nobody");
+        Title book = book("Unknown Book", "Nobody");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(bookPriceRepository.findByBook_IdAndCover(eq(1L), any())).thenReturn(Optional.empty());
         when(bookPriceRepository.save(any(BookPrice.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -152,7 +152,7 @@ class BookPriceServiceTest {
 
     @Test
     void lookupAndUpdateBook_noListing_savesSearchUrlOnErrorRow() {
-        Book book = book("Unknown Book", "Nobody");
+        Title book = book("Unknown Book", "Nobody");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(bookPriceRepository.findByBook_IdAndCover(eq(1L), any())).thenReturn(Optional.empty());
         when(bookPriceRepository.save(any(BookPrice.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -173,7 +173,7 @@ class BookPriceServiceTest {
 
     @Test
     void lookupAndUpdateBook_http500_savesStatusAndSearchUrl() {
-        Book book = book("Emma", "Jane Austen");
+        Title book = book("Emma", "Jane Austen");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(bookPriceRepository.findByBook_IdAndCover(eq(1L), any())).thenReturn(Optional.empty());
         when(bookPriceRepository.save(any(BookPrice.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -194,7 +194,7 @@ class BookPriceServiceTest {
 
     @Test
     void lookupAndUpdateBook_rateLimited_setsFlagWithoutRetryWhenRetriesZero() {
-        Book book = book("Emma", "Jane Austen");
+        Title book = book("Emma", "Jane Austen");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(bookPriceRepository.findByBook_IdAndCover(eq(1L), any())).thenReturn(Optional.empty());
         when(bookPriceRepository.save(any(BookPrice.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -211,7 +211,7 @@ class BookPriceServiceTest {
 
     @Test
     void lookupAndUpdateBook_rateLimited_retriesThenSucceeds() {
-        Book book = book("Emma", "Jane Austen");
+        Title book = book("Emma", "Jane Austen");
         BookPriceService retrying = new BookPriceService(
                 bookRepository, bookPriceRepository, abeBooksClient, 2, 0);
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
@@ -239,7 +239,7 @@ class BookPriceServiceTest {
 
     @Test
     void lookupAndUpdateBook_unknownBinding_savesUnknownCover() {
-        Book book = book("Pride and Prejudice", "Jane Austen");
+        Title book = book("Pride and Prejudice", "Jane Austen");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(bookPriceRepository.findByBook_IdAndCover(eq(1L), any())).thenReturn(Optional.empty());
         when(bookPriceRepository.save(any(BookPrice.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -269,7 +269,7 @@ class BookPriceServiceTest {
 
     @Test
     void lookupAndUpdateBook_typedHardcoverAndUnknownSoftcover_savesBoth() {
-        Book book = book("Pride and Prejudice", "Jane Austen");
+        Title book = book("Pride and Prejudice", "Jane Austen");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(bookPriceRepository.findByBook_IdAndCover(eq(1L), any())).thenReturn(Optional.empty());
         when(bookPriceRepository.save(any(BookPrice.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -316,7 +316,7 @@ class BookPriceServiceTest {
 
     @Test
     void lookupAndUpdateBook_skipsTemporaryTitle() {
-        Book book = book("2026-09-10 photo", "Author");
+        Title book = book("2026-09-10 photo", "Author");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(bookPriceRepository.findByBook_IdAndCover(eq(1L), any())).thenReturn(Optional.empty());
         when(bookPriceRepository.save(any(BookPrice.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -330,7 +330,7 @@ class BookPriceServiceTest {
 
     @Test
     void lookupAndUpdateBook_skipsExcerptTitle() {
-        Book book = book("Excerpt from Summa Theologica", "Thomas Aquinas");
+        Title book = book("Excerpt from Summa Theologica", "Thomas Aquinas");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(bookPriceRepository.findByBook_IdAndCover(eq(1L), any())).thenReturn(Optional.empty());
         when(bookPriceRepository.save(any(BookPrice.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -350,7 +350,7 @@ class BookPriceServiceTest {
 
     @Test
     void lookupAndUpdateBook_skipsExcerptsTitleWithLeadingSpace() {
-        Book book = book("  excerpts from the fathers  ", "Various");
+        Title book = book("  excerpts from the fathers  ", "Various");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(bookPriceRepository.findByBook_IdAndCover(eq(1L), any())).thenReturn(Optional.empty());
         when(bookPriceRepository.save(any(BookPrice.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -364,7 +364,7 @@ class BookPriceServiceTest {
 
     @Test
     void lookupAndUpdateBook_normalTitleStillCallsAbeBooks() {
-        Book book = book("Normal Title", "Jane Austen");
+        Title book = book("Normal Title", "Jane Austen");
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(bookPriceRepository.findByBook_IdAndCover(eq(1L), any())).thenReturn(Optional.empty());
         when(bookPriceRepository.save(any(BookPrice.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -396,7 +396,7 @@ class BookPriceServiceTest {
 
     @Test
     void lookupAndUpdateBook_storesSellerAndDoesNotOverwriteLibrarianRate() {
-        Book book = book("Pride and Prejudice", "Jane Austen");
+        Title book = book("Pride and Prejudice", "Jane Austen");
         AbeSeller existing = new AbeSeller();
         existing.setId(7L);
         existing.setVendorId(99L);
@@ -464,7 +464,7 @@ class BookPriceServiceTest {
 
     @Test
     void lookupAndUpdateBook_shipRatesRateLimitKeepsSavedPrice() {
-        Book book = book("Pride and Prejudice", "Jane Austen");
+        Title book = book("Pride and Prejudice", "Jane Austen");
         final AbeSeller[] stored = {null};
         AbeSellerRepository sellerRepository = org.mockito.Mockito.mock(AbeSellerRepository.class);
         BookListingRepository listingRepository = org.mockito.Mockito.mock(BookListingRepository.class);
@@ -506,8 +506,8 @@ class BookPriceServiceTest {
         assertNull(stored[0].getRatesLookedUpAt());
     }
 
-    private static Book book(String title, String authorName) {
-        Book book = new Book();
+    private static Title book(String title, String authorName) {
+        Title book = new Title();
         book.setId(1L);
         book.setTitle(title);
         Author author = new Author();

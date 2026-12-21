@@ -25,7 +25,7 @@ public class RandomLoan {
 
     public Loan create() {
         Loan loan = new Loan();
-        List<Book> books = bookRepository.findAll();
+        List<Title> books = bookRepository.findAll();
         List<User> users = userRepository.findAll();
 
         loan.setBook(books.get(RANDOM.nextInt(books.size())));

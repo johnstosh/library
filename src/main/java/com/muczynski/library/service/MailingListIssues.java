@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.MainCharacterSex;
 import com.muczynski.library.domain.BookLabels;
 import com.muczynski.library.email.HtmlText;
@@ -57,7 +57,7 @@ public final class MailingListIssues {
     }
 
     /** Every saint in the window, whether the main character is male, female, or blank. */
-    public static Issue saints(List<Book> books, DayWindow window, String baseUrl) {
+    public static Issue saints(List<Title> books, DayWindow window, String baseUrl) {
         return saints(books, window, baseUrl, null);
     }
 
@@ -65,10 +65,10 @@ public final class MailingListIssues {
      * Saints in the window. A null sex keeps every book. Male or female keeps
      * that sex and every book whose main character is blank.
      */
-    public static Issue saints(List<Book> books, DayWindow window, String baseUrl, MainCharacterSex sex) {
-        List<Book> matches = new ArrayList<>();
+    public static Issue saints(List<Title> books, DayWindow window, String baseUrl, MainCharacterSex sex) {
+        List<Title> matches = new ArrayList<>();
         if (books != null) {
-            for (Book book : books) {
+            for (Title book : books) {
                 if (!eligible(book) || !MailingListWindows.feastInWindow(book.getRelatedFeastDay(), window)) {
                     continue;
                 }
@@ -79,60 +79,60 @@ public final class MailingListIssues {
             }
         }
         matches.sort(Comparator
-                .comparing(Book::getRelatedFeastDay, Comparator.nullsLast(Comparator.naturalOrder()))
+                .comparing(Title::getRelatedFeastDay, Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparing(MailingListIssues::title, String.CASE_INSENSITIVE_ORDER)
-                .thenComparing(Book::getId, Comparator.nullsLast(Comparator.naturalOrder())));
+                .thenComparing(Title::getId, Comparator.nullsLast(Comparator.naturalOrder())));
         return render(matches, true, baseUrl);
     }
 
-    public static Issue catalog(List<Book> books, InstantWindow window, String baseUrl) {
-        List<Book> matches = new ArrayList<>();
+    public static Issue catalog(List<Title> books, InstantWindow window, String baseUrl) {
+        List<Title> matches = new ArrayList<>();
         if (books != null) {
-            for (Book book : books) {
+            for (Title book : books) {
                 if (eligible(book) && addedIn(book, window)) {
                     matches.add(book);
                 }
             }
         }
         matches.sort(Comparator
-                .comparing(Book::getDateAddedToLibrary, Comparator.nullsLast(Comparator.naturalOrder()))
+                .comparing(Title::getDateAddedToLibrary, Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparing(MailingListIssues::title, String.CASE_INSENSITIVE_ORDER)
-                .thenComparing(Book::getId, Comparator.nullsLast(Comparator.naturalOrder())));
+                .thenComparing(Title::getId, Comparator.nullsLast(Comparator.naturalOrder())));
         return render(matches, false, baseUrl);
     }
 
-    public static Issue oneRandom(List<Book> books, List<String> requiredTags, String baseUrl, Random random) {
-        List<Book> matches = tagged(books, requiredTags);
+    public static Issue oneRandom(List<Title> books, List<String> requiredTags, String baseUrl, Random random) {
+        List<Title> matches = tagged(books, requiredTags);
         if (matches.isEmpty()) {
             return Issue.none();
         }
         Random source = random == null ? new Random() : random;
-        Book picked = matches.get(source.nextInt(matches.size()));
+        Title picked = matches.get(source.nextInt(matches.size()));
         return render(List.of(picked), false, baseUrl);
     }
 
-    static List<Book> tagged(List<Book> books, List<String> requiredTags) {
-        List<Book> matches = new ArrayList<>();
+    static List<Title> tagged(List<Title> books, List<String> requiredTags) {
+        List<Title> matches = new ArrayList<>();
         if (books == null || requiredTags == null || requiredTags.isEmpty()) {
             return matches;
         }
-        for (Book book : books) {
+        for (Title book : books) {
             if (eligible(book) && hasAllTags(book, requiredTags)) {
                 matches.add(book);
             }
         }
-        matches.sort(Comparator.comparing(Book::getId, Comparator.nullsLast(Comparator.naturalOrder())));
+        matches.sort(Comparator.comparing(Title::getId, Comparator.nullsLast(Comparator.naturalOrder())));
         return matches;
     }
 
-    static boolean eligible(Book book) {
+    static boolean eligible(Title book) {
         return book != null
                 && book.getId() != null
                 && book.getTitle() != null
                 && !book.getTitle().isBlank();
     }
 
-    static boolean hasAllTags(Book book, List<String> requiredTags) {
+    static boolean hasAllTags(Title book, List<String> requiredTags) {
         Set<String> have = new HashSet<>();
         if (book.getTagsList() != null) {
             for (String tag : book.getTagsList()) {
@@ -150,7 +150,7 @@ public final class MailingListIssues {
         return true;
     }
 
-    private static boolean addedIn(Book book, InstantWindow window) {
+    private static boolean addedIn(Title book, InstantWindow window) {
         if (window == null) {
             return false;
         }
@@ -161,7 +161,7 @@ public final class MailingListIssues {
         return !added.isBefore(window.startUtcInclusive()) && added.isBefore(window.endUtcExclusive());
     }
 
-    private static Issue render(List<Book> books, boolean includeFeast, String baseUrl) {
+    private static Issue render(List<Title> books, boolean includeFeast, String baseUrl) {
         if (books.isEmpty()) {
             return Issue.none();
         }
@@ -176,7 +176,7 @@ public final class MailingListIssues {
      * taken from the title when the title names one, and otherwise the feast-day
      * explanation. Both blank leaves the cell blank.
      */
-    private static Issue renderSaintTable(List<Book> books, String baseUrl) {
+    private static Issue renderSaintTable(List<Title> books, String baseUrl) {
         String base = baseUrl == null ? "" : baseUrl;
         StringBuilder text = new StringBuilder("Title | Saint | Feast day");
         StringBuilder html = new StringBuilder();
@@ -186,9 +186,9 @@ public final class MailingListIssues {
         headerCell(html, "Saint");
         headerCell(html, "Feast day");
         html.append("</tr>");
-        for (Book book : books) {
+        for (Title book : books) {
             String title = book.getTitle().trim();
-            String url = base + "/books/" + book.getId();
+            String url = base + "/titles/" + book.getId();
             String saint = saintLabel(book);
             String date = book.getRelatedFeastDay() == null ? "" : feastDate(book.getRelatedFeastDay());
             text.append("\n\n").append(title).append(" | ").append(saint).append(" | ").append(date);
@@ -208,13 +208,13 @@ public final class MailingListIssues {
         return new Issue(text.toString(), html.toString(), books.size());
     }
 
-    private static Issue renderBlocks(List<Book> books, String baseUrl) {
+    private static Issue renderBlocks(List<Title> books, String baseUrl) {
         String base = baseUrl == null ? "" : baseUrl;
         StringBuilder text = new StringBuilder();
         StringBuilder html = new StringBuilder();
-        for (Book book : books) {
+        for (Title book : books) {
             String title = book.getTitle().trim();
-            String url = base + "/books/" + book.getId();
+            String url = base + "/titles/" + book.getId();
             if (text.length() > 0) {
                 text.append("\n\n");
             }
@@ -246,7 +246,7 @@ public final class MailingListIssues {
      * A title that only names the Guadalupe or Loreto shrine still uses that
      * title of Mary. Otherwise the feast-day explanation, as one line.
      */
-    private static String saintLabel(Book book) {
+    private static String saintLabel(Title book) {
         String named = saintFromTitle(book.getTitle());
         if (!named.isEmpty()) {
             return named;
@@ -307,7 +307,7 @@ public final class MailingListIssues {
     }
 
     /** The feast-day explanation, as one line. Blank when the librarian left it empty. */
-    private static String saintNote(Book book) {
+    private static String saintNote(Title book) {
         String explanation = book.getRelatedFeastDayExplanation();
         if (explanation == null || explanation.isBlank()) {
             return "";
@@ -315,7 +315,7 @@ public final class MailingListIssues {
         return explanation.trim().replaceAll("\\s+", " ");
     }
 
-    private static String authorName(Book book) {
+    private static String authorName(Title book) {
         Author author = book.getAuthor();
         if (author == null || author.getName() == null || author.getName().isBlank()) {
             return "";
@@ -328,7 +328,7 @@ public final class MailingListIssues {
         return month + " " + feast.getDayOfMonth();
     }
 
-    private static String title(Book book) {
+    private static String title(Title book) {
         return book.getTitle() == null ? "" : book.getTitle();
     }
 }

@@ -114,7 +114,7 @@ class DataIntegrityTest {
     void testFindOrCreateBook_createsNew() {
         Author author = authorService.findOrCreateAuthor("Test Author");
         Library branch = branchService.findOrCreateBranch("Test Branch", "Test System");
-        Book book = bookService.findOrCreateBook("New Book", author.getName(), branch);
+        Title book = bookService.findOrCreateBook("New Book", author.getName(), branch);
         assertNotNull(book.getId());
         assertEquals("New Book", book.getTitle());
     }
@@ -123,8 +123,8 @@ class DataIntegrityTest {
     void testFindOrCreateBook_returnsExisting() {
         Author author = authorService.findOrCreateAuthor("Test Author");
         Library branch = branchService.findOrCreateBranch("Test Branch", "Test System");
-        Book first = bookService.findOrCreateBook("Same Book", author.getName(), branch);
-        Book second = bookService.findOrCreateBook("Same Book", author.getName(), branch);
+        Title first = bookService.findOrCreateBook("Same Book", author.getName(), branch);
+        Title second = bookService.findOrCreateBook("Same Book", author.getName(), branch);
         assertEquals(first.getId(), second.getId());
     }
 
@@ -134,7 +134,7 @@ class DataIntegrityTest {
     void testFindOrCreateLoan_createsNew() {
         Author author = authorService.findOrCreateAuthor("Loan Author");
         Library branch = branchService.findOrCreateBranch("Loan Branch", "System");
-        Book book = bookService.findOrCreateBook("Loan Book", author.getName(), branch);
+        Title book = bookService.findOrCreateBook("Loan Book", author.getName(), branch);
 
         Authority authority = userService.findOrCreateAuthority("USER");
         User user = new User();
@@ -153,7 +153,7 @@ class DataIntegrityTest {
     void testFindOrCreateLoan_returnsExisting() {
         Author author = authorService.findOrCreateAuthor("Loan Author 2");
         Library branch = branchService.findOrCreateBranch("Loan Branch 2", "System");
-        Book book = bookService.findOrCreateBook("Loan Book 2", author.getName(), branch);
+        Title book = bookService.findOrCreateBook("Loan Book 2", author.getName(), branch);
 
         Authority authority = userService.findOrCreateAuthority("USER");
         User user = new User();

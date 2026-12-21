@@ -41,7 +41,7 @@ class RandomBookTest {
         author.setName("Test Author");
         authorRepository.save(author);
 
-        Book book = randomBook.create(author);
+        Title book = randomBook.create(author);
 
         assertNotNull(book);
         assertNotNull(book.getTitle());

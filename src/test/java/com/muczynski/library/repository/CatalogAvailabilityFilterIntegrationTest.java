@@ -4,7 +4,7 @@
 package com.muczynski.library.repository;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.service.CatalogFilterService.AuthorCatalogFilter;
 import com.muczynski.library.service.CatalogFilterService.BookCatalogFilter;
@@ -43,21 +43,21 @@ class CatalogAvailabilityFilterIntegrationTest {
     @Test
     void bookFormatsOrWithinOneLibraryAndTreatUnsetAsNotHeld() {
         String marker = "Avail " + UUID.randomUUID();
-        Book audio = saveBook(marker + " audio", null);
+        Title audio = saveBook(marker + " audio", null);
         audio.setYdlAudioAvailable(true);
         audio.setYdlPaperAvailable(false);
         bookRepository.save(audio);
 
-        Book paper = saveBook(marker + " paper", null);
+        Title paper = saveBook(marker + " paper", null);
         paper.setYdlPaperAvailable(true);
         bookRepository.save(paper);
 
-        Book both = saveBook(marker + " both", null);
+        Title both = saveBook(marker + " both", null);
         both.setYdlAudioAvailable(true);
         both.setEmuPaperAvailable(true);
         bookRepository.save(both);
 
-        Book unset = saveBook(marker + " unset", null);
+        Title unset = saveBook(marker + " unset", null);
         bookRepository.saveAndFlush(unset);
 
         BookCatalogFilter ydlEither = new BookCatalogFilter();
@@ -96,12 +96,12 @@ class CatalogAvailabilityFilterIntegrationTest {
     void authorWithoutMeansNoTitleHasThatHolding() {
         String marker = "Avail author " + UUID.randomUUID();
         Author audioAuthor = saveAuthor(marker + " audio");
-        Book audio = saveBook(marker + " audio book", audioAuthor);
+        Title audio = saveBook(marker + " audio book", audioAuthor);
         audio.setYdlAudioAvailable(true);
         bookRepository.save(audio);
 
         Author paperAuthor = saveAuthor(marker + " paper");
-        Book paper = saveBook(marker + " paper book", paperAuthor);
+        Title paper = saveBook(marker + " paper book", paperAuthor);
         paper.setYdlPaperAvailable(true);
         bookRepository.save(paper);
 
@@ -140,11 +140,11 @@ class CatalogAvailabilityFilterIntegrationTest {
     @Test
     void withoutGenresKeepsTitlesThatHaveNoGenreTags() {
         String marker = "NoGenre " + UUID.randomUUID();
-        Book tagged = saveBook(marker + " tagged", null);
+        Title tagged = saveBook(marker + " tagged", null);
         tagged.getTagsList().add("fiction");
         bookRepository.saveAndFlush(tagged);
 
-        Book bare = saveBook(marker + " bare", null);
+        Title bare = saveBook(marker + " bare", null);
         bookRepository.saveAndFlush(bare);
 
         BookCatalogFilter filter = new BookCatalogFilter();
@@ -154,8 +154,8 @@ class CatalogAvailabilityFilterIntegrationTest {
         assertTrue(containsTitle(filter, bare.getTitle()));
     }
 
-    private Book saveBook(String title, Author author) {
-        Book book = new Book();
+    private Title saveBook(String title, Author author) {
+        Title book = new Title();
         book.setTitle(title);
         book.setAuthor(author);
         book.setStatus(BookStatus.ACTIVE);

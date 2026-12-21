@@ -4,7 +4,7 @@
 package com.muczynski.library.freetext;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.RejectedUrl;
 import com.muczynski.library.dto.FreeTextBulkLookupResultDto;
 import com.muczynski.library.exception.LibraryException;
@@ -56,12 +56,12 @@ class FreeTextLookupServiceTest {
     @Test
     void lookupBook_findsUrlFromFirstProvider() {
         String title = "Uncached Title " + java.util.UUID.randomUUID();
-        Book book = createBook(1L, title, "Jane Austen");
+        Title book = createBook(1L, title, "Jane Austen");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(mockProvider1.search(eq(title), eq("Jane Austen")))
                 .thenReturn(FreeTextLookupResult.success("Provider1", "https://example.com/book"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         FreeTextBulkLookupResultDto result = service.lookupBook(1L);
 
@@ -74,14 +74,14 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_fallsBackToSecondProvider() {
-        Book book = createBook(1L, "Some Book", "Some Author");
+        Title book = createBook(1L, "Some Book", "Some Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(mockProvider1.search(eq("Some Book"), eq("Some Author")))
                 .thenReturn(FreeTextLookupResult.error("Provider1", "Not found"));
         when(mockProvider2.search(eq("Some Book"), eq("Some Author")))
                 .thenReturn(FreeTextLookupResult.success("Provider2", "https://example2.com/book"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         FreeTextBulkLookupResultDto result = service.lookupBook(1L);
 
@@ -93,7 +93,7 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_returnsErrorWhenNoProviderFindsUrl() {
-        Book book = createBook(1L, "Obscure Book", "Unknown Author");
+        Title book = createBook(1L, "Obscure Book", "Unknown Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(mockProvider1.search(anyString(), anyString()))
@@ -111,7 +111,7 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_skipsTemporaryTitle() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("2025-01-15_123456_book.jpg");
 
@@ -135,7 +135,7 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_handlesBookWithoutAuthor() {
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Anonymous Book");
         book.setAuthor(null);
@@ -143,7 +143,7 @@ class FreeTextLookupServiceTest {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(mockProvider1.search(eq("Anonymous Book"), isNull()))
                 .thenReturn(FreeTextLookupResult.success("Provider1", "https://example.com/book"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         FreeTextBulkLookupResultDto result = service.lookupBook(1L);
 
@@ -167,8 +167,8 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBooks_processesMultipleBooks() {
-        Book book1 = createBook(1L, "Book One", "Author One");
-        Book book2 = createBook(2L, "Book Two", "Author Two");
+        Title book1 = createBook(1L, "Book One", "Author One");
+        Title book2 = createBook(2L, "Book Two", "Author Two");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book1));
         when(bookRepository.findById(2L)).thenReturn(Optional.of(book2));
@@ -180,7 +180,7 @@ class FreeTextLookupServiceTest {
         when(mockProvider2.search(eq("Book Two"), eq("Author Two")))
                 .thenReturn(FreeTextLookupResult.error("Provider2", "Not found"));
 
-        when(bookRepository.save(any(Book.class))).thenReturn(book1);
+        when(bookRepository.save(any(Title.class))).thenReturn(book1);
 
         List<FreeTextBulkLookupResultDto> results = service.lookupBooks(Arrays.asList(1L, 2L));
 
@@ -202,12 +202,12 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_updatesBookWithFoundUrl() {
-        Book book = createBook(1L, "Test Book", "Test Author");
+        Title book = createBook(1L, "Test Book", "Test Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(mockProvider1.search(anyString(), anyString()))
                 .thenReturn(FreeTextLookupResult.success("Provider1", "https://example.com/book"));
-        when(bookRepository.save(any(Book.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(bookRepository.save(any(Title.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         service.lookupBook(1L);
 
@@ -229,13 +229,13 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_acceptsUrlWhenDomainMatchesExpected() {
-        Book book = createBook(1L, "Test Book", "Test Author");
+        Title book = createBook(1L, "Test Book", "Test Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(mockProvider1.getExpectedDomains()).thenReturn(List.of("example.com"));
         when(mockProvider1.search(anyString(), anyString()))
                 .thenReturn(FreeTextLookupResult.success("Provider1", "https://www.example.com/book"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         FreeTextBulkLookupResultDto result = service.lookupBook(1L);
 
@@ -246,7 +246,7 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_rejectsUrlWhenDomainDoesNotMatchExpected() {
-        Book book = createBook(1L, "Test Book", "Test Author");
+        Title book = createBook(1L, "Test Book", "Test Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         // Provider1 expects gutenberg.org but returns adobe.com
@@ -257,7 +257,7 @@ class FreeTextLookupServiceTest {
         when(mockProvider2.getExpectedDomains()).thenReturn(List.of());
         when(mockProvider2.search(anyString(), anyString()))
                 .thenReturn(FreeTextLookupResult.success("Provider2", "https://archive.org/book"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         FreeTextBulkLookupResultDto result = service.lookupBook(1L);
 
@@ -270,14 +270,14 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_acceptsAnyUrlWhenNoExpectedDomains() {
-        Book book = createBook(1L, "Test Book", "Test Author");
+        Title book = createBook(1L, "Test Book", "Test Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         // Provider has no expected domains (empty list)
         when(mockProvider1.getExpectedDomains()).thenReturn(List.of());
         when(mockProvider1.search(anyString(), anyString()))
                 .thenReturn(FreeTextLookupResult.success("Provider1", "https://random-site.com/book"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         FreeTextBulkLookupResultDto result = service.lookupBook(1L);
 
@@ -287,7 +287,7 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_keepsExistingUrlWhenAlgorithmFindsOnlyOneOfTwo() {
-        Book book = createBook(1L, "Some Unique Title " + java.util.UUID.randomUUID(), "Some Author");
+        Title book = createBook(1L, "Some Unique Title " + java.util.UUID.randomUUID(), "Some Author");
         book.setFreeTextUrl("https://archive.org/details/book https://www.ewtn.com/catholicism/library/book-1");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
@@ -307,7 +307,7 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_cacheHitMergesInsteadOfReplacingExistingUrls() {
-        Book book = createBook(1L, "The Wisdom of Father Brown", "Gilbert Keith Chesterton");
+        Title book = createBook(1L, "The Wisdom of Father Brown", "Gilbert Keith Chesterton");
         book.setFreeTextUrl(
                 "https://archive.org/details/wisdomfatherbro01chesgoog "
                         + "https://www.ewtn.com/catholicism/library/wisdom-of-fr-brown-10889");
@@ -330,7 +330,7 @@ class FreeTextLookupServiceTest {
     void lookupBook_failsWhenAllProvidersReturnInvalidDomains() {
         // Use UUID to ensure this title is never in the global cache
         String uniqueTitle = "Domain Validation Test " + java.util.UUID.randomUUID();
-        Book book = createBook(1L, uniqueTitle, "Test Author");
+        Title book = createBook(1L, uniqueTitle, "Test Author");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         // Both providers return URLs with wrong domains
@@ -361,14 +361,14 @@ class FreeTextLookupServiceTest {
     void lookupBook_cachedNotFoundDoesNotBlockProviderSearch() {
         // "Rediscover Catholicism" by Matthew Kelly is a compiled-in "not found" entry.
         // A librarian running the tool must still reach the providers.
-        Book book = createBook(1L, "Rediscover Catholicism", "Matthew Kelly");
+        Title book = createBook(1L, "Rediscover Catholicism", "Matthew Kelly");
         assertEquals("", FreeTextLookupCache.lookup("Matthew Kelly", "Rediscover Catholicism"));
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(mockProvider1.getExpectedDomains()).thenReturn(List.of());
         when(mockProvider1.search(eq("Rediscover Catholicism"), eq("Matthew Kelly")))
                 .thenReturn(FreeTextLookupResult.success("Provider1", "https://example.com/rediscover"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         FreeTextBulkLookupResultDto result = service.lookupBook(1L);
 
@@ -380,7 +380,7 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_cachedNotFoundAndProvidersMissReportsNotFoundInAnyProvider() {
-        Book book = createBook(1L, "Rediscover Catholicism", "Matthew Kelly");
+        Title book = createBook(1L, "Rediscover Catholicism", "Matthew Kelly");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(mockProvider1.search(anyString(), anyString()))
@@ -395,8 +395,8 @@ class FreeTextLookupServiceTest {
         assertEquals(List.of("Provider1", "Provider2"), result.getProvidersSearched());
     }
 
-    private Book createBook(Long id, String title, String authorName) {
-        Book book = new Book();
+    private Title createBook(Long id, String title, String authorName) {
+        Title book = new Title();
         book.setId(id);
         book.setTitle(title);
 
@@ -412,7 +412,7 @@ class FreeTextLookupServiceTest {
     @Test
     void lookupBook_triesAlternateAuthorWhenPrimaryMisses() {
         String title = "Uncached Confessions " + java.util.UUID.randomUUID();
-        Book book = createBook(1L, title, "Aurelius Augustinus");
+        Title book = createBook(1L, title, "Aurelius Augustinus");
         book.getAuthor().setAlternateNames(List.of("Saint Augustine"));
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
@@ -420,7 +420,7 @@ class FreeTextLookupServiceTest {
                 .thenReturn(FreeTextLookupResult.error("Provider1", "Not found"));
         when(mockProvider1.search(eq(title), eq("Saint Augustine")))
                 .thenReturn(FreeTextLookupResult.success("Provider1", "https://example.com/confessions"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         FreeTextBulkLookupResultDto result = service.lookupBook(1L);
 
@@ -432,12 +432,12 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_noAlternateTitle_usesOnlyPrimaryUnchanged() {
-        Book book = createBook(1L, "Uncached Title", "Jane Austen");
+        Title book = createBook(1L, "Uncached Title", "Jane Austen");
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(mockProvider1.search(eq("Uncached Title"), eq("Jane Austen")))
                 .thenReturn(FreeTextLookupResult.success("Provider1", "https://example.com/book"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         FreeTextBulkLookupResultDto result = service.lookupBook(1L);
 
@@ -449,7 +449,7 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_withAlternateTitle_searchesBothAndMergesUrls() {
-        Book book = createBook(1L, "Primary Title", "Some Author");
+        Title book = createBook(1L, "Primary Title", "Some Author");
         book.setAlternateTitles(List.of("Alternate Title"));
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
@@ -458,7 +458,7 @@ class FreeTextLookupServiceTest {
                 .thenReturn(FreeTextLookupResult.error("Provider1", "Not found"));
         when(mockProvider1.search(eq("Alternate Title"), eq("Some Author")))
                 .thenReturn(FreeTextLookupResult.success("Provider1", "https://example.com/alt-book"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         FreeTextBulkLookupResultDto result = service.lookupBook(1L);
 
@@ -470,7 +470,7 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_withAlternateTitle_successIfAnyTitleYieldsUrl() {
-        Book book = createBook(1L, "Primary Title", "Some Author");
+        Title book = createBook(1L, "Primary Title", "Some Author");
         book.setAlternateTitles(List.of("Alt Title"));
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
@@ -478,7 +478,7 @@ class FreeTextLookupServiceTest {
                 .thenReturn(FreeTextLookupResult.error("Provider1", "Not found"));
         when(mockProvider1.search(eq("Alt Title"), any()))
                 .thenReturn(FreeTextLookupResult.success("Provider1", "https://example.com/from-alt"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         FreeTextBulkLookupResultDto result = service.lookupBook(1L);
 
@@ -487,14 +487,14 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_dropsARejectedGutenbergUrlAndKeepsTheStoredLink() {
-        Book book = createBook(1L, "City of God", "Augustine");
+        Title book = createBook(1L, "City of God", "Augustine");
         book.setFreeTextUrl("https://already.example/keep");
         book.setInvalidFreeTextUrls(List.of(new RejectedUrl(
                 "https://gutenberg.org/1", "wrong edition", null, null)));
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(mockProvider1.search(eq("City of God"), eq("Augustine")))
                 .thenReturn(FreeTextLookupResult.success("Provider1", "https://gutenberg.org/1"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         FreeTextBulkLookupResultDto result = service.lookupBook(1L);
 
@@ -504,14 +504,14 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_dropsARejectedLibriVoxUrl() {
-        Book book = createBook(1L, "City of God", "Augustine");
+        Title book = createBook(1L, "City of God", "Augustine");
         book.setInvalidFreeAudioUrls(List.of(new RejectedUrl(
                 "https://librivox.org/city-of-god", "wrong reading", null, null)));
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(mockProvider1.getProviderName()).thenReturn("LibriVox");
         when(mockProvider1.search(eq("City of God"), eq("Augustine")))
                 .thenReturn(FreeTextLookupResult.success("LibriVox", "https://librivox.org/city-of-god"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         FreeTextBulkLookupResultDto result = service.lookupBook(1L);
 
@@ -521,13 +521,13 @@ class FreeTextLookupServiceTest {
 
     @Test
     void lookupBook_keepsAGutenbergUrlThatIsOnlyOnTheAudioList() {
-        Book book = createBook(1L, "City of God", "Augustine");
+        Title book = createBook(1L, "City of God", "Augustine");
         book.setInvalidFreeAudioUrls(List.of(new RejectedUrl(
                 "https://gutenberg.org/1", "wrong edition", null, null)));
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         when(mockProvider1.search(eq("City of God"), eq("Augustine")))
                 .thenReturn(FreeTextLookupResult.success("Provider1", "https://gutenberg.org/1"));
-        when(bookRepository.save(any(Book.class))).thenReturn(book);
+        when(bookRepository.save(any(Title.class))).thenReturn(book);
 
         FreeTextBulkLookupResultDto result = service.lookupBook(1L);
 

@@ -84,7 +84,7 @@ export function AclaLookupResultsModal({ isOpen, onClose, results }: AclaLookupR
                 <tr key={result.bookId} className="hover:bg-gray-50">
                   <td className="px-4 py-3 overflow-hidden text-sm text-gray-900">
                     <div className="truncate" title={result.matchedTitle}>
-                      <EntityLink to={`/books/${result.bookId}`}>
+                      <EntityLink to={`/titles/${result.bookId}`}>
                         {result.matchedTitle || `Title #${result.bookId}`}
                       </EntityLink>
                     </div>

@@ -151,18 +151,18 @@ public class LoginUITest {
         page.click("[data-test='login-submit']");
 
         // Wait for navigation to books page (librarian default after login)
-        page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Verify we're on the books page
-        assertThat(page).hasURL(getBaseUrl() + "/books");
+        assertThat(page).hasURL(getBaseUrl() + "/titles");
 
         // Verify navigation menu is visible (indicates successful login)
         assertThat(page.locator("[data-test='navigation']")).isVisible();
 
         // Home (`/`) should still land librarians on Books
         page.navigate(getBaseUrl() + "/");
-        page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(10000L));
-        assertThat(page).hasURL(getBaseUrl() + "/books");
+        page.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(10000L));
+        assertThat(page).hasURL(getBaseUrl() + "/titles");
     }
 
     @Test
@@ -252,7 +252,7 @@ public class LoginUITest {
         page.fill("[data-test='login-password']", "password");
         page.click("[data-test='login-submit']");
 
-        page.waitForURL("**/books", new Page.WaitForURLOptions().setTimeout(10000L));
+        page.waitForURL("**/titles", new Page.WaitForURLOptions().setTimeout(10000L));
 
         // Now try to navigate to login page again
         page.navigate(getBaseUrl() + "/login");

@@ -560,8 +560,8 @@ describe('DataManagementPage Duplicate catalog entries (Issue #351)', () => {
     // Book links go to detail pages
     const linkA = screen.getByTestId('dup-book-a-link-1')
     const linkB = screen.getByTestId('dup-book-b-link-2')
-    expect(linkA).toHaveAttribute('href', '/books/1')
-    expect(linkB).toHaveAttribute('href', '/books/2')
+    expect(linkA).toHaveAttribute('href', '/titles/1')
+    expect(linkB).toHaveAttribute('href', '/titles/2')
     expect(screen.getByTestId('dup-not-duplicate-1-2')).toHaveTextContent('Not a duplicate')
   })
 

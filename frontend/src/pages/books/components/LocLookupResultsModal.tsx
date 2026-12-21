@@ -82,7 +82,7 @@ export function LocLookupResultsModal({
                     )}
                   </td>
                   <td className="px-4 py-3 overflow-hidden truncate text-sm text-gray-900">
-                    <EntityLink to={`/books/${result.bookId}`}>Title ID: {result.bookId}</EntityLink>
+                    <EntityLink to={`/titles/${result.bookId}`}>Title ID: {result.bookId}</EntityLink>
                   </td>
                   <td className="px-4 py-3 overflow-hidden truncate text-sm font-mono text-gray-900">
                     {result.locNumber || '—'}

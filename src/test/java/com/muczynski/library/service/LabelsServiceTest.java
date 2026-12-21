@@ -4,7 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.dto.BookLocStatusDto;
 import com.muczynski.library.exception.LibraryException;
 import com.muczynski.library.repository.BookRepository;
@@ -46,7 +46,7 @@ class LabelsServiceTest {
         LocalDateTime startOfDay = LocalDateTime.of(2025, 12, 28, 0, 0);
         LocalDateTime endOfDay = LocalDateTime.of(2025, 12, 29, 0, 0);
 
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
         book.setLocNumber("PS3545.H16");
@@ -88,13 +88,13 @@ class LabelsServiceTest {
     @Test
     void testGetAllBooksForLabels_WithBooks() {
         // Arrange
-        Book book1 = new Book();
+        Title book1 = new Title();
         book1.setId(1L);
         book1.setTitle("Book 1");
         book1.setLocNumber("PS3545.H16");
         book1.setDateAddedToLibrary(LocalDateTime.of(2025, 12, 28, 10, 0));
 
-        Book book2 = new Book();
+        Title book2 = new Title();
         book2.setId(2L);
         book2.setTitle("Book 2");
         book2.setLocNumber("PS3545.A1");
@@ -129,7 +129,7 @@ class LabelsServiceTest {
     @Test
     void testGenerateLabelsPdf_Success() {
         // Arrange
-        Book book = new Book();
+        Title book = new Title();
         book.setId(1L);
         book.setTitle("Test Book");
         book.setLocNumber("PS3545.H16");
@@ -184,12 +184,12 @@ class LabelsServiceTest {
     @Test
     void testGenerateLabelsPdf_MultipleBooks() {
         // Arrange
-        Book book1 = new Book();
+        Title book1 = new Title();
         book1.setId(1L);
         book1.setTitle("Book 1");
         book1.setLocNumber("PS3545.H16");
 
-        Book book2 = new Book();
+        Title book2 = new Title();
         book2.setId(2L);
         book2.setTitle("Book 2");
         book2.setLocNumber("PS3545.A1");

@@ -29,7 +29,7 @@ public class Loan {
     private Long id;
 
     @ManyToOne
-    private Book book;
+    private Title book;
 
     @ManyToOne
     private User user;

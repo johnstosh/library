@@ -5,7 +5,7 @@ package com.muczynski.library.service;
 
 import com.muczynski.library.domain.AbeSeller;
 import com.muczynski.library.domain.AdditionalShippingSource;
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.BookListing;
 import com.muczynski.library.domain.BookPrice;
@@ -258,8 +258,8 @@ public class BookPriceService {
     }
 
     private PreparedLookup prepareLookup(Long bookId) {
-        Book book = requireBook(bookId);
-        List<String> titles = Book.titlesToSearch(book);
+        Title book = requireBook(bookId);
+        List<String> titles = Title.titlesToSearch(book);
         if (titles.isEmpty()) {
             return new PreparedLookup(null, null,
                     saveErrorResult(book, "Title has no title", false, null));
@@ -277,7 +277,7 @@ public class BookPriceService {
     }
 
     private PersistedLookup persistFound(Long bookId, AbeBooksCoverListings found) {
-        Book book = requireBook(bookId);
+        Title book = requireBook(bookId);
         List<Long> sellerIds = storeCandidates(book, found);
         CoverSaveResult saved = saveFoundCovers(book, found, found.getSearchUrl());
         boolean success = hasListing(saved.hardcover)
@@ -303,7 +303,7 @@ public class BookPriceService {
      * Stores up to {@link #MAX_LISTINGS_PER_BOOK} offers and returns seller ids whose
      * shipping terms should be fetched. Null repositories (unit tests) skip this.
      */
-    private List<Long> storeCandidates(Book book, AbeBooksCoverListings found) {
+    private List<Long> storeCandidates(Title book, AbeBooksCoverListings found) {
         if (sellerRepository == null || listingRepository == null || book.getId() == null) {
             return List.of();
         }
@@ -523,7 +523,7 @@ public class BookPriceService {
         sellerRepository.save(seller);
     }
 
-    private void deleteListings(Book book) {
+    private void deleteListings(Title book) {
         if (listingRepository == null || book == null || book.getId() == null) {
             return;
         }
@@ -535,7 +535,7 @@ public class BookPriceService {
         return saveErrorResult(requireBook(bookId), message, rateLimited, searchUrl);
     }
 
-    private BookPriceLookupResultDto saveErrorResult(Book book, String message, boolean rateLimited,
+    private BookPriceLookupResultDto saveErrorResult(Title book, String message, boolean rateLimited,
                                                     String searchUrl) {
         deleteListings(book);
         deleteCover(book, BookCoverType.UNKNOWN);
@@ -552,7 +552,7 @@ public class BookPriceService {
                 .build();
     }
 
-    private BookPriceLookupResultDto createExcerptResult(Book book) {
+    private BookPriceLookupResultDto createExcerptResult(Title book) {
         deleteListings(book);
         // Delete all other covers (keep only softcover per spec)
         deleteCover(book, BookCoverType.HARDCOVER);
@@ -581,7 +581,7 @@ public class BookPriceService {
                 .build();
     }
 
-    private Book requireBook(Long bookId) {
+    private Title requireBook(Long bookId) {
         return bookRepository.findById(bookId)
                 .orElseThrow(() -> new LibraryException("Title not found: " + bookId));
     }
@@ -633,7 +633,7 @@ public class BookPriceService {
         }
     }
 
-    private CoverSaveResult saveFoundCovers(Book book, AbeBooksCoverListings found, String searchUrl) {
+    private CoverSaveResult saveFoundCovers(Title book, AbeBooksCoverListings found, String searchUrl) {
         AbeBooksListing hcListing = found.getHardcover();
         AbeBooksListing scListing = found.getSoftcover();
         boolean hcUnknown = isUnknownBinding(hcListing);
@@ -704,7 +704,7 @@ public class BookPriceService {
         return trimmed.startsWith("excerpt from ") || trimmed.startsWith("excerpts from ");
     }
 
-    private void deleteCover(Book book, BookCoverType cover) {
+    private void deleteCover(Title book, BookCoverType cover) {
         bookPriceRepository.findByBook_IdAndCover(book.getId(), cover)
                 .ifPresent(bookPriceRepository::delete);
     }
@@ -746,7 +746,7 @@ public class BookPriceService {
         }
     }
 
-    private BookPrice saveListing(Book book, BookCoverType cover, AbeBooksListing listing) {
+    private BookPrice saveListing(Title book, BookCoverType cover, AbeBooksListing listing) {
         BookPrice row = bookPriceRepository.findByBook_IdAndCover(book.getId(), cover)
                 .orElseGet(BookPrice::new);
         row.setBook(book);
@@ -765,7 +765,7 @@ public class BookPriceService {
         return bookPriceRepository.save(row);
     }
 
-    private BookPrice saveError(Book book, BookCoverType cover, String error, String searchUrl) {
+    private BookPrice saveError(Title book, BookCoverType cover, String error, String searchUrl) {
         BookPrice row = bookPriceRepository.findByBook_IdAndCover(book.getId(), cover)
                 .orElseGet(BookPrice::new);
         row.setBook(book);
@@ -784,7 +784,7 @@ public class BookPriceService {
         if (price == null) {
             return null;
         }
-        Book book = price.getBook();
+        Title book = price.getBook();
         String author = book != null && book.getAuthor() != null ? book.getAuthor().getName() : null;
         BigDecimal total = null;
         if (price.getPriceDollars() != null) {

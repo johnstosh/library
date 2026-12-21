@@ -3,7 +3,7 @@
  */
 package com.muczynski.library.mapper;
 
-import com.muczynski.library.domain.Book;
+import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.CatalogTextLists;
 import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.dto.BookDto;
@@ -18,7 +18,7 @@ public final class BookMusicFields {
     private BookMusicFields() {
     }
 
-    public static void apply(Book book, BookDto dto) {
+    public static void apply(Title book, BookDto dto) {
         book.setItemType(ItemType.orLiterature(dto.getItemType()));
         book.setAdditionalAuthors(CatalogTextLists.normalize(dto.getAdditionalAuthors()));
         applyLists(book, dto.getLiturgicalSeason(), dto.getFeastDay(), dto.getMassPart(),
@@ -26,7 +26,7 @@ public final class BookMusicFields {
                 dto.getLyricsCopyrightStatus(), dto.getScoreFormatsAndNotation(), dto.getSatb());
     }
 
-    public static void copyToDto(Book book, BookDto dto) {
+    public static void copyToDto(Title book, BookDto dto) {
         dto.setItemType(ItemType.orLiterature(book.getItemType()));
         dto.setAdditionalAuthors(CatalogTextLists.copy(book.getAdditionalAuthors()));
         dto.setLiturgicalSeason(CatalogTextLists.copy(book.getLiturgicalSeason()));
@@ -40,7 +40,7 @@ public final class BookMusicFields {
         dto.setSatb(CatalogTextLists.copy(book.getSatb()));
     }
 
-    public static void copyEntity(Book from, Book to) {
+    public static void copyEntity(Title from, Title to) {
         to.setItemType(ItemType.orLiterature(from.getItemType()));
         to.setAdditionalAuthors(CatalogTextLists.copy(from.getAdditionalAuthors()));
         to.setLiturgicalSeason(CatalogTextLists.copy(from.getLiturgicalSeason()));
@@ -58,7 +58,7 @@ public final class BookMusicFields {
      * A missing item type leaves the stored value, or literature when the row has none.
      * A missing list leaves the stored list. An empty list clears it.
      */
-    public static void applyImport(Book book, ImportBookDto dto) {
+    public static void applyImport(Title book, ImportBookDto dto) {
         if (dto.getItemType() != null) {
             book.setItemType(dto.getItemType());
         } else if (book.getItemType() == null) {
@@ -76,7 +76,7 @@ public final class BookMusicFields {
         applyImportedList(dto.getSatb(), book::setSatb);
     }
 
-    public static void copyToImport(Book book, ImportBookDto dto) {
+    public static void copyToImport(Title book, ImportBookDto dto) {
         dto.setItemType(ItemType.orLiterature(book.getItemType()));
         dto.setAdditionalAuthors(CatalogTextLists.copy(book.getAdditionalAuthors()));
         dto.setLiturgicalSeason(CatalogTextLists.copy(book.getLiturgicalSeason()));
@@ -90,7 +90,7 @@ public final class BookMusicFields {
         dto.setSatb(CatalogTextLists.copy(book.getSatb()));
     }
 
-    private static void applyLists(Book book, List<String> liturgicalSeason, List<String> feastDay,
+    private static void applyLists(Title book, List<String> liturgicalSeason, List<String> feastDay,
             List<String> massPart, List<String> chantModeMeter, List<String> metricalIndex,
             List<String> tuneCopyrightStatus, List<String> lyricsCopyrightStatus,
             List<String> scoreFormatsAndNotation, List<String> satb) {

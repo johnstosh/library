@@ -342,7 +342,7 @@ export function booksPathFromFilters(state: {
     'books',
   )
   const qs = new URLSearchParams(params).toString()
-  return qs ? `/books?${qs}` : '/books'
+  return qs ? `/titles?${qs}` : '/titles'
 }
 
 /** One-way handoff: copy Books inventory filters onto the Prices page URL. */
@@ -416,7 +416,7 @@ export function booksPathFromPriceFilters(state: {
     'books',
   )
   const qs = new URLSearchParams(params).toString()
-  return qs ? `/books?${qs}` : '/books'
+  return qs ? `/titles?${qs}` : '/titles'
 }
 
 export function matchesBookQuery(
