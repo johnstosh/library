@@ -73,7 +73,7 @@ Response: `200 OK` body `SearchResponseDto` fields: `books`, `authors`, `bookPag
 
 Paging: `size` is required and is the page size for both lists. `bookPage` overrides `page` for books, and `authorPage` overrides `page` for authors. When those are omitted, `page` is used, and it defaults to 0. The two lists page independently.
 
-Ordering: Each list is a Spring Data page of size `size`.
+Ordering: Book results follow the titles list: date added descending, missing dates last, then id. Author results from a book filter are ordered by lower-case name. `size` is the page size for both lists.
 
 Notes:
 

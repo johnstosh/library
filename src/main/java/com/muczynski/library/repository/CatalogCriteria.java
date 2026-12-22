@@ -59,13 +59,22 @@ public class CatalogCriteria {
     @PersistenceContext
     private EntityManager entityManager;
 
+    /**
+     * Titles for the search page. Item type matches the titles list: any
+     * selected type, and literature also matches a null stored type. Order
+     * matches that list: date added descending, missing dates last, then id.
+     */
     public Page<Title> searchBooks(BookCatalogFilter filter, Pageable pageable) {
         HibernateCriteriaBuilder cb = builder();
         JpaCriteriaQuery<Title> data = cb.createQuery(Title.class);
         JpaRoot<Title> book = data.from(Title.class);
         data.select(book);
         data.where(bookSearchWhere(cb, data, book, filter));
-        applyOrders(data, pageableOrders(cb, book, pageable));
+        List<Order> orders = new ArrayList<>();
+        orders.add(cb.desc(book.get("dateAddedToLibrary")).nullPrecedence(NullPrecedence.LAST));
+        orders.add(cb.asc(book.get("id")));
+        orders.addAll(pageableOrders(cb, book, pageable));
+        applyOrders(data, orders);
 
         JpaCriteriaQuery<Long> count = cb.createQuery(Long.class);
         JpaRoot<Title> countRoot = count.from(Title.class);
@@ -179,6 +188,7 @@ public class CatalogCriteria {
         parts.add(bookChips(cb, query, book, filter));
         addLabels(cb, query, book, filter, parts);
         addLanguages(cb, book, filter, parts);
+        addItemTypes(cb, book, filter, parts);
         return and(cb, parts);
     }
 
@@ -207,6 +217,7 @@ public class CatalogCriteria {
         bookParts.add(bookChips(cb, books, book, filter));
         addLabels(cb, books, book, filter, bookParts);
         addLanguages(cb, book, filter, bookParts);
+        addItemTypes(cb, book, filter, bookParts);
         books.select(cb.literal(1));
         books.where(and(cb, bookParts));
         parts.add(cb.exists(books));
@@ -497,6 +508,22 @@ public class CatalogCriteria {
     }
 
     /**
+     * Selected item types match any of them. Literature also matches a null
+     * stored type. An empty selection adds no predicate.
+     */
+    private void addItemTypes(HibernateCriteriaBuilder cb, Root<Title> book, BookCatalogFilter filter,
+            List<Predicate> parts) {
+        if (filter.itemTypes == null || filter.itemTypes.isEmpty()) {
+            return;
+        }
+        Predicate itemTypes = book.get("itemType").in(filter.itemTypes);
+        if (filter.itemTypes.contains(com.muczynski.library.domain.ItemType.LITERATURE)) {
+            itemTypes = cb.or(itemTypes, cb.isNull(book.get("itemType")));
+        }
+        parts.add(itemTypes);
+    }
+
+    /**
      * A selected language matches one comma-separated part of the stored value.
      * Spaces are removed before the comparison, so {@code Old English} does not
      * match {@code English}. {@code languageUnset} matches null or blank.
@@ -549,13 +576,7 @@ public class CatalogCriteria {
             }
             parts.add(bindings);
         }
-        if (filter.itemTypes != null && !filter.itemTypes.isEmpty()) {
-            Predicate itemTypes = book.get("itemType").in(filter.itemTypes);
-            if (filter.itemTypes.contains(com.muczynski.library.domain.ItemType.LITERATURE)) {
-                itemTypes = cb.or(itemTypes, cb.isNull(book.get("itemType")));
-            }
-            parts.add(itemTypes);
-        }
+        addItemTypes(cb, book, filter, parts);
         addLanguages(cb, book, filter, parts);
         boolean hasDesire = filter.desireValues != null && !filter.desireValues.isEmpty();
         if (hasDesire || filter.desireUnset) {

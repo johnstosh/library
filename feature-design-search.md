@@ -98,7 +98,7 @@ Multiple boolean filters use AND logic: a book must satisfy **all** active filte
 
 `CatalogCriteria` builds these filters (no HQL `@Query` strings). `SearchService` calls:
 
-- `searchBooks` — title and every alternate title, chip filters, and every selected label
+- `searchBooks` — title and every alternate title, chip filters, every selected label, language, and item type. Order is date added descending, missing dates last, then id, the same order as the titles list
 - `searchAuthorsOfMatchingBooks` — when any book chip, label, or reading difficulty is active
 - `searchAuthorsByIdsAndName` — favorite lists only
 - `searchAuthorsByName` — text query only
