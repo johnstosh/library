@@ -753,6 +753,24 @@ Notes:
 
 None.
 
+## POST /api/books/add-genre-bulk
+
+Auth: Librarian. method `@PreAuthorize("hasAuthority('LIBRARIAN')")`; HTTP `/api/books/**` is permitAll.
+
+Parameters:
+
+- Body `AddGenreRequestDto` (required): `bookIds` (`List<Long>`), `genre` (`String`).
+
+Response: `200 OK` body `AddGenreResultDto` fields: `genre`, `addedCount`, `alreadyHadCount`, `missingCount`.
+
+Paging: None.
+
+Ordering: Not specified by this endpoint.
+
+Notes:
+
+Appends one genre from `BookLabels.ALL_LABELS` to each selected title. A title that already has that genre is left unchanged. An unknown genre or an empty selection returns 422. The stored slug is the canonical lowercase form, so `Marian` is stored as `marian`. Duplicate ids in `bookIds` are applied once. The Books page carousel tool is "Add Genre".
+
 ## POST /api/books/normalize-titles-bulk
 
 Auth: Librarian. method `@PreAuthorize("hasAuthority('LIBRARIAN')")`; HTTP `/api/books/**` is permitAll.

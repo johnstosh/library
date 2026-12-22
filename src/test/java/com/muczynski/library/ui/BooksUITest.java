@@ -957,6 +957,20 @@ public class BooksUITest {
         assertThat(page.locator("[data-test='bulk-chicago-title']")).isVisible();
         assertThat(page.locator("[data-test='bulk-chicago-title']")).containsText("Chicago Title Case");
         assertThat(page.locator("[data-test='bulk-canonical-author']")).hasCount(0);
+        assertThat(page.locator("[data-test='bulk-add-genre']")).isVisible();
+        assertThat(page.locator("[data-test='bulk-add-genre']")).containsText("Add Genre");
+
+        page.click("[data-test='bulk-add-genre']");
+        assertThat(page.locator("[data-test='add-genre-modal']")).isVisible();
+        assertThat(page.locator("[data-test='add-genre-chip-marian']")).containsText("Marian");
+        assertThat(page.locator("[data-test='add-genre-confirm']")).isDisabled();
+        page.click("[data-test='add-genre-chip-marian']");
+        assertThat(page.locator("[data-test='add-genre-confirm']")).containsText("Add Marian");
+        page.click("[data-test='add-genre-confirm']");
+        page.waitForSelector("[data-test='add-genre-modal']",
+                new Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN).setTimeout(10000L));
+        assertThat(page.locator("[data-entity-id='1']")).containsText("Marian",
+                new LocatorAssertions.ContainsTextOptions().setTimeout(15000));
     }
 
     @Test

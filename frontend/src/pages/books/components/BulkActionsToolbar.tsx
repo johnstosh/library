@@ -10,6 +10,7 @@ import {
   useBulkBookFromTitleAuthor,
   useLookupBulkGenresWithProgress,
   useLookupBulkReadingDifficultyWithProgress,
+  useAddGenreBulk,
   useNormalizeTitlesBulk,
 } from '@/api/books'
 import { useLookupBulkBooksWithProgress, type LocLookupResultDto } from '@/api/loc-lookup'
@@ -34,12 +35,14 @@ import { AclaLookupResultsModal } from './AclaLookupResultsModal'
 import { WccLookupResultsModal } from './WccLookupResultsModal'
 import { MsuLookupResultsModal } from './MsuLookupResultsModal'
 import { NameNormalizationResultsModal } from './NameNormalizationResultsModal'
+import { AddGenreModal, describeAddGenreResult } from './AddGenreModal'
 import { useLookupBulkPricesWithProgress } from '@/api/prices'
 import { PriceLookupResultsModal } from '@/pages/prices/components/PriceLookupResultsModal'
 import { PiFilePdf } from 'react-icons/pi'
 import { PiCamera } from 'react-icons/pi'
 import { PiBookOpen } from 'react-icons/pi'
 import { PiCurrencyDollar } from 'react-icons/pi'
+import { PiTag } from 'react-icons/pi'
 import { PiTextAa } from 'react-icons/pi'
 import { AclaIcon, AiIcon, EmuIcon, GrokipediaIcon, LocIcon, MsuIcon, WccIcon, YdlIcon } from '@/components/ui/Icons'
 import type {
@@ -124,6 +127,7 @@ export function BulkActionsToolbar({
   const [priceProgress, setPriceProgress] = useState(0)
   const [showTitleNormalization, setShowTitleNormalization] = useState(false)
   const [titleNormalizationResults, setTitleNormalizationResults] = useState<NameNormalizationResultDto[]>([])
+  const [showAddGenre, setShowAddGenre] = useState(false)
 
   const deleteBooks = useDeleteBooks()
   const lookupBulk = useLookupBulkBooksWithProgress((completed) => {
@@ -169,8 +173,23 @@ export function BulkActionsToolbar({
     setPriceProgress(completed)
   })
   const normalizeTitles = useNormalizeTitlesBulk()
+  const addGenre = useAddGenreBulk()
 
   const selectedCount = selectedIds.size
+
+  const handleAddGenre = async (genre: string) => {
+    try {
+      const result = await addGenre.mutateAsync({
+        bookIds: Array.from(selectedIds),
+        genre,
+      })
+      setShowAddGenre(false)
+      toast.success(describeAddGenreResult(result))
+    } catch (error) {
+      console.error('Failed to add genre:', error)
+      toast.error(error instanceof Error ? error.message : 'Failed to add genre')
+    }
+  }
 
   const handleNormalizeTitles = async () => {
     try {
@@ -533,6 +552,16 @@ export function BulkActionsToolbar({
             <Button
               variant="outline"
               size="sm"
+              onClick={() => setShowAddGenre(true)}
+              disabled={addGenre.isPending}
+              leftIcon={<PiTag />}
+              data-test="bulk-add-genre"
+            >
+              Add Genre
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={handleReadingDifficultyLookup}
               isLoading={lookupReadingDifficulty.isPending}
               disabled={lookupReadingDifficulty.isPending}
@@ -677,6 +706,14 @@ export function BulkActionsToolbar({
         onClose={() => setShowTitleNormalization(false)}
         title="Chicago Title Case"
         results={titleNormalizationResults}
+      />
+
+      <AddGenreModal
+        isOpen={showAddGenre}
+        selectedCount={selectedCount}
+        isSaving={addGenre.isPending}
+        onClose={() => setShowAddGenre(false)}
+        onConfirm={handleAddGenre}
       />
 
       <ConfirmDialog

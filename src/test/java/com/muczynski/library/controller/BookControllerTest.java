@@ -4,6 +4,7 @@
 package com.muczynski.library.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.muczynski.library.dto.AddGenreResultDto;
 import com.muczynski.library.dto.BookDto;
 import com.muczynski.library.dto.BookSummaryDto;
 import com.muczynski.library.dto.BulkDeleteResultDto;
@@ -17,6 +18,7 @@ import com.muczynski.library.domain.RejectedHolding;
 import com.muczynski.library.domain.RejectedUrl;
 import com.muczynski.library.dto.PhotoDto;
 import com.muczynski.library.exception.BookHasNoPhotosException;
+import com.muczynski.library.exception.LibraryException;
 import com.muczynski.library.exception.GrokCreditsExhaustedException;
 import com.muczynski.library.service.AskGrok;
 import com.muczynski.library.service.BookService;
@@ -670,6 +672,48 @@ class BookControllerTest {
                 .andExpect(jsonPath("$[0].changed").value(true))
                 .andExpect(jsonPath("$[0].after").value(
                         "The History of St. Dominic: Founder of the Friars Preachers"));
+    }
+
+    @Test
+    @WithMockUser(authorities = "LIBRARIAN")
+    void addGenreBulk() throws Exception {
+        AddGenreResultDto result = AddGenreResultDto.builder()
+                .genre("marian")
+                .addedCount(2)
+                .alreadyHadCount(1)
+                .missingCount(0)
+                .build();
+        when(bookService.addGenreToBooks(List.of(1L, 2L, 3L), "marian")).thenReturn(result);
+
+        mockMvc.perform(post("/api/books/add-genre-bulk")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"bookIds\":[1,2,3],\"genre\":\"marian\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.genre").value("marian"))
+                .andExpect(jsonPath("$.addedCount").value(2))
+                .andExpect(jsonPath("$.alreadyHadCount").value(1))
+                .andExpect(jsonPath("$.missingCount").value(0));
+    }
+
+    @Test
+    @WithMockUser(authorities = "USER")
+    void addGenreBulk_requiresLibrarianAuthority() throws Exception {
+        mockMvc.perform(post("/api/books/add-genre-bulk")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"bookIds\":[1],\"genre\":\"marian\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = "LIBRARIAN")
+    void addGenreBulk_rejectsAnUnknownGenre() throws Exception {
+        when(bookService.addGenreToBooks(List.of(1L), "nope"))
+                .thenThrow(new LibraryException("Choose a genre from the list."));
+
+        mockMvc.perform(post("/api/books/add-genre-bulk")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"bookIds\":[1],\"genre\":\"nope\"}"))
+                .andExpect(status().isUnprocessableEntity());
     }
 
     @Test

@@ -86,7 +86,10 @@ class BookLabelsTest {
     void maintenanceCountAndCleanupLogicMatchesSpec() {
         // The service uses these methods; verified via unit tests above
         assertThat(BookLabels.ALL_LABELS).contains("read-aloud");
-        assertThat(BookLabels.ALL_LABELS).hasSize(24);
+        assertThat(BookLabels.ALL_LABELS).contains("marian");
+        assertThat(BookLabels.isValidLabel("Marian")).isTrue();
+        assertThat(BookLabels.getCanonicalLabel("Marian")).isEqualTo("marian");
+        assertThat(BookLabels.ALL_LABELS).hasSize(25);
         assertThat(BookLabels.cleanupTags(List.of("read aloud", "read-alouds", "childrens")))
                 .containsExactly("read-aloud", "childrens");
     }

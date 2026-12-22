@@ -12,6 +12,7 @@ import {
 } from '@/utils/bookFilterParams'
 import { joinFavoriteLists } from '@/utils/favoriteListParams'
 import type {
+  AddGenreResultDto,
   BookDto,
   BookSummaryDto,
   BulkDeleteResultDto,
@@ -772,6 +773,19 @@ function cacheNormalizationResults(
     }
   }
   queryClient.invalidateQueries({ queryKey: queryKeys.books.all })
+}
+
+/** Append one predefined genre to every selected title. */
+export function useAddGenreBulk() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { bookIds: number[]; genre: string }) =>
+      api.post<AddGenreResultDto>('/books/add-genre-bulk', body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.books.summaries() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.books.all })
+    },
+  })
 }
 
 /** Rewrite selected books' titles into Chicago title case. */

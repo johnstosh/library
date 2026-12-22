@@ -7,6 +7,7 @@ import com.muczynski.library.exception.LibraryException;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
+import com.muczynski.library.domain.BookLabels;
 import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.FeastMonthDayConverter;
@@ -16,6 +17,7 @@ import com.muczynski.library.domain.Library;
 import com.muczynski.library.domain.Photo;
 import com.muczynski.library.domain.ReadingDifficulty;
 import com.muczynski.library.domain.RejectedMatches;
+import com.muczynski.library.dto.AddGenreResultDto;
 import com.muczynski.library.dto.BookDto;
 import com.muczynski.library.dto.BookSummaryDto;
 import com.muczynski.library.dto.BulkDeleteResultDto;
@@ -53,6 +55,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -1487,6 +1490,79 @@ public class BookService {
         static GenrePrep ready(String title, String bookJson, String authorJson) {
             return new GenrePrep(null, title, bookJson, authorJson);
         }
+    }
+
+    /**
+     * Appends one canonical genre to each selected title.
+     * A title that already has that genre is left unchanged.
+     * An unknown genre or an empty selection is rejected.
+     */
+    @Transactional
+    public AddGenreResultDto addGenreToBooks(List<Long> bookIds, String genre) {
+        String canonical = BookLabels.getCanonicalLabel(genre);
+        if (canonical == null) {
+            throw new LibraryException("Choose a genre from the list.");
+        }
+        if (bookIds == null || bookIds.isEmpty()) {
+            throw new LibraryException("Select at least one title.");
+        }
+
+        LinkedHashSet<Long> ids = new LinkedHashSet<>();
+        for (Long id : bookIds) {
+            if (id != null) {
+                ids.add(id);
+            }
+        }
+        if (ids.isEmpty()) {
+            throw new LibraryException("Select at least one title.");
+        }
+
+        Map<Long, Title> booksById = new HashMap<>();
+        for (Title book : bookRepository.findAllById(ids)) {
+            booksById.put(book.getId(), book);
+        }
+
+        int added = 0;
+        int alreadyHad = 0;
+        int missing = 0;
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        List<Title> changed = new ArrayList<>();
+        for (Long id : ids) {
+            Title book = booksById.get(id);
+            if (book == null) {
+                missing++;
+                continue;
+            }
+            List<String> tags = book.getTagsList() == null
+                    ? new ArrayList<>()
+                    : new ArrayList<>(book.getTagsList());
+            boolean present = false;
+            for (String tag : tags) {
+                if (canonical.equals(BookLabels.getCanonicalLabel(tag))) {
+                    present = true;
+                    break;
+                }
+            }
+            if (present) {
+                alreadyHad++;
+                continue;
+            }
+            tags.add(canonical);
+            book.setTagsList(tags);
+            book.setLastModified(now);
+            changed.add(book);
+            added++;
+        }
+        if (!changed.isEmpty()) {
+            bookRepository.saveAll(changed);
+        }
+
+        return AddGenreResultDto.builder()
+                .genre(canonical)
+                .addedCount(added)
+                .alreadyHadCount(alreadyHad)
+                .missingCount(missing)
+                .build();
     }
 
     /**

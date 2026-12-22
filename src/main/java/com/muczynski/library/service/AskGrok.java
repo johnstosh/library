@@ -518,7 +518,7 @@ public class AskGrok {
                 "Use ONLY these predefined tags where applicable: %s. " +
                 "Note: science-fiction should be categorized under 'fantasy'. " +
                 "Return ONLY a comma-separated list of applicable tags, nothing else. " +
-                "For example: fiction, fantasy, childrens\nIf hagiography is used, don't use saint nor biography nor history. Classic should only be used for classic books as in classic literature. Use discernment for the discernment of spirits in the sense of Ignatius. Use read-aloud for books meant to be read aloud to children, and childrens for books a child reads on their own.\n" +
+                "For example: fiction, fantasy, childrens\nIf hagiography is used, don't use saint nor biography nor history. Classic should only be used for classic books as in classic literature. Use discernment for the discernment of spirits in the sense of Ignatius. Use read-aloud for books meant to be read aloud to children, and childrens for books a child reads on their own. Use marian for works about the Blessed Virgin Mary, including Marian hymns and devotions.\n" +
                 "Book Information:\n%s\n\n" +
                 "%s",
                 allowedTags,

@@ -406,6 +406,14 @@ export interface GenreLookupResultDto {
   updatedBook?: BookDto
 }
 
+/** Result of adding one genre to the selected titles. */
+export interface AddGenreResultDto {
+  genre: string
+  addedCount: number
+  alreadyHadCount: number
+  missingCount: number
+}
+
 export interface AuthorNameNormalizationResultDto {
   authorId: number
   name?: string

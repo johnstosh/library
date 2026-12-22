@@ -551,6 +551,40 @@ Looks up paper/ebook/audio holdings for one book at Michigan State University Li
 
 ---
 
+## POST /api/books/add-genre-bulk
+Appends one genre from the predefined list to every selected title. A title that already has that genre is left unchanged.
+
+**Authentication:** Librarian
+
+**Request Body:**
+```json
+{
+  "bookIds": [1, 2, 3],
+  "genre": "marian"
+}
+```
+
+**Response:** `AddGenreResultDto`
+```json
+{
+  "genre": "marian",
+  "addedCount": 2,
+  "alreadyHadCount": 1,
+  "missingCount": 0
+}
+```
+
+**Behavior:**
+- `genre` must be a canonical label, or a spelling that normalizes to one (`Marian` becomes `marian`)
+- An unknown genre or an empty `bookIds` list returns 422
+- Duplicate ids are applied once
+- Existing genres on the title stay in place. The new genre is appended
+- A missing id increments `missingCount` and does not fail the rest of the selection
+
+**Use Case:** Books page bulk-action carousel "Add Genre"
+
+---
+
 ## POST /api/books/normalize-titles-bulk
 Rewrites the selected books' titles into Chicago title case, including the subtitle after a colon, semicolon, or slash. Short function words stay lower unless they start or end the title, the subtitle, or a sentence. A sentence starts again after a period, question mark, or exclamation point. Periods in initials (`J.`) and abbreviations (`St.`, `U.S.`, `Mr.`) do not. An alternative title after `or,` stays capitalized. Name particles (`de`, `di`, `van`, `von`, and `de la`) stay lower. Ordinals (`21st`), possessives on roman numerals (`II's`), `Mc` names, French `d'` / `l'`, and short acronyms (`HTML`, `YOUCAT`, `SS.`) keep their shape. A trailing catalog copy suffix (`, c. N`) is preserved. A trailing statement of responsibility (`by Jack Stong`, `[by] Name`, `translated by Name`, and a chain of those credits) is removed before title case. A `by` that belongs to the title stays.
 
@@ -571,4 +605,4 @@ Canonical author names are rewritten from the Authors page (`POST /api/authors/n
 
 ---
 
-**Related:** BookController.java, BookService.java, CatalogNameNormalizationService.java, AskGrok.java, BookDto.java, BookSummaryDto.java, BulkDeleteResultDto.java, ReadingDifficultyLookupResultDto.java, NameNormalizationResultDto.java
+**Related:** BookController.java, BookService.java, CatalogNameNormalizationService.java, AskGrok.java, BookDto.java, BookSummaryDto.java, BulkDeleteResultDto.java, ReadingDifficultyLookupResultDto.java, NameNormalizationResultDto.java, AddGenreRequestDto.java, AddGenreResultDto.java, BookLabels.java

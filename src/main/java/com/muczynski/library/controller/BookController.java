@@ -7,6 +7,8 @@ import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.BookStatus;
 import com.muczynski.library.domain.BookStatusFilter;
 import com.muczynski.library.domain.ReadingDifficulty;
+import com.muczynski.library.dto.AddGenreRequestDto;
+import com.muczynski.library.dto.AddGenreResultDto;
 import com.muczynski.library.dto.BookDto;
 import com.muczynski.library.dto.BookSummaryDto;
 import com.muczynski.library.dto.CountDto;
@@ -761,6 +763,19 @@ public class BookController {
         logger.info("Filling reading difficulty for {} books", bookIds.size());
         List<ReadingDifficultyLookupResultDto> results = bookService.lookupReadingDifficultyForBooks(bookIds);
         return ResponseEntity.ok(results);
+    }
+
+    /**
+     * Appends one genre from the predefined list to every selected title.
+     * Titles that already have that genre are left unchanged.
+     */
+    @PostMapping("/add-genre-bulk")
+    @PreAuthorize("hasAuthority('LIBRARIAN')")
+    public ResponseEntity<AddGenreResultDto> addGenreBulk(@RequestBody AddGenreRequestDto request) {
+        List<Long> bookIds = request == null ? null : request.getBookIds();
+        String genre = request == null ? null : request.getGenre();
+        logger.info("Adding genre {} to {} titles", genre, bookIds == null ? 0 : bookIds.size());
+        return ResponseEntity.ok(bookService.addGenreToBooks(bookIds, genre));
     }
 
     /**

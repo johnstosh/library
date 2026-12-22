@@ -14,7 +14,8 @@ import java.util.Set;
  * Labels are lowercase with only letters, numbers, and dashes.
  * AskGrok genre lookup and label counts use this list.
  * {@code read-aloud} is for books read aloud to children; {@code childrens}
- * is for books a child reads on their own.
+ * is for books a child reads on their own. {@code marian} is for works about
+ * the Blessed Virgin Mary.
  */
 public final class BookLabels {
 
@@ -39,6 +40,7 @@ public final class BookLabels {
             "biography",
             "history",
             "prayer",
+            "marian",
             "classic",
             "poetry",
             "science",

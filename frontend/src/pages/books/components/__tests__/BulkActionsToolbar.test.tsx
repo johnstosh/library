@@ -1,5 +1,5 @@
 // (c) Copyright 2025 by Muczynski
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 import { BulkActionsToolbar } from '../BulkActionsToolbar'
@@ -14,8 +14,18 @@ vi.mock('@/api/branches', () => ({
   useBranches: () => ({ data: branchState.current }),
 }))
 
+const toastState = vi.hoisted(() => ({
+  success: vi.fn(),
+  error: vi.fn(),
+}))
+
+const addGenreState = vi.hoisted(() => ({
+  mutateAsync: vi.fn(),
+  isPending: false,
+}))
+
 vi.mock('@/hooks/useToast', () => ({
-  useToast: () => ({ success: vi.fn(), error: vi.fn() }),
+  useToast: () => toastState,
 }))
 
 vi.mock('@/api/books', () => ({
@@ -24,6 +34,7 @@ vi.mock('@/api/books', () => ({
   useBulkBookFromTitleAuthor: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useLookupBulkGenresWithProgress: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useLookupBulkReadingDifficultyWithProgress: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useAddGenreBulk: () => addGenreState,
   useNormalizeTitlesBulk: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
 
@@ -120,8 +131,38 @@ describe('BulkActionsToolbar stats', () => {
     )
 
     expect(screen.getByTestId('bulk-chicago-title')).toHaveTextContent('Chicago Title Case')
+    expect(screen.getByTestId('bulk-add-genre')).toHaveTextContent('Add Genre')
     expect(screen.queryByTestId('bulk-canonical-author')).not.toBeInTheDocument()
     expect(screen.queryByText('Canonical Author Names')).not.toBeInTheDocument()
+  })
+
+  it('adds the chosen genre to every selected title', async () => {
+    addGenreState.mutateAsync.mockResolvedValue({
+      genre: 'marian',
+      addedCount: 2,
+      alreadyHadCount: 0,
+      missingCount: 0,
+    })
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <BulkActionsToolbar
+          selectedIds={new Set([4, 9])}
+          onClearSelection={() => undefined}
+          tableCount={2}
+        />
+      </QueryClientProvider>,
+    )
+
+    fireEvent.click(screen.getByTestId('bulk-add-genre'))
+    expect(screen.getByTestId('add-genre-confirm')).toBeDisabled()
+    fireEvent.click(screen.getByTestId('add-genre-chip-marian'))
+    fireEvent.click(screen.getByTestId('add-genre-confirm'))
+
+    await waitFor(() => {
+      expect(addGenreState.mutateAsync).toHaveBeenCalledWith({ bookIds: [4, 9], genre: 'marian' })
+    })
+    expect(toastState.success).toHaveBeenCalledWith('Added Marian to 2 titles.')
   })
 
   it('falls back to Sacred Heart Library System when the first branch has no library system name', () => {

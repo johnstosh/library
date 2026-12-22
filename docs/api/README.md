@@ -32,7 +32,7 @@ The heading line is the method, a space, and the full path, for example `## GET 
 | [applications.md](applications.md) | `AppliedController` | `/api` | 6 |
 | [auth.md](auth.md) | `AuthController` | `/api/auth` | 3 |
 | [authors.md](authors.md) | `AuthorController` | `/api/authors` | 28 |
-| [books.md](books.md) | `BookController` | `/api/books` | 38 |
+| [books.md](books.md) | `BookController` | `/api/books` | 39 |
 | [prices.md](prices.md) | `BookPriceController` | `/api/prices` | 5 |
 | [books-from-feed.md](books-from-feed.md) | `BooksFromFeedController` | `/api/books-from-feed` | 8 |
 | [branches.md](branches.md) | `BranchController` | `/api/branches` | 6 |

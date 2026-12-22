@@ -14,6 +14,18 @@ Enum constants are the Java names. Several filters also accept a lowercase key; 
 - `matches` (`List<CatalogMatchRef>`)
 - `errorMessage` (`String`)
 
+## AddGenreRequestDto
+
+- `bookIds` (`List<Long>`)
+- `genre` (`String`)
+
+## AddGenreResultDto
+
+- `genre` (`String`)
+- `addedCount` (`int`)
+- `alreadyHadCount` (`int`)
+- `missingCount` (`int`)
+
 ## AdditionalShippingUpdateDto
 
 - `additionalShippingDollars` (`BigDecimal`)

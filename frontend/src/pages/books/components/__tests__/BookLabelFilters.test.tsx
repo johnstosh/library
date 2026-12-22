@@ -15,6 +15,7 @@ describe('formatBookLabel', () => {
     expect(formatBookLabel('slice-of-life')).toBe('Slice of Life')
     expect(formatBookLabel('talking-animals')).toBe('Talking Animals')
     expect(formatBookLabel('hagiography')).toBe('Hagiography')
+    expect(formatBookLabel('marian')).toBe('Marian')
     expect(formatBookLabel('fiction')).toBe('Fiction')
   })
 })
@@ -104,7 +105,8 @@ describe('GenreChips', () => {
     render(
       <GenreChips selected={['fiction']} onToggle={() => {}} dataTest="book-tags" />,
     )
-    expect(screen.getByTestId('book-tags').querySelectorAll('button')).toHaveLength(24)
+    expect(screen.getByTestId('book-tags').querySelectorAll('button')).toHaveLength(25)
+    expect(screen.getByTestId('genre-chip-marian')).toHaveTextContent('Marian')
     expect(screen.queryByText('made-up')).not.toBeInTheDocument()
   })
 })
