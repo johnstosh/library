@@ -57,7 +57,7 @@ export function AddGenreModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Add Genre"
-      size="lg"
+      size="xl"
       data-test="add-genre-modal"
       footer={
         <div className="flex justify-end gap-2">
@@ -87,6 +87,7 @@ export function AddGenreModal({
         onToggle={(next) => setGenre((current) => (current === next ? null : next))}
         dataTest="add-genre-chips"
         chipDataTestPrefix="add-genre-chip"
+        rows={6}
       />
     </Modal>
   )

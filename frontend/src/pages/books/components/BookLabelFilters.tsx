@@ -91,6 +91,8 @@ interface GenreChipsProps {
   onToggle: (genre: string) => void
   dataTest?: string
   chipDataTestPrefix?: string
+  /** How many chips stack in each column on a wide screen. Page filters use 3. */
+  rows?: 3 | 6
 }
 
 export function GenreChips({
@@ -98,12 +100,16 @@ export function GenreChips({
   onToggle,
   dataTest = 'genre-chips',
   chipDataTestPrefix = 'genre-chip',
+  rows = 3,
 }: GenreChipsProps) {
   const selectedSet = new Set(selected)
 
   return (
     <div
-      className="flex flex-wrap gap-1.5 sm:grid sm:grid-rows-3 sm:grid-flow-col sm:auto-cols-max sm:gap-x-4 sm:gap-y-1.5"
+      className={[
+        'flex flex-wrap gap-1.5 sm:grid sm:grid-flow-col sm:auto-cols-max sm:gap-x-4 sm:gap-y-1.5',
+        rows === 6 ? 'sm:grid-rows-6' : 'sm:grid-rows-3',
+      ].join(' ')}
       data-test={dataTest}
     >
       {SORTED_BOOK_LABELS.map((label) => {

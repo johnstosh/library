@@ -34,4 +34,14 @@ describe('AddGenreModal', () => {
     fireEvent.click(screen.getByTestId('add-genre-confirm'))
     expect(onConfirm).toHaveBeenCalledWith('marian')
   })
+
+  it('uses a wide popup and stacks six genres in each column', () => {
+    render(
+      <AddGenreModal isOpen selectedCount={2} isSaving={false} onClose={() => {}} onConfirm={() => {}} />,
+    )
+
+    expect(screen.getByTestId('add-genre-modal').className).toMatch(/max-w-4xl/)
+    expect(screen.getByTestId('add-genre-chips').className).toMatch(/grid-rows-6/)
+    expect(screen.getByTestId('add-genre-chips').className).not.toMatch(/overflow/)
+  })
 })

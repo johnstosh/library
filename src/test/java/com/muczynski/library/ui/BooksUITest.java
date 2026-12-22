@@ -964,6 +964,7 @@ public class BooksUITest {
         assertThat(page.locator("[data-test='add-genre-modal']")).isVisible();
         assertThat(page.locator("[data-test='add-genre-chip-marian']")).containsText("Marian");
         assertThat(page.locator("[data-test='add-genre-confirm']")).isDisabled();
+        assertGenreChipsFitInThePopup();
         page.click("[data-test='add-genre-chip-marian']");
         assertThat(page.locator("[data-test='add-genre-confirm']")).containsText("Add Marian");
         page.click("[data-test='add-genre-confirm']");
@@ -971,6 +972,47 @@ public class BooksUITest {
                 new Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN).setTimeout(10000L));
         assertThat(page.locator("[data-entity-id='1']")).containsText("Marian",
                 new LocatorAssertions.ContainsTextOptions().setTimeout(15000));
+    }
+
+    /**
+     * The Add Genre popup stacks six chips per column inside a wide panel.
+     * Every chip's box stays inside the panel, and the overlay does not scroll sideways.
+     */
+    private void assertGenreChipsFitInThePopup() {
+        BoundingBox modalBox = page.locator("[data-test='add-genre-modal']").boundingBox();
+        BoundingBox chipsBox = page.locator("[data-test='add-genre-chips']").boundingBox();
+        Assertions.assertNotNull(modalBox);
+        Assertions.assertNotNull(chipsBox);
+        Assertions.assertTrue(modalBox.width >= 800,
+                "Add Genre popup should be wide, was " + modalBox.width);
+        Assertions.assertTrue(chipsBox.x >= modalBox.x - 1,
+                "chips start outside the popup");
+        Assertions.assertTrue(chipsBox.x + chipsBox.width <= modalBox.x + modalBox.width + 1,
+                "chips extend past the right edge of the popup");
+        Assertions.assertTrue(chipsBox.y + chipsBox.height <= modalBox.y + modalBox.height + 1,
+                "chips extend past the bottom of the popup");
+
+        int chipCount = page.locator("[data-test^='add-genre-chip-']").count();
+        for (int i = 0; i < chipCount; i++) {
+            BoundingBox chip = page.locator("[data-test^='add-genre-chip-']").nth(i).boundingBox();
+            Assertions.assertNotNull(chip);
+            Assertions.assertTrue(chip.x >= modalBox.x - 1 && chip.x + chip.width <= modalBox.x + modalBox.width + 1,
+                    "a genre chip sits outside the popup");
+        }
+
+        String templateRows = (String) page.locator("[data-test='add-genre-chips']")
+                .evaluate("el => getComputedStyle(el).gridTemplateRows");
+        Assertions.assertEquals(6, templateRows.trim().isEmpty() ? 0 : templateRows.trim().split("\\s+").length,
+                "expected six chips per column, grid-template-rows was " + templateRows);
+
+        Boolean scrollsSideways = (Boolean) page.evaluate("""
+                () => {
+                  const modal = document.querySelector("[data-test='add-genre-modal']");
+                  const scroller = modal && modal.closest('.overflow-y-auto');
+                  return scroller != null && scroller.scrollWidth > scroller.clientWidth + 1;
+                }
+                """);
+        Assertions.assertNotEquals(Boolean.TRUE, scrollsSideways, "Add Genre popup should not scroll sideways");
     }
 
     @Test
