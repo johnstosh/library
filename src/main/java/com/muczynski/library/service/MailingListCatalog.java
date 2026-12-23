@@ -3,6 +3,7 @@
  */
 package com.muczynski.library.service;
 
+import com.muczynski.library.domain.Author;
 import com.muczynski.library.domain.Title;
 import com.muczynski.library.repository.BookRepository;
 import org.springframework.stereotype.Service;
@@ -35,6 +36,18 @@ public class MailingListCatalog {
         return snapshots(bookRepository.findAddedToLibraryBetween(startUtcInclusive, endUtcExclusive), false);
     }
 
+    /**
+     * English is not applied here. A title may store several languages,
+     * and the issue keeps only those that name English.
+     */
+    public List<Title> marianMusic() {
+        List<Long> ids = bookRepository.findMusicIdsByTag("marian");
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return marianSnapshots(bookRepository.findAllById(ids));
+    }
+
     public List<Title> tagged(Collection<String> tags) {
         if (tags == null || tags.isEmpty()) {
             return List.of();
@@ -56,6 +69,29 @@ public class MailingListCatalog {
                 continue;
             }
             copies.add(snapshot(book, withTags));
+        }
+        return copies;
+    }
+
+    private static List<Title> marianSnapshots(List<Title> books) {
+        if (books == null || books.isEmpty()) {
+            return List.of();
+        }
+        List<Title> copies = new ArrayList<>(books.size());
+        for (Title book : books) {
+            if (book == null) {
+                continue;
+            }
+            Title copy = snapshot(book, true);
+            copy.setItemType(book.getItemType());
+            copy.setLanguage(book.getLanguage());
+            Author author = book.getAuthor();
+            if (author != null && author.getName() != null && !author.getName().isBlank()) {
+                Author detached = new Author();
+                detached.setName(author.getName());
+                copy.setAuthor(detached);
+            }
+            copies.add(copy);
         }
         return copies;
     }

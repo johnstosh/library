@@ -43,9 +43,11 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Signs patrons up and sends one issue at once. Weekly saint lists send the
- * upcoming week. The other lists send the previous period. Scheduled issues
- * go out at most once per Eastern occurrence. A scheduled issue with no books
- * is not sent. The signup issue is still sent in that case.
+ * upcoming week. Marian Songs sends tomorrow's English Marian music, and one
+ * shared title when that day has none. The other lists send the previous
+ * period. Scheduled issues go out at most once per Eastern occurrence. A
+ * scheduled issue with no books is not sent. The signup issue is still sent
+ * in that case.
  */
 @Service
 public class MailingListService {
@@ -434,6 +436,10 @@ public class MailingListService {
                     topic.requiredTags(),
                     site,
                     random);
+            case MARIAN_SONGS -> MailingListIssues.marianSongs(
+                    catalog.marianMusic(),
+                    today.plusDays(1),
+                    site);
         };
     }
 

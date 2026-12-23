@@ -530,4 +530,12 @@ public interface BookRepository extends JpaRepository<Title, Long> {
 
     @Query("SELECT DISTINCT b.id FROM Title b JOIN b.tagsList t WHERE t IN :tags")
     List<Long> findIdsByAnyTag(@Param("tags") java.util.Collection<String> tags);
+
+    /**
+     * Music titles that carry one canonical genre tag, such as {@code marian}.
+     * Language is filtered by the caller because a stored value may list several names.
+     */
+    @Query("SELECT DISTINCT b.id FROM Title b JOIN b.tagsList t "
+            + "WHERE b.itemType = com.muczynski.library.domain.ItemType.MUSIC AND t = :tag")
+    List<Long> findMusicIdsByTag(@Param("tag") String tag);
 }

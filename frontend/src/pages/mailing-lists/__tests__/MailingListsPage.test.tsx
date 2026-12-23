@@ -78,6 +78,9 @@ describe('MailingListsPage', () => {
     expect(screen.getByTestId('mailing-list-unsubscribe-READ_ALOUD_BOOKS')).toBeInTheDocument()
 
     const openList = screen.getByTestId('mailing-list-LIVES_OF_SAINTS')
+    expect(screen.getByTestId('mailing-list-MARIAN_SONGS').parentElement).toHaveTextContent(
+      "Marian Songs — Tomorrow's English Marian music",
+    )
     expect(openList).not.toBeChecked()
     expect(screen.queryByTestId('mailing-list-unsubscribe-LIVES_OF_SAINTS')).not.toBeInTheDocument()
 

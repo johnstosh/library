@@ -6,6 +6,7 @@ package com.muczynski.library.service;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.EmailMethod;
 import com.muczynski.library.domain.GlobalSettings;
@@ -29,6 +30,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.LoggerFactory;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.LocalDate;
+import java.time.MonthDay;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -97,6 +100,7 @@ class MailingListServiceTest {
         lenient().when(catalog.feastBooks()).thenReturn(List.of());
         lenient().when(catalog.addedBetween(any(), any())).thenReturn(List.of());
         lenient().when(catalog.tagged(any())).thenReturn(List.of());
+        lenient().when(catalog.marianMusic()).thenReturn(List.of());
         lenient().when(branchRepository.findAll()).thenReturn(List.of());
 
         GlobalSettings settings = new GlobalSettings();
@@ -300,6 +304,54 @@ class MailingListServiceTest {
     }
 
     @Test
+    void marianSongsSendsTomorrowsTitlesAndTheSameFallbackToEverySubscriber() {
+        ZonedDateTime now = ZonedDateTime.of(2026, 12, 23, 4, 0, 0, 0, MailingListWindows.ZONE);
+        Title tomorrow = marianSong(2L, "O Come Divine Messiah", MonthDay.of(12, 24));
+        Title otherDay = marianSong(8L, "Hail Holy Queen", MonthDay.of(8, 22));
+        when(catalog.marianMusic()).thenReturn(List.of(otherDay, tomorrow));
+        rows.add(subscription("daily@example.com", MailingListTopic.MARIAN_SONGS,
+                MailingFrequency.DAILY, true, "token-daily"));
+        rows.add(subscription("weekly@example.com", MailingListTopic.MARIAN_SONGS,
+                MailingFrequency.WEEKLY, true, "token-weekly"));
+
+        service.sendScheduled(MailingFrequency.DAILY, now);
+        service.sendScheduled(MailingFrequency.WEEKLY, now);
+        service.subscribe("signup@example.com", List.of(MailingListTopic.MARIAN_SONGS),
+                MailingFrequency.MONTHLY, now, new Random(99));
+
+        assertEquals(3, sender.sent.size());
+        for (EmailMessage message : sender.sent) {
+            assertTrue(message.getSubject().startsWith("Marian Songs"));
+            assertTrue(message.getHtmlBody().contains("O Come Divine Messiah"));
+            assertFalse(message.getHtmlBody().contains("Hail Holy Queen"));
+        }
+
+        sender.sent.clear();
+        rows.clear();
+        Title alpha = marianSong(1L, "Alpha Hymn", null);
+        Title beta = marianSong(2L, "Beta Hymn", MonthDay.of(1, 1));
+        when(catalog.marianMusic()).thenReturn(List.of(beta, alpha));
+        rows.add(subscription("one@example.com", MailingListTopic.MARIAN_SONGS,
+                MailingFrequency.DAILY, true, "token-one"));
+        rows.add(subscription("two@example.com", MailingListTopic.MARIAN_SONGS,
+                MailingFrequency.DAILY, true, "token-two"));
+
+        service.sendScheduled(MailingFrequency.DAILY, now);
+
+        assertEquals(2, sender.sent.size());
+        int index = Math.floorMod(LocalDate.of(2026, 12, 24).toEpochDay(), 2);
+        String expected = index == 0 ? "Alpha Hymn" : "Beta Hymn";
+        String other = index == 0 ? "Beta Hymn" : "Alpha Hymn";
+        assertEquals(
+                sender.sent.get(0).getTextBody().replace("token-one", "TOKEN"),
+                sender.sent.get(1).getTextBody().replace("token-two", "TOKEN"));
+        assertTrue(sender.sent.get(0).getHtmlBody().contains(expected));
+        assertFalse(sender.sent.get(0).getHtmlBody().contains(other));
+        assertTrue(sender.sent.get(1).getHtmlBody().contains(expected));
+        assertFalse(sender.sent.get(1).getHtmlBody().contains(other));
+    }
+
+    @Test
     void moveEmailStopsTheOldAddressWhenTheNewAddressAlreadyHasTheList() {
         MailingListSubscription oldRow = subscription("old@example.com", MailingListTopic.ADULT_FICTION,
                 MailingFrequency.MONTHLY, true, "token-old");
@@ -327,6 +379,17 @@ class MailingListServiceTest {
 
         assertEquals("old@example.com", row.getEmail());
         assertFalse(row.isActive());
+    }
+
+    private static Title marianSong(Long id, String title, MonthDay feast) {
+        Title book = new Title();
+        book.setId(id);
+        book.setTitle(title);
+        book.setItemType(ItemType.MUSIC);
+        book.setLanguage("English");
+        book.setTagsList(List.of("marian"));
+        book.setRelatedFeastDay(feast);
+        return book;
     }
 
     private static MailingListSubscription subscription(String email, MailingListTopic topic,

@@ -5,12 +5,15 @@ package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
 import com.muczynski.library.domain.Title;
+import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.MainCharacterSex;
 import com.muczynski.library.domain.BookLabels;
+import com.muczynski.library.domain.MusicLanguage;
 import com.muczynski.library.email.HtmlText;
 import com.muczynski.library.service.MailingListWindows.DayWindow;
 import com.muczynski.library.service.MailingListWindows.InstantWindow;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.MonthDay;
 import java.time.format.TextStyle;
@@ -99,6 +102,65 @@ public final class MailingListIssues {
                 .thenComparing(MailingListIssues::title, String.CASE_INSENSITIVE_ORDER)
                 .thenComparing(Title::getId, Comparator.nullsLast(Comparator.naturalOrder())));
         return render(matches, false, baseUrl);
+    }
+
+    /**
+     * English Marian music for one calendar day. Every title whose feast day
+     * is that day is included. When the day has none, one title from the same
+     * pool is chosen. The choice depends only on the day and the title ids,
+     * so every subscriber receives that title.
+     */
+    public static Issue marianSongs(List<Title> books, LocalDate day, String baseUrl) {
+        if (day == null) {
+            return Issue.none();
+        }
+        List<Title> pool = marianPool(books);
+        MonthDay feast = MonthDay.from(day);
+        List<Title> matches = new ArrayList<>();
+        for (Title book : pool) {
+            if (feast.equals(book.getRelatedFeastDay())) {
+                matches.add(book);
+            }
+        }
+        if (!matches.isEmpty()) {
+            matches.sort(Comparator
+                    .comparing(Title::getRelatedFeastDay, Comparator.nullsLast(Comparator.naturalOrder()))
+                    .thenComparing(MailingListIssues::title, String.CASE_INSENSITIVE_ORDER)
+                    .thenComparing(Title::getId, Comparator.nullsLast(Comparator.naturalOrder())));
+            return render(matches, true, baseUrl);
+        }
+        if (pool.isEmpty()) {
+            return Issue.none();
+        }
+        pool.sort(Comparator.comparing(Title::getId, Comparator.nullsLast(Comparator.naturalOrder())));
+        int index = Math.floorMod(day.toEpochDay(), pool.size());
+        return render(List.of(pool.get(index)), false, baseUrl);
+    }
+
+    /**
+     * Item type music, language English, and the marian genre.
+     * {@code Latin, English} matches. {@code Old English} does not.
+     */
+    static List<Title> marianPool(List<Title> books) {
+        List<Title> pool = new ArrayList<>();
+        if (books == null) {
+            return pool;
+        }
+        Set<Long> seen = new HashSet<>();
+        for (Title book : books) {
+            if (!marianEligible(book) || !seen.add(book.getId())) {
+                continue;
+            }
+            pool.add(book);
+        }
+        return pool;
+    }
+
+    static boolean marianEligible(Title book) {
+        return eligible(book)
+                && book.getItemType() == ItemType.MUSIC
+                && MusicLanguage.matchesToken(book.getLanguage(), "English")
+                && hasAllTags(book, List.of("marian"));
     }
 
     public static Issue oneRandom(List<Title> books, List<String> requiredTags, String baseUrl, Random random) {

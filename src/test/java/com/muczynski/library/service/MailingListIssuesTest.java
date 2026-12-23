@@ -4,6 +4,7 @@
 package com.muczynski.library.service;
 
 import com.muczynski.library.domain.Author;
+import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.MainCharacterSex;
 import com.muczynski.library.domain.MailingFrequency;
@@ -231,6 +232,63 @@ class MailingListIssuesTest {
     }
 
     @Test
+    void marianSongsSendTomorrowsEnglishMusicAndShareOneFallback() {
+        LocalDate tomorrow = LocalDate.of(2026, 12, 24);
+        Title feast = marian(2L, "O Come Divine Messiah", "English", MonthDay.of(12, 24));
+        Title alsoFeast = marian(9L, "A Christmas Hymn", "Latin, English", MonthDay.of(12, 24));
+        Title otherDay = marian(1L, "Hail Holy Queen", "English", MonthDay.of(8, 22));
+        Title noFeast = marian(4L, "Daily Hymn", "english", null);
+        Title oldEnglish = marian(5L, "Old English Hymn", "Old English", MonthDay.of(12, 24));
+        Title latin = marian(6L, "Salve Regina", "Latin", MonthDay.of(12, 24));
+        Title literature = marian(7L, "A Marian Book", "English", MonthDay.of(12, 24));
+        literature.setItemType(ItemType.LITERATURE);
+        Title untagged = marian(8L, "Not Marian", "English", MonthDay.of(12, 24));
+        untagged.setTagsList(List.of("music"));
+        Title blank = marian(3L, " ", "English", MonthDay.of(12, 24));
+        List<Title> books = List.of(
+                otherDay, latin, alsoFeast, blank, literature, feast, oldEnglish, noFeast, untagged);
+
+        MailingListIssues.Issue issue = MailingListIssues.marianSongs(books, tomorrow, BASE);
+
+        assertEquals(2, issue.bookCount());
+        assertTrue(issue.text().indexOf("A Christmas Hymn") < issue.text().indexOf("O Come Divine Messiah"));
+        assertTrue(issue.text().contains("A Christmas Hymn |  | December 24\n" + BASE + "/titles/9"));
+        assertTrue(issue.text().contains("O Come Divine Messiah |  | December 24\n" + BASE + "/titles/2"));
+        assertTrue(issue.html().contains(">Feast day<"));
+        assertFalse(issue.text().contains("Hail Holy Queen"));
+        assertFalse(issue.text().contains("Daily Hymn"));
+        assertFalse(issue.text().contains("Old English Hymn"));
+        assertFalse(issue.text().contains("Salve Regina"));
+        assertFalse(issue.text().contains("A Marian Book"));
+        assertFalse(issue.text().contains("Not Marian"));
+
+        Title alpha = marian(1L, "Alpha", "English", MonthDay.of(5, 1));
+        Author author = new Author();
+        author.setName("Ada & <Bob>");
+        alpha.setAuthor(author);
+        Title beta = marian(2L, "Beta", "English", null);
+        List<Title> pool = List.of(beta, alpha);
+        MailingListIssues.Issue forward = MailingListIssues.marianSongs(pool, tomorrow, BASE);
+        MailingListIssues.Issue backward = MailingListIssues.marianSongs(List.of(alpha, beta), tomorrow, BASE);
+        int index = Math.floorMod(tomorrow.toEpochDay(), 2);
+        String expected = index == 0 ? "Alpha" : "Beta";
+        String other = index == 0 ? "Beta" : "Alpha";
+        assertEquals(1, forward.bookCount());
+        assertEquals(forward.text(), backward.text());
+        assertTrue(forward.text().contains(expected));
+        assertFalse(forward.text().contains(other));
+        assertFalse(forward.html().contains(">Feast day<"));
+        if (index == 0) {
+            assertTrue(forward.html().contains("Ada &amp; &lt;Bob&gt;"));
+            assertFalse(forward.text().contains("Ada"));
+        }
+
+        assertEquals(0, MailingListIssues.marianSongs(List.of(latin, literature, untagged), tomorrow, BASE).bookCount());
+        assertEquals(MailingListIssues.NO_BOOKS,
+                MailingListIssues.marianSongs(List.of(), tomorrow, BASE).text());
+    }
+
+    @Test
     void emptyIssueSaysThereAreNoBooks() {
         MailingListIssues.Issue issue = MailingListIssues.oneRandom(
                 List.of(), List.of("read-aloud"), BASE, new Random(1));
@@ -266,6 +324,14 @@ class MailingListIssuesTest {
         Title book = book(id, title);
         book.setRelatedFeastDay(feast);
         book.setRelatedFeastDayExplanation(explanation);
+        return book;
+    }
+
+    private static Title marian(Long id, String title, String language, MonthDay feast) {
+        Title book = feast(id, title, feast, null);
+        book.setItemType(ItemType.MUSIC);
+        book.setLanguage(language);
+        book.setTagsList(List.of("marian"));
         return book;
     }
 

@@ -11,6 +11,7 @@ export type MailingListId =
   | 'READ_ALOUD_BOOKS'
   | 'NEW_CATALOG_ENTRIES'
   | 'ADULT_FICTION'
+  | 'MARIAN_SONGS'
 
 export type MailingFrequency = 'DAILY' | 'WEEKLY' | 'MONTHLY'
 

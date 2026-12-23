@@ -16,7 +16,8 @@ public enum MailingListTopic {
     CHILDRENS_FICTION("Childrens Fiction"),
     READ_ALOUD_BOOKS("Read-aloud Titles"),
     NEW_CATALOG_ENTRIES("New Catalog Entries"),
-    ADULT_FICTION("Adult Fiction");
+    ADULT_FICTION("Adult Fiction"),
+    MARIAN_SONGS("Marian Songs");
 
     private final String displayName;
 
@@ -37,7 +38,8 @@ public enum MailingListTopic {
             case CHILDRENS_FICTION -> List.of("childrens", "fiction");
             case READ_ALOUD_BOOKS -> List.of("read-aloud");
             case ADULT_FICTION -> List.of("adult", "fiction");
-            case LIVES_OF_SAINTS, LIVES_OF_MEN_SAINTS, LIVES_OF_WOMEN_SAINTS, NEW_CATALOG_ENTRIES -> List.of();
+            case LIVES_OF_SAINTS, LIVES_OF_MEN_SAINTS, LIVES_OF_WOMEN_SAINTS, NEW_CATALOG_ENTRIES, MARIAN_SONGS ->
+                    List.of();
         };
     }
 
