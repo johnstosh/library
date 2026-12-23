@@ -60,7 +60,7 @@ The Data Management page displays real-time database statistics showing:
 
 These statistics are fetched from the `/api/import/stats` endpoint which returns actual database counts (not cached/paginated data from the frontend). The statistics are displayed in a grid format below the "Database Export/Import" header, providing a quick overview of the database contents before export. The same counts are used in the export filename.
 
-Literature and music each have a language breakdown under those totals. A title stored as `Latin, English` counts once toward Latin and once toward English. The chips are alphabetical. A blank language is shown as Unset and sorts with that word.
+Literature and music each have their own section immediately above Titles by Genre, in the same card layout as that section. A title stored as `Latin, English` counts once toward Latin and once toward English. Languages are alphabetical. A blank language is shown as Unset and sorts with that word. Every section on the page uses the same green header bar.
 
 ### Titles Availability (Data Management)
 

@@ -1,5 +1,5 @@
 // (c) Copyright 2025 by Muczynski
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { SuccessMessage } from '@/components/ui/SuccessMessage'
@@ -56,6 +56,8 @@ import {
   PiImage,
   PiTag,
   PiBooks,
+  PiBookOpen,
+  PiMusicNotes,
   PiStar,
   PiWrench,
   PiArrowClockwise,
@@ -182,38 +184,58 @@ function DuplicateBookCell({
   )
 }
 
+/** One green bar for every section on this page. */
+const SECTION_BAR = 'bg-green-700 px-6 py-4 text-white'
+const SECTION_CAPTION = 'text-sm text-green-100'
+
 function LanguageBreakdown({
   title,
+  description,
+  icon,
   rows,
   testId,
 }: {
   title: string
+  description: string
+  icon: ReactNode
   rows?: LanguageCount[]
   testId: string
 }) {
   const items = rows ?? []
   return (
-    <div className="mt-4 text-left" data-test={testId}>
-      <h3 className="text-sm font-medium text-gray-700 mb-2">{title}</h3>
-      {items.length === 0 ? (
-        <p className="text-sm text-gray-500">None</p>
-      ) : (
-        <ul className="flex flex-wrap gap-2">
-          {items.map((row) => {
-            const name = row.language?.trim() ? row.language : 'Unset'
-            return (
-              <li
-                key={name}
-                className="px-2.5 py-1 rounded-full bg-white border border-gray-200 text-sm text-gray-700"
-                data-test={`${testId}-row`}
-              >
-                <span className="font-medium">{name}</span>
-                <span className="text-gray-500"> {row.count}</span>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+    <div className="bg-white rounded-lg shadow overflow-hidden mb-6" data-test={testId}>
+      <div className={SECTION_BAR}>
+        <div className="flex items-center gap-3">
+          {icon}
+          <div>
+            <h2 className="text-xl font-bold">{title}</h2>
+            <p className={SECTION_CAPTION}>{description}</p>
+          </div>
+        </div>
+      </div>
+      <div className="p-6">
+        {items.length === 0 ? (
+          <p className="text-gray-500 text-sm">No language data available.</p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            {items.map((row) => {
+              const name = row.language?.trim() ? row.language : 'Unset'
+              return (
+                <div
+                  key={name}
+                  data-test={`${testId}-row`}
+                  className="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-lg px-4 py-3"
+                >
+                  <span className="text-sm font-medium text-gray-700 truncate mr-2">{name}</span>
+                  <span className={`text-lg font-bold tabular-nums flex-shrink-0 ${row.count > 0 ? 'text-green-700' : 'text-gray-400'}`}>
+                    {row.count}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
     </div>
   )
 }
@@ -614,12 +636,12 @@ export function DataManagementPage() {
 
       {/* JSON Export/Import Section */}
       <div className="bg-white rounded-lg shadow overflow-hidden mb-6">
-        <div className="bg-primary-600 px-6 py-4 text-white">
+        <div className={SECTION_BAR}>
           <div className="flex items-center gap-3">
             <PiDatabase className="w-8 h-8" />
             <div>
               <h2 className="text-xl font-bold">Database Export/Import</h2>
-              <p className="text-sm text-primary-100">
+              <p className={SECTION_CAPTION}>
                 Export all branch data to JSON or import from a backup file
               </p>
             </div>
@@ -672,16 +694,6 @@ export function DataManagementPage() {
               <div className="text-sm text-gray-600">Art</div>
             </div>
           </div>
-          <LanguageBreakdown
-            title="Literature by language"
-            rows={dbStats?.literatureByLanguage}
-            testId="literature-by-language"
-          />
-          <LanguageBreakdown
-            title="Music by language"
-            rows={dbStats?.musicByLanguage}
-            testId="music-by-language"
-          />
         </div>
 
         <div className="p-6 grid md:grid-cols-2 gap-6">
@@ -751,12 +763,12 @@ export function DataManagementPage() {
 
       {/* Photo Export/Import Section */}
       <div className="bg-white rounded-lg shadow overflow-hidden mb-6">
-        <div className="bg-purple-600 px-6 py-4 text-white">
+        <div className={SECTION_BAR}>
           <div className="flex items-center gap-3">
             <PiImage className="w-8 h-8" />
             <div>
               <h2 className="text-xl font-bold">Photo Export/Import</h2>
-              <p className="text-sm text-purple-100">
+              <p className={SECTION_CAPTION}>
                 Export or import title, author, and loan photos as a ZIP file
               </p>
             </div>
@@ -941,14 +953,29 @@ export function DataManagementPage() {
         </ul>
       </div>
 
+      <LanguageBreakdown
+        title="Music by Language"
+        description="Number of music titles in each language, in alphabetical order"
+        icon={<PiMusicNotes className="w-8 h-8" />}
+        rows={dbStats?.musicByLanguage}
+        testId="music-by-language"
+      />
+      <LanguageBreakdown
+        title="Literature by Language"
+        description="Number of literature titles in each language, in alphabetical order"
+        icon={<PiBookOpen className="w-8 h-8" />}
+        rows={dbStats?.literatureByLanguage}
+        testId="literature-by-language"
+      />
+
       {/* Titles by Label Section */}
       <div className="bg-white rounded-lg shadow overflow-hidden mb-6">
-        <div className="bg-green-600 px-6 py-4 text-white">
+        <div className={SECTION_BAR}>
           <div className="flex items-center gap-3">
             <PiTag className="w-8 h-8" />
             <div>
               <h2 className="text-xl font-bold">Titles by Genre</h2>
-              <p className="text-sm text-green-100">
+              <p className={SECTION_CAPTION}>
                 Number of titles tagged with each genre, sorted by most popular
               </p>
             </div>
@@ -979,12 +1006,12 @@ export function DataManagementPage() {
 
       {/* Titles Availability Section */}
       <div className="bg-white rounded-lg shadow overflow-hidden mb-6" data-test="availability-stats-section">
-        <div className="bg-teal-600 px-6 py-4 text-white">
+        <div className={SECTION_BAR}>
           <div className="flex items-center gap-3">
             <PiBooks className="w-8 h-8" />
             <div>
               <h2 className="text-xl font-bold">Titles Availability</h2>
-              <p className="text-sm text-teal-100">
+              <p className={SECTION_CAPTION}>
                 Title counts by resource type, call number, status, and library availability
               </p>
             </div>
@@ -1021,12 +1048,12 @@ export function DataManagementPage() {
       </div>
 
       <div className="bg-white rounded-lg shadow overflow-hidden mb-6" data-test="favorite-stats-section">
-        <div className="bg-rose-700 px-6 py-4 text-white">
+        <div className={SECTION_BAR}>
           <div className="flex items-center gap-3">
             <PiStar className="w-8 h-8" />
             <div>
               <h2 className="text-xl font-bold">Favorites Statistics</h2>
-              <p className="text-sm text-rose-100">
+              <p className={SECTION_CAPTION}>
                 Favorite-list memberships across all users, titles and authors counted separately
               </p>
             </div>
@@ -1063,12 +1090,12 @@ export function DataManagementPage() {
 
       {/* Duplicate Titles (Issue #351) */}
       <div className="bg-white rounded-lg shadow overflow-hidden mb-6" data-test="duplicate-titles-section">
-        <div className="bg-amber-700 px-6 py-4 text-white">
+        <div className={SECTION_BAR}>
           <div className="flex items-center gap-3">
             <PiCopy className="w-8 h-8" />
             <div>
               <h2 className="text-xl font-bold">Duplicate Titles</h2>
-              <p className="text-sm text-amber-100">
+              <p className={SECTION_CAPTION}>
                 Find near-duplicate titles and alternate titles using keyword overlap and
                 Jaro–Winkler closeness. Copy suffixes like &quot;, c. 2&quot; are collapsed so
                 only one copy is considered. Withdrawn titles are left out. Shows the top 100
@@ -1250,12 +1277,12 @@ export function DataManagementPage() {
 
       {/* Maintenance Section - Illegal Genres Cleanup (Issue #347) */}
       <div className="bg-white rounded-lg shadow overflow-hidden mb-6" data-test="maintenance-section">
-        <div className="bg-indigo-600 px-6 py-4 text-white">
+        <div className={SECTION_BAR}>
           <div className="flex items-center gap-3">
             <PiWrench className="w-8 h-8" />
             <div>
               <h2 className="text-xl font-bold">Maintenance</h2>
-              <p className="text-sm text-indigo-100">
+              <p className={SECTION_CAPTION}>
                 Cleanup tasks for the catalog. The count stays blank as a dash until you click Recalc.
               </p>
             </div>

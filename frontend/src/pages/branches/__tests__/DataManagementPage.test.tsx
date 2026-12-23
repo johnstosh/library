@@ -390,6 +390,48 @@ describe('DataManagementPage Favorites Statistics', () => {
   })
 })
 
+function compactRows(testId: string) {
+  return screen.getAllByTestId(testId).map((row) =>
+    Array.from(row.querySelectorAll('span'))
+      .map((span) => span.textContent?.trim() ?? '')
+      .join(' '),
+  )
+}
+
+function sectionBar(name: string) {
+  const heading = screen.getByRole('heading', { name })
+  return heading.parentElement?.parentElement?.parentElement ?? null
+}
+
+describe('DataManagementPage section layout', () => {
+  it('places language sections above Titles by Genre and uses one green bar', () => {
+    renderPage()
+
+    const music = screen.getByTestId('music-by-language')
+    const literature = screen.getByTestId('literature-by-language')
+    const genre = screen.getByRole('heading', { name: 'Titles by Genre' })
+
+    expect(music.compareDocumentPosition(literature) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(literature.compareDocumentPosition(genre) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    for (const name of [
+      'Database Export/Import',
+      'Photo Export/Import',
+      'Music by Language',
+      'Literature by Language',
+      'Titles by Genre',
+      'Titles Availability',
+      'Favorites Statistics',
+      'Duplicate Titles',
+      'Maintenance',
+    ]) {
+      const bar = sectionBar(name)
+      expect(bar).toHaveClass('bg-green-700')
+      expect(bar?.className ?? '').not.toMatch(/bg-(primary|purple|teal|rose|amber|indigo)-/)
+    }
+  })
+})
+
 describe('DataManagementPage database statistics', () => {
   it('shows Favorites after Loans and before Prices', () => {
     renderPage()
@@ -404,18 +446,22 @@ describe('DataManagementPage database statistics', () => {
     expect(prices).toHaveTextContent('Prices')
     expect(screen.getByTestId('stat-literature')).toHaveTextContent('6')
     expect(screen.getByTestId('stat-literature')).toHaveTextContent('Literature')
+    expect(screen.getByTestId('database-stats').contains(screen.getByTestId('literature-by-language'))).toBe(false)
+    expect(screen.getByTestId('literature-by-language')).toHaveTextContent('Literature by Language')
     expect(screen.getByTestId('literature-by-language')).toHaveTextContent('English')
     expect(screen.getByTestId('literature-by-language')).toHaveTextContent('6')
-    expect(
-      screen.getAllByTestId('literature-by-language-row').map((row) => row.textContent),
-    ).toEqual(['English 6', 'Latin 2'])
+    expect(compactRows('literature-by-language-row')).toEqual(['English 6', 'Latin 2'])
+    expect(screen.getByTestId('music-by-language')).toHaveTextContent('Music by Language')
     expect(screen.getByTestId('music-by-language')).toHaveTextContent('Latin')
     expect(screen.getByTestId('music-by-language')).toHaveTextContent('Unset')
-    expect(screen.getAllByTestId('music-by-language-row').map((row) => row.textContent)).toEqual([
+    expect(compactRows('music-by-language-row')).toEqual([
       'German 4',
       'Latin 2',
       'Unset 1',
     ])
+    const musicRow = screen.getAllByTestId('music-by-language-row')[0]
+    expect(musicRow).toHaveClass('bg-gray-50', 'border', 'rounded-lg', 'justify-between')
+    expect(musicRow.parentElement).toHaveClass('grid', 'grid-cols-2', 'sm:grid-cols-3', 'md:grid-cols-4')
     expect(screen.getByTestId('stat-music')).toHaveTextContent('3')
     expect(screen.getByTestId('stat-music')).toHaveTextContent('Music')
     expect(screen.getByTestId('stat-art')).toHaveTextContent('1')
