@@ -1,5 +1,6 @@
 // (c) Copyright 2025 by Muczynski
-import { BookCoverType } from '@/types/enums'
+import { BookCoverType, ItemType } from '@/types/enums'
+import { ITEM_TYPE_FILTER_LABELS } from '@/utils/itemType'
 
 /** Catalog and price bindings in form/filter order, Unknown last. */
 export const BOOK_BINDING_FILTER_VALUES: BookCoverType[] = [
@@ -65,6 +66,29 @@ export function bookBindingDisplay(
     return 'Electronic resource'
   }
   return bookBindingLabel(bindingOrBook as string | null | undefined)
+}
+
+/**
+ * Binding line under a title on Titles, Search, and Prices.
+ * An electronic resource is named by item type. A missing type is literature.
+ */
+export function previewBindingLabel(book: {
+  binding?: string | null
+  electronicResource?: boolean | null
+  itemType?: string | null
+}): string {
+  if (book.electronicResource === true) {
+    return `${previewItemTypeName(book.itemType)} electronic resource`
+  }
+  return bookBindingLabel(book.binding)
+}
+
+function previewItemTypeName(itemType?: string | null): string {
+  const key = (itemType ?? '').trim().toLowerCase()
+  if (key === ItemType.MUSIC || key === ItemType.LITERATURE || key === ItemType.ART) {
+    return ITEM_TYPE_FILTER_LABELS[key]
+  }
+  return ITEM_TYPE_FILTER_LABELS[ItemType.LITERATURE]
 }
 
 

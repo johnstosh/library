@@ -3,10 +3,11 @@ import { EntityLink } from '@/components/ui/EntityLink'
 import { IconButton } from '@/components/ui/IconButton'
 import { GrokipediaIcon } from '@/components/ui/Icons'
 import type { BookDto } from '@/types/dtos'
+import { previewAuthorCredit } from '@/utils/catalogPreview'
 import { grokipediaUrls, truncate } from '@/utils/formatters'
 
 interface BookAuthorLineProps {
-  book: Pick<BookDto, 'id' | 'author' | 'authorId' | 'authorGrokipediaUrl'>
+  book: Pick<BookDto, 'id' | 'author' | 'authorId' | 'authorGrokipediaUrl' | 'additionalAuthors'>
   linkTestId: string
   /** First icon uses this id. Later icons append `-{index}`. */
   grokipediaTestId: string
@@ -16,7 +17,7 @@ interface BookAuthorLineProps {
 }
 
 /**
- * Author credit under a title. A blank author omits the word "by".
+ * Author credit under a title. A blank author shows additional authors.
  * A Grokipedia link can still appear when the name is missing.
  */
 export function BookAuthorLine({
@@ -27,22 +28,23 @@ export function BookAuthorLine({
   stopPropagation = false,
   className = 'text-sm flex items-center gap-1 min-w-0 flex-wrap',
 }: BookAuthorLineProps) {
-  const name = book.author?.trim() ?? ''
+  const primary = book.author?.trim() ?? ''
+  const name = previewAuthorCredit(book.author, book.additionalAuthors)
   const urls = grokipediaUrls(book.authorGrokipediaUrl)
   if (!name && urls.length === 0) return null
-  const shown = name && truncateAt != null ? truncate(name, truncateAt) : name
+  const shown = name && truncateAt != null && primary ? truncate(name, truncateAt) : name
 
   return (
     <div className={className}>
       {name && (
         <>
           <span className="text-gray-500 shrink-0">by </span>
-          {book.authorId ? (
+          {primary && book.authorId ? (
             <EntityLink to={`/authors/${book.authorId}`} data-test={linkTestId}>
               {shown}
             </EntityLink>
           ) : (
-            <span className="text-gray-500">{shown}</span>
+            <span className="text-gray-500" data-test={linkTestId}>{shown}</span>
           )}
         </>
       )}

@@ -12,6 +12,9 @@ export function isMusicItem(itemType?: string | null): boolean {
   return (itemType ?? '').trim().toLowerCase() === 'music'
 }
 
+/** Additional authors shown when the representative author is blank. */
+const PREVIEW_ADDITIONAL_AUTHOR_LIMIT = 2
+
 function listed(values?: readonly string[] | null): string[] {
   if (!values) return []
   const kept: string[] = []
@@ -20,6 +23,23 @@ function listed(values?: readonly string[] | null): string[] {
     if (trimmed) kept.push(trimmed)
   }
   return kept
+}
+
+/**
+ * Name under a title. A set author is used as stored.
+ * A blank author shows the first additional authors, with "..." when more remain.
+ */
+export function previewAuthorCredit(
+  author?: string | null,
+  additionalAuthors?: readonly string[] | null,
+): string {
+  const name = author?.trim() ?? ''
+  if (name) return name
+  const extras = listed(additionalAuthors)
+  if (extras.length === 0) return ''
+  const shown = extras.slice(0, PREVIEW_ADDITIONAL_AUTHOR_LIMIT)
+  const text = shown.join(' · ')
+  return extras.length > shown.length ? `${text}...` : text
 }
 
 /** Mass part, liturgical season, or both. Empty when a music title has neither. */

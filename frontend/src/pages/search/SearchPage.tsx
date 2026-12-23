@@ -34,7 +34,7 @@ import {
   libraryLookupErrorFromSearchParams,
   pageFromSearchParams,
 } from '@/utils/bookFilterParams'
-import { bookBindingDisplay } from '@/utils/bookBinding'
+import { previewBindingLabel } from '@/utils/bookBinding'
 import { itemTypesFromSearchParams } from '@/utils/itemType'
 import { readingDifficultiesFromSearchParams } from '@/utils/readingDifficulty'
 import {
@@ -570,7 +570,7 @@ function BookResult({ book, isLibrarian }: BookResultProps) {
                 className="text-sm text-gray-500 mt-1"
               />
               <div className="text-sm text-gray-500" data-test={`book-result-binding-${book.id}`}>
-                {bookBindingDisplay(book)}
+                {previewBindingLabel(book)}
               </div>
               {(book.publicationYear || book.publisher || book.library) && (
                 <div

@@ -526,6 +526,27 @@ class BookPriceServiceTest {
         assertEquals("Plainchant", dto.getAuthor());
     }
 
+    @Test
+    void toDto_copiesElectronicResourceAndAdditionalAuthors() {
+        Title book = new Title();
+        book.setId(2L);
+        book.setTitle("O sacred head now wounded");
+        book.setItemType(ItemType.MUSIC);
+        book.setElectronicResource(true);
+        book.setAdditionalAuthors(java.util.List.of("Paul Gerhardt", "James W. Alexander"));
+        BookPrice price = new BookPrice();
+        price.setId(5L);
+        price.setBook(book);
+        price.setCover(BookCoverType.UNKNOWN);
+
+        BookPriceDto dto = bookPriceService.toDto(price);
+
+        assertEquals(Boolean.TRUE, dto.getElectronicResource());
+        assertEquals(java.util.List.of("Paul Gerhardt", "James W. Alexander"), dto.getAdditionalAuthors());
+        assertNull(dto.getAuthor());
+        assertEquals(ItemType.MUSIC, dto.getItemType());
+    }
+
     private static Title book(String title, String authorName) {
         Title book = new Title();
         book.setId(1L);

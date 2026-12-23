@@ -9,7 +9,7 @@ import { usePhoneLayout } from '@/hooks/usePhoneLayout'
 import { useDeleteBook } from '@/api/books'
 import { formatBookStatus, truncate, formatDateTime, parseSpaceSeparatedUrls, grokipediaUrls, extractDomain, isFreeAudioUrl } from '@/utils/formatters'
 import { formatBookLabel } from './BookLabelFilters'
-import { bookBindingDisplay } from '@/utils/bookBinding'
+import { previewBindingLabel } from '@/utils/bookBinding'
 import { BookAuthorLine } from './BookAuthorLine'
 import { CatalogPreviewLine } from './CatalogPreviewLine'
 import type { BookDto } from '@/types/dtos'
@@ -98,7 +98,7 @@ export function BookTable({
           />
           <CatalogPreviewLine book={book} testId={`book-reading-difficulty-${book.id}`} />
           <div className="text-sm text-gray-500" data-test={`book-binding-${book.id}`}>
-            {bookBindingDisplay(book)}
+            {previewBindingLabel(book)}
           </div>
         </div>
       ),
@@ -279,7 +279,7 @@ export function BookTable({
                   />
                   <CatalogPreviewLine book={book} testId={`book-reading-difficulty-${book.id}`} />
                   <div className="text-sm text-gray-500" data-test={`book-binding-${book.id}`}>
-                    {bookBindingDisplay(book)}
+                    {previewBindingLabel(book)}
                   </div>
                   {book.locNumber && (
                     <div className="text-sm text-gray-500">

@@ -62,6 +62,39 @@ const { searchResult, librarianState, searchCalls } = vi.hoisted(() => {
       lastModified: '2026-01-01T00:00:00',
       readingDifficulty: 'demanding',
     },
+    {
+      id: 14,
+      title: 'O sacred head now wounded',
+      itemType: 'music',
+      status: 'ACTIVE',
+      lastModified: '2026-01-01T00:00:00',
+      electronicResource: true,
+      additionalAuthors: [
+        'St. Bernard of Clairvaux',
+        'Arnulf, Abbot of Villers-la-Ville',
+        'Paul Gerhardt',
+      ],
+    },
+    {
+      id: 15,
+      title: 'Online Summa',
+      itemType: 'literature',
+      author: 'Thomas Aquinas',
+      authorId: 1,
+      status: 'ACTIVE',
+      lastModified: '2026-01-01T00:00:00',
+      electronicResource: true,
+      binding: 'HARDCOVER',
+      additionalAuthors: ['Anonymous'],
+    },
+    {
+      id: 16,
+      title: 'Sketchbook',
+      itemType: 'art',
+      status: 'ACTIVE',
+      lastModified: '2026-01-01T00:00:00',
+      electronicResource: true,
+    },
   ]
   const authors: AuthorDto[] = [
     {
@@ -229,6 +262,16 @@ describe('SearchPage covers', () => {
     )
     expect(screen.getByTestId('book-result-reading-difficulty-12')).not.toHaveTextContent('Children')
     expect(screen.queryByTestId('book-result-reading-difficulty-13')).not.toBeInTheDocument()
+    expect(screen.getByTestId('book-result-binding-14')).toHaveTextContent('Music electronic resource')
+    expect(screen.getByTestId('book-result-author-name-14')).toHaveTextContent(
+      'St. Bernard of Clairvaux · Arnulf, Abbot of Villers-la-Ville...',
+    )
+    expect(screen.getByTestId('book-result-14')).toHaveTextContent('by')
+    expect(screen.getByTestId('book-result-binding-15')).toHaveTextContent('Literature electronic resource')
+    expect(screen.getByTestId('book-result-author-name-15')).toHaveTextContent('Thomas Aquinas')
+    expect(screen.getByTestId('book-result-15')).not.toHaveTextContent('Anonymous')
+    expect(screen.getByTestId('book-result-binding-16')).toHaveTextContent('Art electronic resource')
+    expect(screen.getByTestId('book-result-binding-1')).toHaveTextContent('Unknown')
   })
 
   it('shows a Grokipedia link next to the author when the author has a URL', () => {

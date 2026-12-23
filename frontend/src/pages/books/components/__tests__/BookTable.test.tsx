@@ -70,6 +70,40 @@ const books: BookDto[] = [
     lastModified: '2026-01-01T00:00:00',
     readingDifficulty: 'demanding',
   },
+  {
+    id: 14,
+    title: 'O sacred head now wounded',
+    itemType: 'music',
+    status: 'ACTIVE',
+    lastModified: '2026-01-01T00:00:00',
+    electronicResource: true,
+    additionalAuthors: [
+      'St. Bernard of Clairvaux',
+      'Arnulf, Abbot of Villers-la-Ville',
+      'Paul Gerhardt',
+    ],
+  },
+  {
+    id: 15,
+    title: 'Online Summa',
+    itemType: 'literature',
+    author: 'Thomas Aquinas',
+    authorId: 1,
+    status: 'ACTIVE',
+    lastModified: '2026-01-01T00:00:00',
+    electronicResource: true,
+    additionalAuthors: ['Anonymous'],
+  },
+  {
+    id: 16,
+    title: 'Sketchbook',
+    itemType: 'art',
+    author: ' ',
+    status: 'ACTIVE',
+    lastModified: '2026-01-01T00:00:00',
+    electronicResource: true,
+    binding: 'HARDCOVER',
+  },
 ]
 
 function renderTable() {
@@ -101,8 +135,16 @@ describe('BookTable title column', () => {
     expect(screen.getByTestId('book-reading-difficulty-8')).toHaveTextContent('Unset — not yet reviewed')
     expect(screen.getByTestId('book-binding-1')).toHaveTextContent('Unknown')
     expect(screen.getByTestId('book-binding-8')).toHaveTextContent('Unknown')
-    // electronic resource book shows special label (updated in BookTable via bookBindingDisplay)
-    expect(screen.getByTestId('book-binding-9')).toHaveTextContent('Electronic resource')
+    // electronic resources name the item type; a missing type is literature
+    expect(screen.getByTestId('book-binding-9')).toHaveTextContent('Literature electronic resource')
+    expect(screen.getByTestId('book-binding-14')).toHaveTextContent('Music electronic resource')
+    expect(screen.getByTestId('book-author-link-14')).toHaveTextContent(
+      'St. Bernard of Clairvaux · Arnulf, Abbot of Villers-la-Ville...',
+    )
+    expect(screen.getByTestId('book-title-link-14').parentElement).toHaveTextContent('by')
+    expect(screen.getByTestId('book-binding-15')).toHaveTextContent('Literature electronic resource')
+    expect(screen.getByTestId('book-author-link-15')).toHaveTextContent('Thomas Aquinas')
+    expect(screen.getByTestId('book-binding-16')).toHaveTextContent('Art electronic resource')
     expect(screen.getByTestId('book-reading-difficulty-12')).toHaveTextContent(
       'Mass part: Kyrie, Gloria · Liturgical season: Advent',
     )

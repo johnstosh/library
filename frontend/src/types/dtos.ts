@@ -222,7 +222,11 @@ export interface BookPriceDto {
   bookId: number
   bookTitle?: string
   author?: string
+  /** Names used in the title preview when the author is blank. */
+  additionalAuthors?: string[]
   itemType?: ItemType
+  /** True when the priced title is an electronic resource. */
+  electronicResource?: boolean
   massPart?: string[]
   liturgicalSeason?: string[]
   sellerId?: number | null

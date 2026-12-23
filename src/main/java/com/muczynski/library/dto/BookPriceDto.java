@@ -23,8 +23,12 @@ public class BookPriceDto {
     private Long bookId;
     private String bookTitle;
     private String author;
+    /** Names used in the title preview when the author is blank. */
+    private List<String> additionalAuthors;
     /** Catalog item type of the priced title. Null when the price has no book. */
     private ItemType itemType;
+    /** True when the priced title is an electronic resource. */
+    private Boolean electronicResource;
     private List<String> massPart;
     private List<String> liturgicalSeason;
     private Long sellerId;

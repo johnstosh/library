@@ -1,6 +1,6 @@
 // (c) Copyright 2025 by Muczynski
 import { describe, expect, it } from 'vitest'
-import { catalogPreviewText, musicCatalogPreview } from '@/utils/catalogPreview'
+import { catalogPreviewText, musicCatalogPreview, previewAuthorCredit } from '@/utils/catalogPreview'
 
 describe('musicCatalogPreview', () => {
   it('joins mass part and liturgical season when both are set', () => {
@@ -13,6 +13,26 @@ describe('musicCatalogPreview', () => {
     expect(musicCatalogPreview(['Communion'], [])).toBe('Mass part: Communion')
     expect(musicCatalogPreview(null, ['Easter'])).toBe('Liturgical season: Easter')
     expect(musicCatalogPreview(['  '], [''])).toBe('')
+  })
+})
+
+describe('previewAuthorCredit', () => {
+  it('keeps a set author and ignores additional authors', () => {
+    expect(previewAuthorCredit('  Jane Austen ', ['Anonymous'])).toBe('Jane Austen')
+  })
+
+  it('shows the first additional authors when the author is blank', () => {
+    expect(previewAuthorCredit('   ', [' Paul Gerhardt ', '', 'James W. Alexander'])).toBe(
+      'Paul Gerhardt · James W. Alexander',
+    )
+    expect(
+      previewAuthorCredit(null, [
+        'St. Bernard of Clairvaux',
+        'Arnulf, Abbot of Villers-la-Ville',
+        'Paul Gerhardt',
+      ]),
+    ).toBe('St. Bernard of Clairvaux · Arnulf, Abbot of Villers-la-Ville...')
+    expect(previewAuthorCredit(null, ['  ', null as unknown as string])).toBe('')
   })
 })
 

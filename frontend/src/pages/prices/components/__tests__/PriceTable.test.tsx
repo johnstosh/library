@@ -86,4 +86,51 @@ describe('PriceTable column widths', () => {
     expect(screen.queryByTestId('price-catalog-preview-21')).not.toBeInTheDocument()
     expect(screen.queryByText(/Unset/)).not.toBeInTheDocument()
   })
+
+  it('names an electronic resource by item type and fills a blank author from additional authors', () => {
+    renderTable([
+      price,
+      {
+        ...price,
+        id: 30,
+        bookTitle: 'O sacred head now wounded',
+        author: '  ',
+        itemType: 'music',
+        electronicResource: true,
+        additionalAuthors: [
+          'St. Bernard of Clairvaux',
+          'Arnulf, Abbot of Villers-la-Ville',
+          'Paul Gerhardt',
+        ],
+      },
+      {
+        ...price,
+        id: 31,
+        bookTitle: 'Online Summa',
+        author: 'Thomas Aquinas',
+        itemType: 'literature',
+        electronicResource: true,
+        additionalAuthors: ['Anonymous'],
+      },
+      {
+        ...price,
+        id: 32,
+        bookTitle: 'Sketchbook',
+        author: undefined,
+        itemType: 'art',
+        electronicResource: true,
+      },
+    ])
+
+    expect(screen.getByTestId('price-author-30')).toHaveTextContent(
+      'St. Bernard of Clairvaux · Arnulf, Abbot of Villers-la-Ville...',
+    )
+    expect(screen.getByTestId('price-binding-30')).toHaveTextContent('Music electronic resource')
+    expect(screen.getByTestId('price-author-31')).toHaveTextContent('Thomas Aquinas')
+    expect(screen.getByTestId('price-author-31')).not.toHaveTextContent('Anonymous')
+    expect(screen.getByTestId('price-binding-31')).toHaveTextContent('Literature electronic resource')
+    expect(screen.queryByTestId('price-author-32')).not.toBeInTheDocument()
+    expect(screen.getByTestId('price-binding-32')).toHaveTextContent('Art electronic resource')
+    expect(screen.queryByTestId('price-binding-11')).not.toBeInTheDocument()
+  })
 })

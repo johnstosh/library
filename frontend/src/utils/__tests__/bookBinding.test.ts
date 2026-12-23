@@ -6,6 +6,7 @@ import {
   bookBindingLabel,
   bookBindingDisplay,
   normalizeBookBinding,
+  previewBindingLabel,
 } from '@/utils/bookBinding'
 
 describe('bookBindingLabel', () => {
@@ -30,6 +31,28 @@ describe('bookBindingDisplay', () => {
     expect(bookBindingDisplay(null, false)).toBe('Unknown')
     expect(bookBindingDisplay('LIBRARY_BINDING', false)).toBe('Library Binding')
     expect(bookBindingDisplay(null)).toBe('Unknown') // electronicResource defaults to false
+  })
+})
+
+describe('previewBindingLabel', () => {
+  it('names the item type on an electronic resource', () => {
+    expect(previewBindingLabel({ electronicResource: true, itemType: 'music' })).toBe(
+      'Music electronic resource',
+    )
+    expect(previewBindingLabel({ electronicResource: true, itemType: 'literature', binding: 'HARDCOVER' })).toBe(
+      'Literature electronic resource',
+    )
+    expect(previewBindingLabel({ electronicResource: true, itemType: 'ART' })).toBe(
+      'Art electronic resource',
+    )
+    expect(previewBindingLabel({ electronicResource: true })).toBe('Literature electronic resource')
+  })
+
+  it('keeps the binding label for a physical book', () => {
+    expect(previewBindingLabel({ electronicResource: false, binding: 'SOFTCOVER', itemType: 'music' })).toBe(
+      'Softcover',
+    )
+    expect(previewBindingLabel({ binding: null, itemType: 'art' })).toBe('Unknown')
   })
 })
 

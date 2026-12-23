@@ -4,7 +4,8 @@ import type { Column } from '@/components/table/DataTable'
 import { EntityLink } from '@/components/ui/EntityLink'
 import { CatalogPreviewLine } from '@/pages/books/components/CatalogPreviewLine'
 import type { BookPriceDto } from '@/types/dtos'
-import { isMusicItem } from '@/utils/catalogPreview'
+import { isMusicItem, previewAuthorCredit } from '@/utils/catalogPreview'
+import { previewBindingLabel } from '@/utils/bookBinding'
 import { formatDateTime, formatUsd } from '@/utils/formatters'
 import { coverAbbrev, coverLabel } from '@/utils/priceFilters'
 
@@ -49,21 +50,33 @@ export function PriceTable({ prices, isLoading }: PriceTableProps) {
     {
       key: 'bookTitle',
       header: 'Title',
-      accessor: (price) => (
-        <div className="break-words">
-          <EntityLink
-            to={`/titles/${price.bookId}`}
-            className="font-medium"
-            data-test={`price-book-${price.id}`}
-          >
-            {price.bookTitle ?? 'Unknown title'}
-          </EntityLink>
-          {price.author && <div className="text-sm text-gray-500">{price.author}</div>}
-          {isMusicItem(price.itemType) && (
-            <CatalogPreviewLine book={price} testId={`price-catalog-preview-${price.id}`} />
-          )}
-        </div>
-      ),
+      accessor: (price) => {
+        const credit = previewAuthorCredit(price.author, price.additionalAuthors)
+        return (
+          <div className="break-words">
+            <EntityLink
+              to={`/titles/${price.bookId}`}
+              className="font-medium"
+              data-test={`price-book-${price.id}`}
+            >
+              {price.bookTitle ?? 'Unknown title'}
+            </EntityLink>
+            {credit && (
+              <div className="text-sm text-gray-500" data-test={`price-author-${price.id}`}>
+                {credit}
+              </div>
+            )}
+            {isMusicItem(price.itemType) && (
+              <CatalogPreviewLine book={price} testId={`price-catalog-preview-${price.id}`} />
+            )}
+            {price.electronicResource === true && (
+              <div className="text-sm text-gray-500" data-test={`price-binding-${price.id}`}>
+                {previewBindingLabel(price)}
+              </div>
+            )}
+          </div>
+        )
+      },
       width: `${BOOK_WIDTH}%`,
       cellClassName: 'px-3 py-2 max-w-0 align-top text-sm',
     },
