@@ -12,6 +12,7 @@ import {
   isSearchVisibleChip,
   labelsFromSearchParams,
   libraryCheckedOlderFromSearchParams,
+  massPartsFromSearchParams,
   libraryLookupErrorFromSearchParams,
   matchesBookQuery,
   pageFromSearchParams,
@@ -296,6 +297,29 @@ describe('item type on every catalog URL', () => {
     expect(booksPathFromFilters(state)).toBe('/titles?itemType=music%2Cart')
     expect(pricesPathFromFilters(state)).toBe('/prices?itemType=music%2Cart')
     expect(booksPathFromPriceFilters(state)).toBe('/titles?itemType=music%2Cart')
+  })
+})
+
+describe('mass part on titles and prices', () => {
+  it('writes massPart, including unset, onto both pages and the summaries query', () => {
+    const state = {
+      chips: chips(),
+      labels: [] as string[],
+      massParts: ['Kyrie', 'unset'],
+      q: '',
+    }
+    expect(bookFilterParamsForUrl(state, 'books')).toEqual({ massPart: 'Kyrie,unset' })
+    expect(bookFilterParamsForUrl(state, 'prices')).toEqual({ massPart: 'Kyrie,unset' })
+    expect(pricesPathFromFilters(state)).toBe('/prices?massPart=Kyrie%2Cunset')
+    expect(booksPathFromPriceFilters(state)).toBe('/titles?massPart=Kyrie%2Cunset')
+    expect(massPartsFromSearchParams(new URLSearchParams('massPart=Kyrie,unset,Kyrie'))).toEqual([
+      'Kyrie',
+      'unset',
+    ])
+    expect(bookListFilterQuery({
+      chips: chips(),
+      massParts: ['Gloria', 'unset'],
+    })).toBe('massPart=Gloria%2Cunset')
   })
 })
 

@@ -1212,6 +1212,20 @@ public class BookService {
         return new java.util.ArrayList<>(names);
     }
 
+    /** Mass-part names used on any title, one chip each, in alphabetical order. */
+    @Transactional(readOnly = true)
+    public List<String> distinctMassParts() {
+        java.util.Map<String, String> names = new java.util.TreeMap<>();
+        for (String stored : bookRepository.findDistinctMassParts()) {
+            if (stored == null || stored.isBlank()) {
+                continue;
+            }
+            String trimmed = stored.trim();
+            names.putIfAbsent(trimmed.toLowerCase(java.util.Locale.ROOT), trimmed);
+        }
+        return new java.util.ArrayList<>(names.values());
+    }
+
     @Transactional(readOnly = true)
     public List<BookSummaryDto> getAllBookSummaries(boolean includeRequested) {
         return includeRequested ? getAllBookSummaries() : hideRequestedSummaries(getAllBookSummaries());

@@ -17,6 +17,7 @@ import com.muczynski.library.dto.BookSummaryDto;
 import com.muczynski.library.repository.AuthorRepository;
 import com.muczynski.library.repository.BookPriceRepository;
 import com.muczynski.library.repository.BookRepository;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -68,6 +69,9 @@ class CatalogFilterServiceIntegrationTest {
 
     @Autowired
     private BookPriceRepository bookPriceRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @Test
     void bookSummariesApplyQueryPlotBindingAndPrices() {
@@ -524,6 +528,97 @@ class CatalogFilterServiceIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         List<BookSummaryDto> rows = objectMapper.readValue(body, new TypeReference<>() {});
         assertEquals(List.of(hymn.getId()), ids(rows));
+    }
+
+    @Test
+    void massPartFilterMatchesOneElementOrUnset() throws Exception {
+        String token = "MassPart" + UUID.randomUUID().toString().replace("-", "");
+        Author author = authorRepository.save(authorNamed("Author " + token));
+
+        Title kyrie = book(token + " Kyrie", author, "plot", "desc");
+        kyrie.setItemType(ItemType.MUSIC);
+        kyrie.setMassPart(List.of("Kyrie"));
+        kyrie = bookRepository.saveAndFlush(kyrie);
+
+        Title both = book(token + " Both", author, "plot", "desc");
+        both.setItemType(ItemType.MUSIC);
+        both.setMassPart(List.of("Gloria", "Kyrie"));
+        both = bookRepository.saveAndFlush(both);
+
+        Title patri = book(token + " Patri", author, "plot", "desc");
+        patri.setItemType(ItemType.MUSIC);
+        patri.setMassPart(List.of("Gloria Patri"));
+        patri = bookRepository.saveAndFlush(patri);
+
+        Title communion = book(token + " Communion", author, "plot", "desc");
+        communion.setItemType(ItemType.MUSIC);
+        communion.setMassPart(List.of("Communion"));
+        communion = bookRepository.saveAndFlush(communion);
+
+        Title missing = bookRepository.saveAndFlush(book(token + " Missing", author, "plot", "desc"));
+
+        Title empty = book(token + " Empty", author, "plot", "desc");
+        empty.setItemType(ItemType.MUSIC);
+        empty = bookRepository.saveAndFlush(empty);
+        entityManager.detach(empty);
+        entityManager.createNativeQuery("UPDATE book SET mass_part = CAST('{}' AS text[]) WHERE id = :id")
+                .setParameter("id", empty.getId())
+                .executeUpdate();
+        String stored = (String) entityManager.createNativeQuery("""
+                SELECT CASE
+                    WHEN mass_part IS NULL THEN 'null'
+                    WHEN cardinality(mass_part) = 0 THEN 'empty'
+                    ELSE 'filled'
+                END
+                FROM book WHERE id = :id
+                """)
+                .setParameter("id", empty.getId())
+                .getSingleResult();
+        assertEquals("empty", stored);
+
+        CatalogFilterService.BookCatalogFilter kyrieOnly = query(token);
+        kyrieOnly.massParts = List.of("kyrie");
+        assertEquals(
+                List.of(kyrie.getId(), both.getId()),
+                ids(catalogFilterService.bookSummaries(kyrieOnly, null, true)));
+
+        CatalogFilterService.BookCatalogFilter gloria = query(token);
+        gloria.massParts = List.of("Gloria");
+        assertEquals(List.of(both.getId()), ids(catalogFilterService.bookSummaries(gloria, null, true)));
+
+        CatalogFilterService.BookCatalogFilter unset = query(token);
+        unset.massPartUnset = true;
+        assertEquals(
+                List.of(missing.getId(), empty.getId()),
+                ids(catalogFilterService.bookSummaries(unset, null, true)));
+
+        CatalogFilterService.BookCatalogFilter either = query(token);
+        either.massParts = List.of("Kyrie");
+        either.massPartUnset = true;
+        assertEquals(
+                List.of(kyrie.getId(), both.getId(), missing.getId(), empty.getId()),
+                ids(catalogFilterService.bookSummaries(either, null, true)));
+
+        String body = mockMvc.perform(get("/api/books/filtered-summaries")
+                        .param("q", token)
+                        .param("massPart", "Kyrie,unset"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        List<BookSummaryDto> rows = objectMapper.readValue(body, new TypeReference<>() {});
+        assertEquals(
+                List.of(kyrie.getId(), both.getId(), missing.getId(), empty.getId()),
+                ids(rows));
+        assertFalse(ids(rows).contains(patri.getId()));
+        assertFalse(ids(rows).contains(communion.getId()));
+
+        String parts = mockMvc.perform(get("/api/books/mass-parts"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        List<String> names = objectMapper.readValue(parts, new TypeReference<>() {});
+        assertTrue(names.contains("Kyrie"));
+        assertTrue(names.contains("Gloria Patri"));
+        assertFalse(names.contains("unset"));
+        assertFalse(names.stream().anyMatch(name -> name == null || name.isBlank()));
     }
 
     private static CatalogFilterService.BookCatalogFilter query(String text) {

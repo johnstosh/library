@@ -9,6 +9,10 @@ import { PricesPage } from '../PricesPage'
 vi.mock('@/api/languages', () => ({
   useBookLanguages: () => ({ data: ['English', 'Latin'] }),
 }))
+
+vi.mock('@/api/massParts', () => ({
+  useBookMassParts: () => ({ data: ['Gloria', 'Kyrie'] }),
+}))
 import { useAuthStore } from '@/stores/authStore'
 import type { BookDto, BookPriceDto } from '@/types/dtos'
 
@@ -22,6 +26,7 @@ const { prices, books, filterBooks, priceHooks } = vi.hoisted(() => {
       lastModified: '2026-01-01T00:00:00',
       locNumber: 'PR4034 .P7',
       desireToPurchase: 10,
+      massPart: ['Kyrie'],
     },
     {
       id: 2,
@@ -30,6 +35,7 @@ const { prices, books, filterBooks, priceHooks } = vi.hoisted(() => {
       status: 'ACTIVE',
       lastModified: '2026-01-01T00:00:00',
       desireToPurchase: 1,
+      massPart: ['Gloria Patri'],
     },
     {
       id: 3,
@@ -122,11 +128,13 @@ const { prices, books, filterBooks, priceHooks } = vi.hoisted(() => {
   function filterBooks(filters?: {
     q?: string
     desireToPurchase?: readonly (string | number)[]
+    massParts?: readonly string[]
     chips?: { withPrices?: boolean; noPrices?: boolean; lookupErrors?: boolean }
   }) {
     if (!filters) return books
     const q = (filters.q ?? '').trim().toLowerCase()
     const desires = filters.desireToPurchase ?? []
+    const massParts = (filters.massParts ?? []).map((part) => part.toLowerCase())
     const chips = filters.chips
     return books.filter((book) => {
       if (q) {
@@ -139,6 +147,13 @@ const { prices, books, filterBooks, priceHooks } = vi.hoisted(() => {
         const match = value == null
           ? desires.some((item) => String(item).toLowerCase() === 'unset')
           : desires.includes(value)
+        if (!match) return false
+      }
+      if (massParts.length > 0) {
+        const stored = (book.massPart ?? []).map((part) => part.toLowerCase())
+        const match = massParts.some((part) =>
+          part === 'unset' ? stored.length === 0 : stored.includes(part),
+        )
         if (!match) return false
       }
       if (chips?.withPrices || chips?.noPrices || chips?.lookupErrors) {
@@ -163,6 +178,7 @@ const { prices, books, filterBooks, priceHooks } = vi.hoisted(() => {
       filters: undefined as {
         chips?: { withoutGenres?: boolean }
         itemTypes?: readonly string[]
+        massParts?: readonly string[]
       } | undefined,
     },
   }
@@ -409,6 +425,25 @@ describe('PricesPage', () => {
       expect.stringContaining('itemType=music'),
     )
     expect(screen.getByTestId('open-in-books').getAttribute('href')).toContain('art')
+  })
+
+  it('filters by mass part, including Unset, and copies it to Titles', async () => {
+    renderPrices('/prices?massPart=Kyrie')
+    expect(screen.getByTestId('mass-part-filter-kyrie')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('mass-part-filters')).toHaveTextContent('Mass part')
+    expect(screen.getByTestId('mass-part-filter-unset')).toHaveTextContent('Unset')
+    expect(priceHooks.filters?.massParts).toEqual(['Kyrie'])
+    expect(screen.getByTestId('price-total-11')).toBeInTheDocument()
+    expect(screen.queryByTestId('price-total-12')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId('mass-part-filter-unset'))
+
+    await waitFor(() => {
+      const params = new URLSearchParams(screen.getByTestId('location').textContent?.split('?')[1])
+      expect(params.get('massPart')).toBe('Kyrie,unset')
+    })
+    expect(screen.getByTestId('open-in-books').getAttribute('href')).toContain('massPart=Kyrie')
+    expect(screen.getByTestId('open-in-books').getAttribute('href')).toContain('unset')
   })
 
   it('filters by Desire to Purchase like Reading Difficulty', () => {

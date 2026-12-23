@@ -17,6 +17,7 @@ const { catalog, librarianState, filterCatalog, favoriteState, lastBookFilters }
       dateAddedToLibrary: '2026-08-30T00:00:00',
       readingDifficulty: 'children',
       binding: 'HARDCOVER',
+      massPart: ['Kyrie'],
     },
     {
       id: 2,
@@ -41,6 +42,7 @@ const { catalog, librarianState, filterCatalog, favoriteState, lastBookFilters }
     readingDifficulties?: readonly string[]
     bindings?: readonly string[]
     itemTypes?: readonly string[]
+    massParts?: readonly string[]
     favoriteLists?: readonly string[]
   }) {
     lastBookFilters.current = filters ?? null
@@ -49,6 +51,7 @@ const { catalog, librarianState, filterCatalog, favoriteState, lastBookFilters }
     const difficulties = filters.readingDifficulties ?? []
     const bindings = filters.bindings ?? []
     const itemTypes = filters.itemTypes ?? []
+    const massParts = (filters.massParts ?? []).map((part) => part.toLowerCase())
     return catalog.filter((book) => {
       if (q) {
         const title = (book.title ?? '').toLowerCase()
@@ -69,6 +72,13 @@ const { catalog, librarianState, filterCatalog, favoriteState, lastBookFilters }
         const value = book.itemType?.trim() ? book.itemType.trim().toLowerCase() : 'literature'
         if (!itemTypes.includes(value)) return false
       }
+      if (massParts.length > 0) {
+        const stored = (book.massPart ?? []).map((part) => part.toLowerCase())
+        const match = massParts.some((part) =>
+          part === 'unset' ? stored.length === 0 : stored.includes(part),
+        )
+        if (!match) return false
+      }
       return true
     })
   }
@@ -81,6 +91,10 @@ vi.mock('@/stores/authStore', () => ({
 
 vi.mock('@/api/languages', () => ({
   useBookLanguages: () => ({ data: ['English', 'Latin'] }),
+}))
+
+vi.mock('@/api/massParts', () => ({
+  useBookMassParts: () => ({ data: ['Gloria', 'Kyrie'] }),
 }))
 
 vi.mock('@/api/books', () => ({
@@ -153,6 +167,7 @@ function UrlQuery() {
       <div data-test="url-reading-difficulty">{params.get('readingDifficulty') ?? ''}</div>
       <div data-test="url-binding">{params.get('binding') ?? ''}</div>
       <div data-test="url-item-type">{params.get('itemType') ?? ''}</div>
+      <div data-test="url-mass-part">{params.get('massPart') ?? ''}</div>
       <div data-test="url-status">{params.get('status') ?? ''}</div>
       <div data-test="location">{`${location.pathname}${location.search}`}</div>
     </>
@@ -396,6 +411,28 @@ describe('BooksPage item type filter', () => {
     renderBooksPage('/titles?mostRecent=false')
     fireEvent.click(screen.getByTestId('item-type-filter-music'))
     expect(screen.getByTestId('url-item-type')).toHaveTextContent('music')
+  })
+})
+
+describe('BooksPage mass part filter', () => {
+  it('matches a stored part', () => {
+    renderBooksPage('/titles?massPart=Kyrie')
+    expect(screen.getByTestId('book-row-1')).toBeInTheDocument()
+    expect(screen.queryByTestId('book-row-2')).not.toBeInTheDocument()
+  })
+
+  it('treats a missing list as Unset', () => {
+    renderBooksPage('/titles?massPart=unset')
+    expect(screen.queryByTestId('book-row-1')).not.toBeInTheDocument()
+    expect(screen.getByTestId('book-row-2')).toBeInTheDocument()
+  })
+
+  it('writes the selected chip into the URL', () => {
+    renderBooksPage('/titles?mostRecent=false')
+    fireEvent.click(screen.getByTestId('mass-part-filter-gloria'))
+    expect(screen.getByTestId('url-mass-part')).toHaveTextContent('Gloria')
+    fireEvent.click(screen.getByTestId('mass-part-filter-unset'))
+    expect(screen.getByTestId('url-mass-part')).toHaveTextContent('Gloria,unset')
   })
 })
 

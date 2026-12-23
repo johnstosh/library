@@ -298,6 +298,15 @@ public interface BookRepository extends JpaRepository<Title, Long> {
     @Query("SELECT DISTINCT b.language FROM Title b WHERE b.language IS NOT NULL AND TRIM(b.language) <> ''")
     java.util.List<String> findDistinctLanguages();
 
+    /** Distinct mass-part names. Blank elements and titles with no mass part are omitted. */
+    @Query(value = """
+            SELECT DISTINCT btrim(part)
+            FROM book
+            CROSS JOIN LATERAL unnest(mass_part) AS part
+            WHERE part IS NOT NULL AND btrim(part) <> ''
+            """, nativeQuery = true)
+    java.util.List<String> findDistinctMassParts();
+
     /**
      * Item type, stored language string, and how many titles share that pair.
      * A combined value such as {@code Latin, English} is still one row here.

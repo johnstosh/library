@@ -51,8 +51,11 @@ import java.security.Principal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -198,6 +201,24 @@ public class BookController {
         }
         filter.desireValues = values;
         filter.desireUnset = unset;
+    }
+
+    /** Chip query {@code massPart=Kyrie,unset}. {@code unset} matches a null or empty list. */
+    private static void applyMassParts(CatalogFilterService.BookCatalogFilter filter, String raw) {
+        List<String> names = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        boolean unset = false;
+        for (String part : splitCsv(raw)) {
+            if ("unset".equalsIgnoreCase(part)) {
+                unset = true;
+                continue;
+            }
+            if (seen.add(part.toLowerCase(Locale.ROOT))) {
+                names.add(part);
+            }
+        }
+        filter.massParts = names;
+        filter.massPartUnset = unset;
     }
 
     private static boolean negativeDescriptionBound(Integer chars) {
@@ -529,6 +550,14 @@ public class BookController {
         return bookService.distinctLanguages();
     }
 
+    /** Distinct mass-part names for the filter chips. Empty mass parts are omitted. */
+    @GetMapping("/mass-parts")
+    @PreAuthorize("permitAll()")
+    @Transactional(readOnly = true)
+    public List<String> massParts() {
+        return bookService.distinctMassParts();
+    }
+
     /**
      * Summaries for the Books and Prices pages after every active filter.
      * The browser then loads full rows with /by-ids for these ids only.
@@ -546,6 +575,7 @@ public class BookController {
             @RequestParam(required = false) String binding,
             @RequestParam(required = false) String itemType,
             @RequestParam(required = false) String language,
+            @RequestParam(required = false) String massPart,
             @RequestParam(required = false) String favoriteLists,
             @RequestParam(required = false) String desireToPurchase,
             @RequestParam(defaultValue = "90") int priceOlderDays,
@@ -616,6 +646,7 @@ public class BookController {
                     com.muczynski.library.domain.MusicLanguage.parseFilter(language);
             filter.languages = languages.languages;
             filter.languageUnset = languages.unset;
+            applyMassParts(filter, massPart);
             filter.favoriteLists = FavoriteListParams.split(favoriteLists);
             applyDesire(filter, desireToPurchase);
             filter.priceOlderDays = priceOlderDays;

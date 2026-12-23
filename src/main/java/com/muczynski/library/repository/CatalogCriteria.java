@@ -39,6 +39,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -54,6 +55,8 @@ public class CatalogCriteria {
     private static final LocalDateTime EPOCH = LocalDateTime.of(1970, 1, 1, 0, 0);
     private static final int DEFAULT_PRICE_OLDER_DAYS = 90;
     private static final String NO_MATCHING_LISTING = "No matching listing";
+    /** Joins mass-part elements so a whole element can be matched, not a substring. */
+    private static final String MASS_PART_SEPARATOR = "\u001f";
     private static final Set<BookStatusFilter> ALL_STATUSES = EnumSet.allOf(BookStatusFilter.class);
 
     @PersistenceContext
@@ -565,6 +568,49 @@ public class CatalogCriteria {
         }
     }
 
+    /**
+     * A selected mass part matches one stored element, ignoring case.
+     * {@code Gloria} does not match {@code Gloria Patri}. {@code massPartUnset}
+     * matches a null or empty list. Selected values OR together.
+     */
+    private void addMassParts(HibernateCriteriaBuilder cb, Root<Title> book, BookCatalogFilter filter,
+            List<Predicate> parts) {
+        List<String> tokens = filter.massParts == null ? List.of() : filter.massParts;
+        if (tokens.isEmpty() && !filter.massPartUnset) {
+            return;
+        }
+        List<Predicate> matches = new ArrayList<>();
+        if (filter.massPartUnset) {
+            // Postgres cardinality: null array is null, empty array is 0.
+            Expression<Integer> length = cb.function("array_length", Integer.class, book.get("massPart"));
+            matches.add(cb.or(cb.isNull(length), cb.equal(length, 0)));
+        }
+        if (!tokens.isEmpty()) {
+            Expression<String> packed = cb.concat(
+                    MASS_PART_SEPARATOR,
+                    cb.concat(
+                            cb.lower(cb.coalesce(
+                                    cb.function(
+                                            "array_to_string",
+                                            String.class,
+                                            book.get("massPart"),
+                                            cb.literal(MASS_PART_SEPARATOR)),
+                                    "")),
+                            MASS_PART_SEPARATOR));
+            for (String token : tokens) {
+                if (token == null || token.isBlank()) {
+                    continue;
+                }
+                String needle = MASS_PART_SEPARATOR + token.toLowerCase(Locale.ROOT).trim() + MASS_PART_SEPARATOR;
+                String escaped = needle.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+                matches.add(cb.like(packed, "%" + escaped + "%", '\\'));
+            }
+        }
+        if (!matches.isEmpty()) {
+            parts.add(matches.size() == 1 ? matches.get(0) : cb.or(matches.toArray(Predicate[]::new)));
+        }
+    }
+
     /** Books and Prices list filters. Omitted entirely when the flag is off. */
     private Predicate listExtras(HibernateCriteriaBuilder cb, AbstractQuery<?> query, Root<Title> book,
             BookCatalogFilter filter) {
@@ -578,6 +624,7 @@ public class CatalogCriteria {
         }
         addItemTypes(cb, book, filter, parts);
         addLanguages(cb, book, filter, parts);
+        addMassParts(cb, book, filter, parts);
         boolean hasDesire = filter.desireValues != null && !filter.desireValues.isEmpty();
         if (hasDesire || filter.desireUnset) {
             List<Predicate> desire = new ArrayList<>();

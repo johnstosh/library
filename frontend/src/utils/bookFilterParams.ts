@@ -190,6 +190,8 @@ export interface BookFilterUrlState {
   itemTypes?: string[]
   /** Language chips. `unset` matches a blank language. */
   languages?: string[]
+  /** Mass-part chips. `unset` matches a title with no mass part. */
+  massParts?: string[]
   statuses?: string[]
   favoriteLists?: string[]
   q: string
@@ -214,21 +216,31 @@ export interface BookFilterUrlState {
   includeBlankQuery?: boolean
 }
 
-/** Language chips from `language=Latin,unset`. `unset` is kept in lowercase. */
-export function languagesFromSearchParams(params: URLSearchParams): string[] {
-  const raw = params.get('language')
+/** Names from a comma-separated chip query. `unset` is kept in lowercase. */
+function namesFromSearchParam(params: URLSearchParams, key: string): string[] {
+  const raw = params.get(key)
   if (!raw) return []
   const seen = new Set<string>()
   const selected: string[] = []
   for (const part of raw.split(',')) {
     const token = part.trim()
     if (!token) continue
-    const key = token.toLowerCase()
-    if (seen.has(key)) continue
-    seen.add(key)
-    selected.push(key === 'unset' ? 'unset' : token)
+    const folded = token.toLowerCase()
+    if (seen.has(folded)) continue
+    seen.add(folded)
+    selected.push(folded === 'unset' ? 'unset' : token)
   }
   return selected
+}
+
+/** Language chips from `language=Latin,unset`. `unset` is kept in lowercase. */
+export function languagesFromSearchParams(params: URLSearchParams): string[] {
+  return namesFromSearchParam(params, 'language')
+}
+
+/** Mass-part chips from `massPart=Kyrie,unset`. `unset` is kept in lowercase. */
+export function massPartsFromSearchParams(params: URLSearchParams): string[] {
+  return namesFromSearchParam(params, 'massPart')
 }
 
 export function bookFilterParamsForUrl(
@@ -258,6 +270,10 @@ export function bookFilterParamsForUrl(
   const languages = state.languages ?? []
   if (languages.length > 0) {
     params.language = languages.join(',')
+  }
+  const massParts = state.massParts ?? []
+  if (massParts.length > 0) {
+    params.massPart = massParts.join(',')
   }
   const statuses = state.statuses ?? []
   if (statuses.length > 0) {
@@ -326,6 +342,7 @@ export function booksPathFromFilters(state: {
   bindings?: string[]
   itemTypes?: string[]
   languages?: string[]
+  massParts?: string[]
   statuses?: string[]
   favoriteLists?: string[]
   q: string
@@ -355,6 +372,7 @@ export function booksPathFromFilters(state: {
       bindings: state.bindings ?? [],
       itemTypes: state.itemTypes,
       languages: state.languages,
+      massParts: state.massParts,
       statuses: state.statuses ?? [],
       favoriteLists: state.favoriteLists ?? [],
       q: state.q,
@@ -376,6 +394,7 @@ export function pricesPathFromFilters(state: {
   bindings?: string[]
   itemTypes?: string[]
   languages?: string[]
+  massParts?: string[]
   statuses?: string[]
   favoriteLists?: string[]
   q: string
@@ -393,6 +412,7 @@ export function pricesPathFromFilters(state: {
       bindings: state.bindings ?? [],
       itemTypes: state.itemTypes,
       languages: state.languages,
+      massParts: state.massParts,
       statuses: state.statuses ?? [],
       favoriteLists: state.favoriteLists ?? [],
       q: state.q,
@@ -416,6 +436,7 @@ export function booksPathFromPriceFilters(state: {
   bindings?: string[]
   itemTypes?: string[]
   languages?: string[]
+  massParts?: string[]
   statuses?: string[]
   favoriteLists?: string[]
   q: string
@@ -432,6 +453,7 @@ export function booksPathFromPriceFilters(state: {
       bindings: state.bindings ?? [],
       itemTypes: state.itemTypes,
       languages: state.languages,
+      massParts: state.massParts,
       statuses: state.statuses ?? [],
       favoriteLists: state.favoriteLists ?? [],
       q: state.q,

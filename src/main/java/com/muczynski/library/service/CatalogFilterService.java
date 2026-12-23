@@ -349,6 +349,13 @@ public class CatalogFilterService {
         public List<String> languages = List.of();
         /** Null or blank language. ORs with {@link #languages}. */
         public boolean languageUnset;
+        /**
+         * Mass-part names. A title matches when any selected name equals one
+         * stored element. {@code Gloria} does not match {@code Gloria Patri}.
+         */
+        public List<String> massParts = List.of();
+        /** Null or empty mass part. ORs with {@link #massParts}. */
+        public boolean massPartUnset;
         public List<Integer> desireValues = List.of();
         public boolean desireUnset;
         public List<String> favoriteLists = List.of();

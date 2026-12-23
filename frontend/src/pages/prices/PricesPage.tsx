@@ -20,7 +20,9 @@ import { DesireToPurchaseFilters } from '@/pages/books/components/DesireToPurcha
 import { BindingFilters } from '@/pages/books/components/BindingFilters'
 import { ItemTypeFilters } from '@/pages/books/components/ItemTypeFilters'
 import { LanguageFilters } from '@/pages/books/components/LanguageFilters'
+import { MassPartFilters } from '@/pages/books/components/MassPartFilters'
 import { useBookLanguages } from '@/api/languages'
+import { useBookMassParts } from '@/api/massParts'
 import { ReadingDifficultyFilters } from '@/pages/books/components/ReadingDifficultyFilters'
 import { StatusFilters } from '@/pages/books/components/StatusFilters'
 import { FavoriteListFilters } from '@/pages/books/components/FavoriteListFilters'
@@ -46,6 +48,7 @@ import {
   favoriteListsFromSearchParams,
   labelsFromSearchParams,
   languagesFromSearchParams,
+  massPartsFromSearchParams,
   libraryCheckedOlderDaysFromSearchParams,
   libraryCheckedOlderFromSearchParams,
   libraryLookupErrorFromSearchParams,
@@ -93,7 +96,9 @@ export function PricesPage() {
   const selectedBindings = bindingsFromSearchParams(searchParams)
   const selectedItemTypes = itemTypesFromSearchParams(searchParams)
   const selectedLanguages = languagesFromSearchParams(searchParams)
+  const selectedMassParts = massPartsFromSearchParams(searchParams)
   const { data: languageOptions = [] } = useBookLanguages()
+  const { data: massPartOptions = [] } = useBookMassParts()
   const selectedDesireToPurchase = desireToPurchaseFromSearchParams(searchParams)
   const selectedStatuses = bookStatusesFromSearchParams(searchParams)
   const selectedFavoriteLists = favoriteListsFromSearchParams(searchParams)
@@ -122,6 +127,7 @@ export function PricesPage() {
     bindings?: string[]
     itemTypes?: string[]
     languages?: string[]
+    massParts?: string[]
     desireToPurchase?: DesireToPurchaseFilter[]
     statuses?: string[]
     favoriteLists?: string[]
@@ -143,6 +149,7 @@ export function PricesPage() {
           bindings: next.bindings ?? selectedBindings,
           itemTypes: next.itemTypes ?? selectedItemTypes,
           languages: next.languages ?? selectedLanguages,
+          massParts: next.massParts ?? selectedMassParts,
           desireToPurchase: next.desireToPurchase ?? selectedDesireToPurchase,
           statuses: next.statuses ?? selectedStatuses,
           favoriteLists: next.favoriteLists ?? selectedFavoriteLists,
@@ -175,6 +182,7 @@ export function PricesPage() {
     bindings: bindingsFromSearchParams(searchParams),
     itemTypes: itemTypesFromSearchParams(searchParams),
     languages: languagesFromSearchParams(searchParams),
+    massParts: massPartsFromSearchParams(searchParams),
     desireToPurchase: desireToPurchaseFromSearchParams(searchParams),
     favoriteLists: favoriteListsFromSearchParams(searchParams),
     priceOlderDays: priceOlderDaysFromSearchParams(searchParams),
@@ -320,6 +328,7 @@ export function PricesPage() {
               statuses: selectedStatuses,
               favoriteLists: selectedFavoriteLists,
               languages: selectedLanguages,
+              massParts: selectedMassParts,
               q: inputValue.trim() || urlQuery,
               priceOlderDays,
               libraryCheckedOlder,
@@ -402,6 +411,18 @@ export function PricesPage() {
               writeUrl({ languages: next })
             }}
             onClear={() => writeUrl({ languages: [] })}
+          />
+          <MassPartFilters
+            options={massPartOptions}
+            selected={selectedMassParts}
+            onToggle={(value) => {
+              const key = value.toLowerCase()
+              const next = selectedMassParts.some((item) => item.toLowerCase() === key)
+                ? selectedMassParts.filter((item) => item.toLowerCase() !== key)
+                : [...selectedMassParts, value]
+              writeUrl({ massParts: next })
+            }}
+            onClear={() => writeUrl({ massParts: [] })}
           />
           <ReadingDifficultyFilters
             selected={selectedDifficulties}
