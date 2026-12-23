@@ -68,7 +68,7 @@ class ApplicationEmailServiceTest {
         branch.setLibrarySystemName("Sacred Heart Library System");
         lenient().when(branchRepository.findAll()).thenReturn(List.of(branch));
         service = new ApplicationEmailService(
-                globalSettingsService, userRepository, appliedRepository, objectMapper, outgoingEmail,
+                globalSettingsService, userRepository, appliedRepository, objectMapper,
                 new AccountNoticeMail(outgoingEmail, unsubscribes), List.of(logSender));
         ReflectionTestUtils.setField(service, "externalBaseUrl", "https://library.example.com");
         settings = new GlobalSettings();
@@ -218,8 +218,25 @@ class ApplicationEmailServiceTest {
         assertEquals("library.email.test", captor.getValue().getEvent());
         assertTrue(captor.getValue().getTextBody().contains("Email method: LOG"));
         assertTrue(captor.getValue().getTextBody().startsWith("St. Martin de Porres\nSacred Heart Library System\n\n"));
+        assertFalse(captor.getValue().getTextBody().contains("Unsubscribe"));
         assertTrue(captor.getValue().getHtmlBody().contains("font-size:22px"));
         assertTrue(captor.getValue().getHtmlBody().contains("God bless,<br>-Saint Martin de Porres"));
+    }
+
+    @Test
+    void testEmail_overrideForAUserIncludesUnsubscribe() {
+        String url = "https://library.example.com/notifications/unsubscribe/abc123secret";
+        when(unsubscribes.urlForAddress("override@example.com")).thenReturn(url);
+
+        TestEmailResultDto result = service.sendTestEmail("override@example.com");
+
+        assertTrue(result.isSent());
+        ArgumentCaptor<EmailMessage> captor = ArgumentCaptor.forClass(EmailMessage.class);
+        verify(logSender).send(captor.capture(), eq(settings));
+        EmailMessage message = captor.getValue();
+        assertEquals("<" + url + ">", message.getHeaders().get(EmailMessage.LIST_UNSUBSCRIBE));
+        assertTrue(message.getTextBody().endsWith("Unsubscribe\n" + url));
+        assertTrue(message.getHtmlBody().endsWith("<p><a href=\"" + url + "\">Unsubscribe</a></p></div>"));
     }
 
     @Test

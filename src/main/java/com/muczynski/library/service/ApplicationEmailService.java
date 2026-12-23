@@ -14,12 +14,10 @@ import com.muczynski.library.email.ChangeDescription;
 import com.muczynski.library.email.EmailAddresses;
 import com.muczynski.library.email.EmailChangeHandler;
 import com.muczynski.library.email.EmailChangeKinds;
-import com.muczynski.library.email.EmailMessage;
 import com.muczynski.library.email.EmailSendException;
 import com.muczynski.library.email.EmailSender;
 import com.muczynski.library.email.HtmlText;
 import com.muczynski.library.email.LogEmailSender;
-import com.muczynski.library.email.OutgoingEmail;
 import com.muczynski.library.email.PendingApplicationNotice;
 import com.muczynski.library.repository.AppliedRepository;
 import com.muczynski.library.repository.UserRepository;
@@ -60,7 +58,6 @@ public class ApplicationEmailService implements EmailChangeHandler {
     private final UserRepository userRepository;
     private final AppliedRepository appliedRepository;
     private final ObjectMapper objectMapper;
-    private final OutgoingEmail outgoingEmail;
     private final AccountNoticeMail accountNoticeMail;
     private final Map<EmailMethod, EmailSender> senders;
 
@@ -71,14 +68,12 @@ public class ApplicationEmailService implements EmailChangeHandler {
                                    UserRepository userRepository,
                                    AppliedRepository appliedRepository,
                                    ObjectMapper objectMapper,
-                                   OutgoingEmail outgoingEmail,
                                    AccountNoticeMail accountNoticeMail,
                                    List<EmailSender> senderList) {
         this.globalSettingsService = globalSettingsService;
         this.userRepository = userRepository;
         this.appliedRepository = appliedRepository;
         this.objectMapper = objectMapper;
-        this.outgoingEmail = outgoingEmail;
         this.accountNoticeMail = accountNoticeMail;
         this.senders = new EnumMap<>(EmailMethod.class);
         for (EmailSender sender : senderList) {
@@ -293,14 +288,9 @@ public class ApplicationEmailService implements EmailChangeHandler {
             return result;
         }
 
-        List<String> recipients;
-        boolean accountNotice = false;
-        if (EmailAddresses.isValid(toOverride)) {
-            recipients = List.of(toOverride.trim());
-        } else {
-            recipients = withoutOptedOutUsers(resolveLibrarianRecipients(settings));
-            accountNotice = true;
-        }
+        List<String> recipients = EmailAddresses.isValid(toOverride)
+                ? List.of(toOverride.trim())
+                : withoutOptedOutUsers(resolveLibrarianRecipients(settings));
         if (recipients.isEmpty()) {
             result.setSent(false);
             result.setMessage("No recipients. Enter a To address or configure librarian notification emails.");
@@ -308,18 +298,14 @@ public class ApplicationEmailService implements EmailChangeHandler {
         }
 
         try {
-            if (accountNotice) {
-                accountNoticeMail.send(sender, settings, recipients, new AccountNoticeMail.Draft(
-                        trim(settings.getEmailFromAddress()),
-                        trim(settings.getEmailFromName()),
-                        EVENT_TEST,
-                        "Library email test",
-                        Map.of(),
-                        testText(settings),
-                        testHtml(settings)));
-            } else {
-                sender.send(composeTestMessage(recipients, settings), settings);
-            }
+            accountNoticeMail.send(sender, settings, recipients, new AccountNoticeMail.Draft(
+                    trim(settings.getEmailFromAddress()),
+                    trim(settings.getEmailFromName()),
+                    EVENT_TEST,
+                    "Library email test",
+                    Map.of(),
+                    testText(settings),
+                    testHtml(settings)));
             result.setSent(true);
             result.setRecipients(recipients);
             result.setMessage("Test email sent via " + method + " to " + recipients);
@@ -389,14 +375,6 @@ public class ApplicationEmailService implements EmailChangeHandler {
         return sender;
     }
 
-    EmailMessage composeTestMessage(List<String> recipients, GlobalSettings settings) {
-        EmailMessage message = baseMessage(settings, recipients);
-        message.setEvent(EVENT_TEST);
-        message.setSubject("Library email test");
-        outgoingEmail.apply(message, testText(settings), testHtml(settings));
-        return message;
-    }
-
     private String testText(GlobalSettings settings) {
         return "This is a test message from the library application.\n"
                 + "Email method: " + effectiveMethod(settings) + "\n"
@@ -434,18 +412,6 @@ public class ApplicationEmailService implements EmailChangeHandler {
     private static String value(ApplicationMailSnapshot snapshot,
                                 java.util.function.Function<ApplicationMailSnapshot, String> getter) {
         return snapshot == null ? null : getter.apply(snapshot);
-    }
-
-    private EmailMessage baseMessage(GlobalSettings settings, List<String> recipients) {
-        EmailMessage message = new EmailMessage();
-        message.getTo().addAll(recipients);
-        if (settings.getEmailFromAddress() != null) {
-            message.setFromAddress(settings.getEmailFromAddress().trim());
-        }
-        if (settings.getEmailFromName() != null) {
-            message.setFromName(settings.getEmailFromName().trim());
-        }
-        return message;
     }
 
     private static String applicantLine(String name, String email, String phone, String status) {

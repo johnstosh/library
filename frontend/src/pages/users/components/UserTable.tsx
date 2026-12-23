@@ -6,6 +6,23 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { IconButton } from '@/components/ui/IconButton'
 import { DeleteIcon, ViewIcon } from '@/components/ui/Icons'
 
+function AllowsEmails({ user }: { user: UserDto }) {
+  const allows = user.receiveEmails !== false
+  return (
+    <span className="inline-flex items-center gap-2 text-sm text-gray-700" data-test={`user-allows-emails-${user.id}`}>
+      <input
+        type="checkbox"
+        checked={allows}
+        disabled
+        readOnly
+        aria-label="Allows emails"
+        className="h-4 w-4"
+      />
+      {allows ? 'Yes' : 'No'}
+    </span>
+  )
+}
+
 interface UserTableProps {
   users: UserDto[]
   isLoading: boolean
@@ -39,7 +56,7 @@ export function UserTable({
           )}
         </div>
       ),
-      width: '20%',
+      width: '18%',
     },
     {
       key: 'email',
@@ -49,7 +66,7 @@ export function UserTable({
           {user.email?.trim() ? user.email : '—'}
         </span>
       ),
-      width: '20%',
+      width: '18%',
       hideOnMobile: true,
     },
     {
@@ -94,12 +111,10 @@ export function UserTable({
       width: '12%',
     },
     {
-      key: 'id',
-      header: 'ID',
-      accessor: (user) => (
-        <span className="text-sm text-gray-500">{user.id}</span>
-      ),
-      width: '10%',
+      key: 'receiveEmails',
+      header: 'Allows emails',
+      accessor: (user) => <AllowsEmails user={user} />,
+      width: '16%',
     },
   ]
 
