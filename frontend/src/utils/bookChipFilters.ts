@@ -15,9 +15,10 @@ export const PROPER_TEXT_MIN_CHARS = 400
  * within one public library, which OR. A Without chip matches a false or unset flag.
  *
  * Row 1: has/without YDL, EMU, ACLA, WCC, and MSU audio, book, and ebook
- * Row 2: freeText, audio, mostRecent
- * Row 3: withoutGrokipedia, withGrokipedia, withoutFreeTextUrls,
- *   withoutProperPlotOrDescription, titleNotChicago, authorNotCanonical.
+ * Row 2: freeText, audio, withoutFreeTextUrls. mostRecent stays in the model
+ *   and is applied from the URL; the chip is hidden on the catalog pages.
+ * Row 3: withoutGrokipedia, withGrokipedia, withoutProperPlotOrDescription,
+ *   titleNotChicago, authorNotCanonical.
  *   withoutGenres is the librarian "No genres" chip next to the genre filters.
  * Pricing (Books, librarians): withPrices, noPrices, priceOlder, lookupErrors
  *
@@ -221,11 +222,11 @@ export function clearPriceChips(chips: BookChipFilters): BookChipFilters {
 }
 
 export function hasFreeOnlineTextChip(chips: BookChipFilters): boolean {
-  return chips.freeText || chips.audio
+  return chips.freeText || chips.audio || chips.withoutFreeTextUrls
 }
 
 export function clearFreeOnlineTextChips(chips: BookChipFilters): BookChipFilters {
-  return { ...chips, freeText: false, audio: false }
+  return { ...chips, freeText: false, audio: false, withoutFreeTextUrls: false }
 }
 
 /** True if any chip other than mostRecent is on. */

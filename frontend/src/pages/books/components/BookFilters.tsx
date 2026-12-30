@@ -114,7 +114,7 @@ interface BookFiltersProps {
   /** Null means the free-text age chip is off. */
   freeTextSearchedOlderDays?: number | null
   onFreeTextSearchedOlderChange?: (on: boolean, days: number) => void
-  /** Titles and Prices hide this chip. Search and Savings still show it. */
+  /** Catalog pages hide this chip. A mostRecent URL still filters. */
   showRecentArrivals?: boolean
   onClearLibraries?: () => void
   onClearFreeText?: () => void
@@ -341,6 +341,13 @@ export function BookFilters({
             tooltip="Only titles with a free LibriVox audio recording"
             dataTest="filter-audio"
           />
+          <FilterChip
+            label="Without Free-Text URLs"
+            active={chips.withoutFreeTextUrls}
+            onClick={() => toggle('withoutFreeTextUrls')}
+            tooltip="Only titles that have no free online text URL"
+            dataTest="filter-without-free-text-urls"
+          />
         </div>
       </div>
 
@@ -372,13 +379,6 @@ export function BookFilters({
           onClick={() => toggle('withGrokipedia')}
           tooltip="Only titles that have a Grokipedia URL"
           dataTest="filter-with-grokipedia"
-        />
-        <FilterChip
-          label="Without Free-Text URLs"
-          active={chips.withoutFreeTextUrls}
-          onClick={() => toggle('withoutFreeTextUrls')}
-          tooltip="Only titles that have no free online text URL"
-          dataTest="filter-without-free-text-urls"
         />
         <FilterChip
           label="Without proper plot/description"

@@ -89,6 +89,7 @@ export const SEARCH_VISIBLE_CHIPS: (keyof BookChipFilters)[] = [
   'withoutMsuEbook',
   'freeText',
   'audio',
+  'withoutFreeTextUrls',
   'mostRecent',
 ]
 

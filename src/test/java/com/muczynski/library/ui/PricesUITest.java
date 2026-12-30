@@ -98,6 +98,7 @@ public class PricesUITest {
         assertThat(page.locator("[data-test='filter-most-recent']")).hasCount(0);
         assertThat(page.locator("[data-test='book-library-filters-title']")).containsText("Libraries");
         assertThat(page.locator("[data-test='book-free-text-filters-title']")).containsText("Free Online Text");
+        assertThat(page.locator("[data-test='book-type-filter-chips'] [data-test='filter-without-free-text-urls']")).isVisible();
         Boolean itemTypeAboveLibraries = (Boolean) page.evaluate("""
             () => {
               const item = document.querySelector("[data-test='item-type-filters']");

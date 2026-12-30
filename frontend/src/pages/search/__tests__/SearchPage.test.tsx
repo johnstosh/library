@@ -317,6 +317,34 @@ describe('SearchPage item type', () => {
   })
 })
 
+describe('SearchPage free online text', () => {
+  it('puts Without Free-Text URLs with the Has free chips and clears it with them', () => {
+    renderSearch('/search?withoutFreeTextUrls=true&freeText=true')
+
+    const row = screen.getByTestId('book-type-filter-chips')
+    const without = screen.getByTestId('filter-without-free-text-urls')
+    expect(row).toContainElement(screen.getByTestId('filter-free-text'))
+    expect(row).toContainElement(screen.getByTestId('filter-audio'))
+    expect(row).toContainElement(without)
+    expect(screen.queryByTestId('book-source-filter-chips')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('filter-most-recent')).not.toBeInTheDocument()
+    expect(screen.queryByText('Recent Arrivals')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId('free-text-filter-clear'))
+
+    const params = new URLSearchParams(screen.getByTestId('location').textContent?.split('?')[1])
+    expect(params.get('withoutFreeTextUrls')).toBeNull()
+    expect(params.get('freeText')).toBeNull()
+    expect(params.get('q')).toBeNull()
+  })
+
+  it('keeps a mostRecent URL without showing the chip', () => {
+    renderSearch('/search?mostRecent=true')
+    expect(screen.queryByTestId('filter-most-recent')).not.toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent('mostRecent=true')
+  })
+})
+
 describe('SearchPage No genres', () => {
   it('hides the chip from a patron and does not apply the URL flag', () => {
     renderSearch('/search?withoutGenres=true')

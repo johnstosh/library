@@ -326,6 +326,7 @@ export function SavingsPage() {
             showCatalogerFilters
             onClearLibraries={() => writeUrl({ chips: clearLibraryChips(chips) })}
             onClearFreeText={() => writeUrl({ chips: clearFreeOnlineTextChips(chips) })}
+            showRecentArrivals={false}
           />
           <BookLabelFilters
             selectedLabels={selectedLabels}

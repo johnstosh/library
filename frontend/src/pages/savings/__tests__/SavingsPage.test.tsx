@@ -115,7 +115,10 @@ describe('SavingsPage', () => {
     expect(catalog.options).toEqual({ pageSize: CATALOG_PAGE_SIZE })
     expect(catalog.filters?.chips?.mostRecent).toBe(false)
     expect(screen.getByTestId('savings-search-button')).toHaveTextContent('Search')
-    expect(screen.getByTestId('filter-most-recent')).toBeInTheDocument()
+    expect(screen.queryByTestId('filter-most-recent')).not.toBeInTheDocument()
+    expect(screen.getByTestId('book-type-filter-chips')).toContainElement(
+      screen.getByTestId('filter-without-free-text-urls'),
+    )
     expect(screen.queryByTestId('filter-library-checked-older')).not.toBeInTheDocument()
     expect(screen.queryByTestId('filter-library-lookup-error')).not.toBeInTheDocument()
     expect(screen.getByTestId('filter-with-prices')).toBeInTheDocument()

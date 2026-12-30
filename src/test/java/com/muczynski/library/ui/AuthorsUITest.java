@@ -145,7 +145,7 @@ public class AuthorsUITest {
         assertThat(page.locator("[data-test='filter-with-grokipedia']")).isVisible();
         assertThat(page.locator("[data-test='filter-not-canonical']")).isVisible();
         assertThat(page.locator("[data-test='filter-not-canonical']")).containsText("Not canonical");
-        assertThat(page.locator("[data-test='filter-most-recent']")).hasAttribute("aria-pressed", "false");
+        assertThat(page.locator("[data-test='filter-most-recent']")).hasCount(0);
         assertThat(page.locator("text=Initial Author")).isVisible();
 
         page.setViewportSize(375, 667);
@@ -293,8 +293,7 @@ public class AuthorsUITest {
 
         Locator filterChip = page.locator("[data-test='filter-without-grokipedia']");
         assertThat(filterChip).hasAttribute("aria-pressed", "true");
-        // Recent Arrivals is now combinable; chip must stay enabled
-        assertThat(page.locator("[data-test='filter-most-recent']")).isEnabled();
+        assertThat(page.locator("[data-test='filter-most-recent']")).hasCount(0);
 
         // The seeded author has a Grokipedia URL, so the filter leaves an empty list.
         assertThat(page.locator("text=Initial Author")).not().isVisible();

@@ -320,6 +320,7 @@ export function SearchPage() {
                 })
               }
               onClearFreeText={() => writeUrl({ chips: clearFreeOnlineTextChips(filters) })}
+              showRecentArrivals={false}
               libraryCheckedOlder={libraryCheckedOlder}
               libraryCheckedOlderDays={libraryCheckedOlderDays}
               libraryLookupError={libraryLookupError}

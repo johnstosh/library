@@ -364,13 +364,16 @@ describe('BooksPage library and free-text sections', () => {
   })
 
   it('clears free online text chips and the age filter', () => {
-    renderBooksPage('/titles?freeText=true&audio=true&freeTextSearchedOlderDays=30')
+    renderBooksPage('/titles?freeText=true&audio=true&withoutFreeTextUrls=true&freeTextSearchedOlderDays=30')
+    const row = screen.getByTestId('book-type-filter-chips')
+    expect(row).toContainElement(screen.getByTestId('filter-without-free-text-urls'))
     const clear = screen.getByTestId('free-text-filter-clear')
     expect(clear).toHaveTextContent('Clear free online text')
     fireEvent.click(clear)
     const params = new URLSearchParams(screen.getByTestId('location').textContent?.split('?')[1])
     expect(params.get('freeText')).toBeNull()
     expect(params.get('audio')).toBeNull()
+    expect(params.get('withoutFreeTextUrls')).toBeNull()
     expect(params.get('freeTextSearchedOlderDays')).toBeNull()
   })
 })

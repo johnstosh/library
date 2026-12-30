@@ -114,7 +114,7 @@ public class SearchUITest {
         // Search button is ENABLED even with empty input (blank search is allowed)
         assertThat(searchButton).isEnabled();
 
-        // Discovery chips (including Recent Arrivals) — cataloger chips belong on Books
+        // Discovery chips — cataloger chips belong on Books. Recent Arrivals stays off the page.
         assertThat(page.locator("[data-test='book-filter-ydl']")).isVisible();
         assertThat(page.locator("[data-test='book-filter-emu']")).isVisible();
         assertThat(page.locator("[data-test='book-filter-acla']")).isVisible();
@@ -137,8 +137,9 @@ public class SearchUITest {
         assertThat(page.locator("[data-test='status-filter-without-loc']")).isVisible();
         assertThat(page.locator("[data-test='filter-free-text']")).isVisible();
         assertThat(page.locator("[data-test='filter-audio']")).isVisible();
-        assertThat(page.locator("[data-test='filter-most-recent']")).isVisible();
-        assertThat(page.locator("[data-test='filter-most-recent']")).containsText("Recent Arrivals");
+        assertThat(page.locator("[data-test='book-type-filter-chips'] [data-test='filter-without-free-text-urls']")).isVisible();
+        assertThat(page.locator("[data-test='filter-without-free-text-urls']")).containsText("Without Free-Text URLs");
+        assertThat(page.locator("[data-test='filter-most-recent']")).hasCount(0);
         assertThat(page.locator("[data-test='filter-library-checked-older']")).isVisible();
         assertThat(page.locator("[data-test='filter-library-checked-older-days']")).isVisible();
         assertThat(page.locator("[data-test='filter-free-text-searched-older']")).hasCount(0);
@@ -150,7 +151,6 @@ public class SearchUITest {
         assertThat(page.locator("[data-test='filter-with-grokipedia']")).hasCount(0);
         assertThat(page.locator("[data-test='filter-without-genres']")).hasCount(0);
         assertThat(page.locator("[data-test='filter-not-active-status']")).hasCount(0);
-        assertThat(page.locator("[data-test='filter-without-free-text-urls']")).hasCount(0);
         assertThat(page.locator("[data-test='book-price-filters']")).hasCount(0);
         assertThat(page.locator("[data-test='open-in-books']")).hasCount(0);
         assertThat(page.locator("[data-test='reading-difficulty-filters']")).isVisible();
@@ -198,9 +198,9 @@ public class SearchUITest {
             assertThat(mobilePage.locator("[data-test='filter-title-not-chicago']")).hasCount(0);
             assertThat(mobilePage.locator("[data-test='filter-author-not-canonical']")).hasCount(0);
             assertThat(mobilePage.locator("[data-test='filter-without-genres']")).hasCount(0);
-            assertThat(mobilePage.locator("[data-test='filter-without-free-text-urls']")).hasCount(0);
+            assertThat(mobilePage.locator("[data-test='book-type-filter-chips'] [data-test='filter-without-free-text-urls']")).isVisible();
             assertThat(mobilePage.locator("[data-test='filter-not-active-status']")).hasCount(0);
-            assertThat(mobilePage.locator("[data-test='filter-most-recent']")).isVisible();
+            assertThat(mobilePage.locator("[data-test='filter-most-recent']")).hasCount(0);
 
             assertThat(mobilePage.locator("[data-test='status-filter-in-library']")).isVisible();
             assertThat(mobilePage.locator("[data-test='filter-free-text']")).isVisible();
@@ -659,38 +659,37 @@ public class SearchUITest {
         Locator elecChip     = page.locator("[data-test='status-filter-electronic-resource']");
         Locator freeTextChip = page.locator("[data-test='filter-free-text']");
         Locator audioChip    = page.locator("[data-test='filter-audio']");
-        Locator recentChip   = page.locator("[data-test='filter-most-recent']");
+        Locator withoutUrls  = page.locator("[data-test='filter-without-free-text-urls']");
 
         assertThat(page.locator("[data-test='status-filters']")).isVisible();
         assertThat(inLibChip).isVisible();
         assertThat(elecChip).isVisible();
         assertThat(freeTextChip).isVisible();
         assertThat(audioChip).isVisible();
-        assertThat(recentChip).isVisible();
+        assertThat(withoutUrls).isVisible();
+        assertThat(page.locator("[data-test='filter-most-recent']")).hasCount(0);
 
         assertThat(page.locator("[data-test='filter-free-text-info']")).isVisible();
         assertThat(page.locator("[data-test='filter-audio-info']")).isVisible();
-        assertThat(page.locator("[data-test='filter-most-recent-info']")).isVisible();
+        assertThat(page.locator("[data-test='filter-without-free-text-urls-info']")).isVisible();
 
         assertThat(inLibChip).containsText("In-library");
         assertThat(elecChip).containsText("Electronic resource");
         assertThat(freeTextChip).containsText("Has free online text");
         assertThat(audioChip).containsText("Has free online audio");
-        assertThat(recentChip).containsText("Recent Arrivals");
+        assertThat(withoutUrls).containsText("Without Free-Text URLs");
     }
 
     @Test
-    @DisplayName("Activating Recent Arrivals filter chip updates URL")
+    @DisplayName("Recent Arrivals stays off Search and still filters from the URL")
     void testRecentArrivalsFilterChipUpdatesUrl() {
-        page.navigate(getBaseUrl() + "/search");
+        page.navigate(getBaseUrl() + "/search?mostRecent=true");
         page.waitForLoadState(LoadState.NETWORKIDLE);
         page.waitForSelector("#root:has(*)", new Page.WaitForSelectorOptions().setTimeout(30000L));
 
-        page.click("[data-test='filter-most-recent']");
-        page.waitForURL(url -> url.contains("mostRecent=true"),
-                new Page.WaitForURLOptions().setTimeout(10000L));
+        assertThat(page.locator("[data-test='filter-most-recent']")).hasCount(0);
         Assertions.assertTrue(page.url().contains("mostRecent=true"),
-                "URL should contain mostRecent=true, got: " + page.url());
+                "A mostRecent URL should keep filtering, got: " + page.url());
         assertThat(page.locator("[data-test='clear-search']")).hasCount(0);
     }
 

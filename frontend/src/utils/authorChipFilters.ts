@@ -8,8 +8,9 @@ import { authorNeedsCanonicalName } from '@/utils/canonicalAuthorName'
  * one title has that holding. A Without chip means no title has it.
  *
  * Row 1: has/without YDL, EMU, ACLA, WCC, and MSU audio, book, and ebook
- * Row 2: mostRecent, withoutDescription, withoutGrokipedia, withGrokipedia,
- *   zeroBooks, notCanonical, withoutPhotos, withPhotos, withoutBirthDate, withoutDeathDate
+ * Row 2: withoutDescription, withoutGrokipedia, withGrokipedia, zeroBooks,
+ *   notCanonical, withoutPhotos, withPhotos, withoutBirthDate, withoutDeathDate.
+ *   mostRecent stays in the model and is not shown.
  */
 export interface AuthorChipFilters {
   hasYdlBook: boolean

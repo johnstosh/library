@@ -164,6 +164,8 @@ public class BooksUITest {
         assertThat(page.locator("[data-test='filter-most-recent']")).hasCount(0);
         assertThat(page.locator("[data-test='book-library-filters-title']")).containsText("Libraries");
         assertThat(page.locator("[data-test='book-free-text-filters-title']")).containsText("Free Online Text");
+        assertThat(page.locator("[data-test='book-type-filter-chips'] [data-test='filter-without-free-text-urls']")).isVisible();
+        assertThat(page.locator("[data-test='book-source-filter-chips'] [data-test='filter-without-free-text-urls']")).hasCount(0);
         BoundingBox itemTypeBox = page.locator("[data-test='item-type-filters']").boundingBox();
         BoundingBox ydlBox = page.locator("[data-test='book-filter-ydl']").boundingBox();
         Assertions.assertNotNull(itemTypeBox);

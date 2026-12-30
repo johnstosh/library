@@ -38,13 +38,6 @@ export function LoanFilters({ chips, onToggle }: LoanFiltersProps) {
         tooltip="Only loans with a checkout-card photo"
         dataTest="filter-has-photo"
       />
-      <FilterChip
-        label="Recent Arrivals"
-        active={chips.mostRecent}
-        onClick={() => onToggle('mostRecent')}
-        tooltip="Only loans checked out on the most recent checkout day"
-        dataTest="filter-most-recent"
-      />
     </div>
   )
 }

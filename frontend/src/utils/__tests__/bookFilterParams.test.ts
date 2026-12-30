@@ -36,6 +36,7 @@ describe('isSearchVisibleChip', () => {
     expect(isSearchVisibleChip('withoutWccEbook')).toBe(true)
     expect(isSearchVisibleChip('hasMsuBook')).toBe(true)
     expect(isSearchVisibleChip('withoutMsuEbook')).toBe(true)
+    expect(isSearchVisibleChip('withoutFreeTextUrls')).toBe(true)
     expect(isSearchVisibleChip('withoutGrokipedia')).toBe(false)
     expect(isSearchVisibleChip('withoutGenres')).toBe(false)
     expect(isSearchVisibleChip('withoutProperPlotOrDescription')).toBe(false)
@@ -75,9 +76,12 @@ describe('pageFromSearchParams', () => {
 
 describe('chipsFromSearchParams search mode', () => {
   it('reads discovery chips and ignores cataloger params', () => {
-    const params = new URLSearchParams('freeText=true&withoutGrokipedia=true&mostRecent=true')
+    const params = new URLSearchParams(
+      'freeText=true&withoutFreeTextUrls=true&withoutGrokipedia=true&mostRecent=true',
+    )
     const result = chipsFromSearchParams(params, 'search')
     expect(result.freeText).toBe(true)
+    expect(result.withoutFreeTextUrls).toBe(true)
     expect(result.withoutGrokipedia).toBe(false)
     expect(result.mostRecent).toBe(true)
   })
@@ -261,6 +265,18 @@ describe('bookFilterParamsForUrl', () => {
     })
   })
 
+  it('writes Without Free-Text URLs on Search and still omits other cataloger chips', () => {
+    const params = bookFilterParamsForUrl(
+      {
+        chips: chips({ withoutFreeTextUrls: true, withoutGrokipedia: true }),
+        labels: [],
+        q: '',
+      },
+      'search',
+    )
+    expect(params).toEqual({ withoutFreeTextUrls: 'true' })
+  })
+
   it('writes No genres on Search and still omits other cataloger chips', () => {
     const params = bookFilterParamsForUrl(
       {
@@ -349,6 +365,16 @@ describe('booksPathFromFilters', () => {
         q: '',
       }),
     ).toBe('/titles?freeText=true&mostRecent=true')
+  })
+
+  it('copies Without Free-Text URLs onto Books', () => {
+    expect(
+      booksPathFromFilters({
+        chips: chips({ withoutFreeTextUrls: true }),
+        labels: [],
+        q: '',
+      }),
+    ).toBe('/titles?withoutFreeTextUrls=true')
   })
 
   it('copies No genres onto Books', () => {

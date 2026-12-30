@@ -130,13 +130,6 @@ export function AuthorFilters({ chips, onToggle }: AuthorFiltersProps) {
 
       <div className="flex flex-wrap gap-2">
         <FilterChip
-          label="Recent Arrivals"
-          active={chips.mostRecent}
-          onClick={() => onToggle('mostRecent')}
-          tooltip="Only authors of titles added on the most recent day"
-          dataTest="filter-most-recent"
-        />
-        <FilterChip
           label="Without Description"
           active={chips.withoutDescription}
           onClick={() => onToggle('withoutDescription')}

@@ -63,9 +63,21 @@ describe('section clear helpers', () => {
   })
 
   it('clears free online text chips and leaves audio-library chips', () => {
-    const next = clearFreeOnlineTextChips(chips({ freeText: true, audio: true, hasYdlAudio: true }))
+    const next = clearFreeOnlineTextChips(chips({
+      freeText: true,
+      audio: true,
+      withoutFreeTextUrls: true,
+      hasYdlAudio: true,
+    }))
     expect(hasFreeOnlineTextChip(next)).toBe(false)
+    expect(next.freeText).toBe(false)
+    expect(next.audio).toBe(false)
+    expect(next.withoutFreeTextUrls).toBe(false)
     expect(next.hasYdlAudio).toBe(true)
+  })
+
+  it('treats Without Free-Text URLs as a free online text chip', () => {
+    expect(hasFreeOnlineTextChip(chips({ withoutFreeTextUrls: true }))).toBe(true)
   })
 })
 

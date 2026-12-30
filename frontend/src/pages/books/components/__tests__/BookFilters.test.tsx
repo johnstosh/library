@@ -13,7 +13,15 @@ describe('BookFilters', () => {
     expect(screen.queryByTestId('filter-without-loc')).not.toBeInTheDocument()
     expect(screen.getByTestId('filter-without-grokipedia')).toBeInTheDocument()
     expect(screen.queryByTestId('filter-without-genres')).not.toBeInTheDocument()
-    expect(screen.getByTestId('filter-without-free-text-urls')).toBeInTheDocument()
+    const freeTextRow = screen.getByTestId('book-type-filter-chips')
+    const withoutUrls = screen.getByTestId('filter-without-free-text-urls')
+    expect(freeTextRow).toContainElement(withoutUrls)
+    expect(withoutUrls).toHaveTextContent('Without Free-Text URLs')
+    expect(
+      screen.getByTestId('filter-audio').compareDocumentPosition(withoutUrls)
+        & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(screen.getByTestId('book-source-filter-chips')).not.toContainElement(withoutUrls)
     expect(screen.getByTestId('filter-without-proper-plot-or-description')).toBeInTheDocument()
     expect(screen.queryByTestId('filter-description-min-chars')).not.toBeInTheDocument()
     expect(screen.queryByTestId('filter-description-max-chars')).not.toBeInTheDocument()
@@ -114,7 +122,9 @@ describe('BookFilters', () => {
     expect(screen.queryByTestId('filter-without-loc')).not.toBeInTheDocument()
     expect(screen.queryByTestId('filter-without-grokipedia')).not.toBeInTheDocument()
     expect(screen.queryByTestId('filter-without-genres')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('filter-without-free-text-urls')).not.toBeInTheDocument()
+    expect(screen.getByTestId('book-type-filter-chips')).toContainElement(
+      screen.getByTestId('filter-without-free-text-urls'),
+    )
     expect(screen.queryByTestId('filter-without-proper-plot-or-description')).not.toBeInTheDocument()
     expect(screen.queryByTestId('filter-title-not-chicago')).not.toBeInTheDocument()
     expect(screen.queryByTestId('filter-author-not-canonical')).not.toBeInTheDocument()
@@ -127,5 +137,20 @@ describe('BookFilters', () => {
     expect(screen.getByTestId('filter-audio')).toBeInTheDocument()
     expect(screen.getByTestId('filter-most-recent')).toBeInTheDocument()
     expect(screen.getByText('Recent Arrivals')).toBeInTheDocument()
+  })
+
+  it('shows Clear free online text when Without Free-Text URLs is the only free-text chip', () => {
+    const onClearFreeText = vi.fn()
+    render(
+      <BookFilters
+        chips={{ ...chips, withoutFreeTextUrls: true }}
+        onToggle={() => {}}
+        onClearFreeText={onClearFreeText}
+      />,
+    )
+    const clear = screen.getByTestId('free-text-filter-clear')
+    expect(clear).toHaveTextContent('Clear free online text')
+    fireEvent.click(clear)
+    expect(onClearFreeText).toHaveBeenCalledTimes(1)
   })
 })
