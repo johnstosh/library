@@ -35,6 +35,7 @@ import { queryKeys } from '@/config/queryClient'
 import { DESIRE_TO_PURCHASE_LABELS } from '@/utils/desireToPurchase'
 import { bookBindingDisplay } from '@/utils/bookBinding'
 import { readingDifficultyLabel } from '@/utils/readingDifficulty'
+import { approvalDetailLines, approvalTypeLabel } from '@/utils/ecclesiasticalApprovals'
 
 function holdingStatus(available: boolean | null | undefined) {
   if (available == null) {
@@ -336,6 +337,21 @@ export function BookViewPage() {
                 <div>
                   <p className="text-sm font-medium text-gray-500">Publisher</p>
                   <p className="text-gray-900">{book.publisher}</p>
+                </div>
+              )}
+              {book.ecclesiasticalApprovals && book.ecclesiasticalApprovals.length > 0 && (
+                <div className="sm:col-span-2" data-test="book-ecclesiastical-approvals">
+                  <p className="text-sm font-medium text-gray-500">Ecclesiastical approvals</p>
+                  <div className="mt-1 space-y-3">
+                    {book.ecclesiasticalApprovals.map((approval, index) => (
+                      <div key={index} data-test="book-ecclesiastical-approval">
+                        <p className="text-gray-900">{approvalTypeLabel(approval.type)}</p>
+                        {approvalDetailLines(approval).map((line, lineIndex) => (
+                          <p key={lineIndex} className="text-gray-700">{line}</p>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
               {book.locNumber && (

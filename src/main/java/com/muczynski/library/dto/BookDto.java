@@ -5,6 +5,7 @@ package com.muczynski.library.dto;
 
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.BookStatus;
+import com.muczynski.library.domain.EcclesiasticalApproval;
 import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.MainCharacterSex;
 import com.muczynski.library.domain.ReadingDifficulty;
@@ -51,6 +52,12 @@ public class BookDto {
     private List<String> scoreFormatsAndNotation;
     /** Vocal parts: Soprano, Alto, Tenor, Bass. */
     private List<String> satb;
+
+    /**
+     * Ecclesiastical permissions printed in this title. Empty when none are recorded.
+     * Each date is {@code YYYY} or {@code YYYY-MM-DD}.
+     */
+    private List<EcclesiasticalApproval> ecclesiasticalApprovals;
 
     private Integer publicationYear;
     private String publisher;

@@ -12,6 +12,8 @@ import com.muczynski.library.dto.GrokipediaLookupResultDto;
 import com.muczynski.library.dto.NameNormalizationResultDto;
 import com.muczynski.library.dto.ReadingDifficultyLookupResultDto;
 import com.muczynski.library.domain.BookStatus;
+import com.muczynski.library.domain.EcclesiasticalApproval;
+import com.muczynski.library.domain.EcclesiasticalApprovalType;
 import com.muczynski.library.domain.PublicLibrary;
 import com.muczynski.library.domain.ReadingDifficulty;
 import com.muczynski.library.domain.RejectedHolding;
@@ -128,6 +130,47 @@ class BookControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonWithDateOnly))
                 .andExpect(status().isCreated());
+    }
+
+    @Test
+    @WithMockUser(authorities = "LIBRARIAN")
+    void createBook_readsEcclesiasticalApprovals() throws Exception {
+        when(bookService.createBook(any(BookDto.class))).thenReturn(new BookDto());
+        String json = """
+                {"title":"Missal","libraryId":1,"ecclesiasticalApprovals":[
+                  {"type":"imprimatur","authorityName":"Francis Cardinal Spellman","authorityTitle":"Archbishop of New York","jurisdiction":"Archdiocese of New York","date":"1954-03-19","editionNote":"Granted for 1948 ed."},
+                  {"type":"nihil_obstat","authorityName":"John M. A. Fearns","date":"1954"}
+                ]}
+                """;
+
+        mockMvc.perform(post("/api/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated());
+
+        ArgumentCaptor<BookDto> captor = ArgumentCaptor.forClass(BookDto.class);
+        verify(bookService).createBook(captor.capture());
+        List<EcclesiasticalApproval> rows = captor.getValue().getEcclesiasticalApprovals();
+        assertEquals(EcclesiasticalApprovalType.IMPRIMATUR, rows.get(0).getType());
+        assertEquals("Francis Cardinal Spellman", rows.get(0).getAuthorityName());
+        assertEquals("1954-03-19", rows.get(0).getDate());
+        assertEquals("Granted for 1948 ed.", rows.get(0).getEditionNote());
+        assertEquals(EcclesiasticalApprovalType.NIHIL_OBSTAT, rows.get(1).getType());
+        assertEquals("1954", rows.get(1).getDate());
+    }
+
+    @Test
+    @WithMockUser(authorities = "LIBRARIAN")
+    void createBook_rejectsUnknownApprovalType() throws Exception {
+        String json = """
+                {"title":"Missal","libraryId":1,"ecclesiasticalApprovals":[{"type":"censor"}]}
+                """;
+
+        mockMvc.perform(post("/api/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest());
+        verify(bookService, never()).createBook(any());
     }
 
     @Test

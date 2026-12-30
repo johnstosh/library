@@ -6,6 +6,7 @@ package com.muczynski.library.dto.importdtos;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.BookStatus;
+import com.muczynski.library.domain.EcclesiasticalApproval;
 import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.MainCharacterSex;
 import com.muczynski.library.domain.ReadingDifficulty;
@@ -49,6 +50,12 @@ public class ImportBookDto {
     private List<String> lyricsCopyrightStatus;
     private List<String> scoreFormatsAndNotation;
     private List<String> satb;
+    /**
+     * Ecclesiastical permissions. Omitted when empty.
+     * A missing field leaves the stored list. An empty list clears it.
+     * Each date is {@code YYYY} or {@code YYYY-MM-DD}.
+     */
+    private List<EcclesiasticalApproval> ecclesiasticalApprovals;
     /**
      * Legacy dumps stored one alternate title under this name.
      * Import combines it with {@link #alternateTitles}. Export leaves it unset.

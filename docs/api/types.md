@@ -202,6 +202,7 @@ Enum constants are the Java names. Several filters also accept a lowercase key; 
 - `lyricsCopyrightStatus` (`List<String>`)
 - `scoreFormatsAndNotation` (`List<String>`)
 - `satb` (`List<String>`)
+- `ecclesiasticalApprovals` (`List<EcclesiasticalApproval>`) — Imprimi potest, nihil obstat, imprimatur, concordat, and permissu superiorum. A title can have more than one. Empty when none are recorded.
 - `publicationYear` (`Integer`)
 - `publisher` (`String`)
 - `plotSummary` (`String`)
@@ -257,6 +258,17 @@ Enum constants are the Java names. Several filters also accept a lowercase key; 
 - `binding` (`BookCoverType`)
 - `desireToPurchase` (`Integer`)
 - `tagsList` (`List<String>`)
+
+## EcclesiasticalApproval
+
+One permission printed in a title. `ecclesiasticalApprovals` holds the list.
+
+- `type` (`EcclesiasticalApprovalType`) — `imprimi_potest`, `nihil_obstat`, `imprimatur`, `concordat`, or `permissu_superiorum`
+- `authorityName` (`String`) — Person granting it
+- `authorityTitle` (`String`) — Office held, when a vicar general signs instead of the bishop
+- `jurisdiction` (`String`) — Diocese, archdiocese, or religious province
+- `date` (`String`) — `YYYY` or `YYYY-MM-DD`
+- `editionNote` (`String`) — Set when the approval is for an earlier edition than the printing in hand
 
 ## BookLocStatusDto
 
@@ -771,6 +783,7 @@ Enum constants are the Java names. Several filters also accept a lowercase key; 
 - `lyricsCopyrightStatus` (`List<String>`)
 - `scoreFormatsAndNotation` (`List<String>`)
 - `satb` (`List<String>`)
+- `ecclesiasticalApprovals` (`List<EcclesiasticalApproval>`) — Omitted when empty. A missing field leaves the stored list. An empty list clears it.
 - `alternateTitle` (`String`)
 - `publicationYear` (`Integer`)
 - `publisher` (`String`)

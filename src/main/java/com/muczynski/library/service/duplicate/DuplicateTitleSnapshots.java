@@ -6,6 +6,8 @@ package com.muczynski.library.service.duplicate;
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.muczynski.library.domain.Author;
+import com.muczynski.library.domain.EcclesiasticalApproval;
+import com.muczynski.library.domain.EcclesiasticalApprovals;
 import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookPrice;
 import com.muczynski.library.domain.Favorite;
@@ -158,6 +160,7 @@ public final class DuplicateTitleSnapshots {
         private List<String> lyricsCopyrightStatus;
         private List<String> scoreFormatsAndNotation;
         private List<String> satb;
+        private List<EcclesiasticalApproval> ecclesiasticalApprovals;
         private Integer desireToPurchase;
         private Long authorId;
         private Long libraryId;
@@ -237,6 +240,7 @@ public final class DuplicateTitleSnapshots {
             state.lyricsCopyrightStatus = copyList(book.getLyricsCopyrightStatus());
             state.scoreFormatsAndNotation = copyList(book.getScoreFormatsAndNotation());
             state.satb = copyList(book.getSatb());
+            state.ecclesiasticalApprovals = EcclesiasticalApprovals.copy(book.getEcclesiasticalApprovals());
             state.desireToPurchase = book.getDesireToPurchase();
             state.authorId = book.getAuthor() == null ? null : book.getAuthor().getId();
             state.libraryId = book.getLibrary() == null ? null : book.getLibrary().getId();

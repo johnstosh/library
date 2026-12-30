@@ -92,10 +92,10 @@ public class DuplicateTitleActionRestore {
                         invalid_free_audio_urls, invalid_holdings, related_feast_day, related_feast_day_explanation,
                         main_character_sex, item_type, language, additional_authors, liturgical_season, feast_day, mass_part,
                         chant_mode_meter, metrical_index, tune_copyright_status, lyrics_copyright_status,
-                        score_formats_and_notation, satb)
+                        score_formats_and_notation, satb, ecclesiastical_approvals)
                     VALUES (?, ?, ?, ?, ?, ?, lo_from_bytea(0, ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                             ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """)) {
                 setLong(statement, 1, book.getId());
                 setString(statement, 2, book.getTitle());
@@ -164,6 +164,7 @@ public class DuplicateTitleActionRestore {
                 setTextArray(connection, statement, 64, book.getLyricsCopyrightStatus());
                 setTextArray(connection, statement, 65, book.getScoreFormatsAndNotation());
                 setTextArray(connection, statement, 66, book.getSatb());
+                setJson(statement, 67, book.getEcclesiasticalApprovals());
                 statement.executeUpdate();
             }
             return null;

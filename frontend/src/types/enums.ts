@@ -51,3 +51,14 @@ export const ItemType = {
 } as const
 
 export type ItemType = (typeof ItemType)[keyof typeof ItemType]
+
+export const EcclesiasticalApprovalType = {
+  IMPRIMI_POTEST: 'imprimi_potest',
+  NIHIL_OBSTAT: 'nihil_obstat',
+  IMPRIMATUR: 'imprimatur',
+  CONCORDAT: 'concordat',
+  PERMISSU_SUPERIORUM: 'permissu_superiorum',
+} as const
+
+export type EcclesiasticalApprovalType =
+  (typeof EcclesiasticalApprovalType)[keyof typeof EcclesiasticalApprovalType]

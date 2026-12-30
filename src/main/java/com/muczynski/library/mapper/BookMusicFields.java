@@ -5,6 +5,7 @@ package com.muczynski.library.mapper;
 
 import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.CatalogTextLists;
+import com.muczynski.library.domain.EcclesiasticalApprovals;
 import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.dto.BookDto;
 import com.muczynski.library.dto.importdtos.ImportBookDto;
@@ -12,7 +13,7 @@ import com.muczynski.library.dto.importdtos.ImportBookDto;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Item type, additional authors, and the music string lists on a catalog entry. */
+/** Item type, additional authors, music string lists, and ecclesiastical approvals. */
 public final class BookMusicFields {
 
     private BookMusicFields() {
@@ -27,6 +28,7 @@ public final class BookMusicFields {
         applyLists(book, dto.getLiturgicalSeason(), dto.getFeastDay(), dto.getMassPart(),
                 dto.getChantModeMeter(), dto.getMetricalIndex(), dto.getTuneCopyrightStatus(),
                 dto.getLyricsCopyrightStatus(), dto.getScoreFormatsAndNotation(), dto.getSatb());
+        EcclesiasticalApprovals.apply(book, dto);
     }
 
     public static void copyToDto(Title book, BookDto dto) {
@@ -42,6 +44,7 @@ public final class BookMusicFields {
         dto.setLyricsCopyrightStatus(CatalogTextLists.copy(book.getLyricsCopyrightStatus()));
         dto.setScoreFormatsAndNotation(CatalogTextLists.copy(book.getScoreFormatsAndNotation()));
         dto.setSatb(CatalogTextLists.copy(book.getSatb()));
+        EcclesiasticalApprovals.copyToDto(book, dto);
     }
 
     public static void copyEntity(Title from, Title to) {
@@ -57,6 +60,7 @@ public final class BookMusicFields {
         to.setLyricsCopyrightStatus(CatalogTextLists.copy(from.getLyricsCopyrightStatus()));
         to.setScoreFormatsAndNotation(CatalogTextLists.copy(from.getScoreFormatsAndNotation()));
         to.setSatb(CatalogTextLists.copy(from.getSatb()));
+        EcclesiasticalApprovals.copyEntity(from, to);
     }
 
     /**
@@ -82,6 +86,7 @@ public final class BookMusicFields {
         applyImportedList(dto.getLyricsCopyrightStatus(), book::setLyricsCopyrightStatus);
         applyImportedList(dto.getScoreFormatsAndNotation(), book::setScoreFormatsAndNotation);
         applyImportedList(dto.getSatb(), book::setSatb);
+        EcclesiasticalApprovals.applyImport(book, dto);
     }
 
     public static void copyToImport(Title book, ImportBookDto dto) {
@@ -97,6 +102,7 @@ public final class BookMusicFields {
         dto.setLyricsCopyrightStatus(CatalogTextLists.copy(book.getLyricsCopyrightStatus()));
         dto.setScoreFormatsAndNotation(CatalogTextLists.copy(book.getScoreFormatsAndNotation()));
         dto.setSatb(CatalogTextLists.copy(book.getSatb()));
+        EcclesiasticalApprovals.copyToImport(book, dto);
     }
 
     private static void applyLists(Title book, List<String> liturgicalSeason, List<String> feastDay,

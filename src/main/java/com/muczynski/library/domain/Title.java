@@ -289,6 +289,14 @@ public class Title {
     @Column(name = "satb", columnDefinition = "text[]")
     private List<String> satb;
 
+    /**
+     * Imprimi potest, nihil obstat, imprimatur, concordat, and permissu superiorum
+     * lines from this printing. A title can carry more than one.
+     */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "ecclesiastical_approvals", columnDefinition = "jsonb")
+    private List<EcclesiasticalApproval> ecclesiasticalApprovals;
+
     /** Purchase priority, from 0 (already own enough) through 10 (first priority). */
     @Min(0)
     @Max(10)

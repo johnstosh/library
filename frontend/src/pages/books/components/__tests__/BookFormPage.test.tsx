@@ -397,6 +397,74 @@ describe('BookFormPage music fields', () => {
   })
 })
 
+describe('BookFormPage ecclesiastical approvals', () => {
+  it('sends every approval row, including a second one added on the form', async () => {
+    mocks.updateBook.mockResolvedValue(editedBook)
+    renderForm({
+      book: {
+        ...editedBook,
+        ecclesiasticalApprovals: [
+          {
+            type: 'nihil_obstat',
+            authorityName: 'John M. A. Fearns',
+            date: '1954',
+          },
+        ],
+      },
+    })
+
+    expect(screen.getByTestId('book-ecclesiastical-approval-type-0')).toHaveValue('nihil_obstat')
+    expect(screen.getByTestId('book-ecclesiastical-approval-authority-name-0')).toHaveValue('John M. A. Fearns')
+    fireEvent.click(screen.getByTestId('book-ecclesiastical-approval-add'))
+    fireEvent.change(screen.getByTestId('book-ecclesiastical-approval-type-1'), { target: { value: 'imprimatur' } })
+    fireEvent.change(screen.getByTestId('book-ecclesiastical-approval-authority-name-1'), {
+      target: { value: 'Francis Cardinal Spellman' },
+    })
+    fireEvent.change(screen.getByTestId('book-ecclesiastical-approval-authority-title-1'), {
+      target: { value: 'Archbishop of New York' },
+    })
+    fireEvent.change(screen.getByTestId('book-ecclesiastical-approval-jurisdiction-1'), {
+      target: { value: 'Archdiocese of New York' },
+    })
+    fireEvent.change(screen.getByTestId('book-ecclesiastical-approval-date-1'), { target: { value: '1954-03-19' } })
+    fireEvent.change(screen.getByTestId('book-ecclesiastical-approval-edition-note-1'), {
+      target: { value: 'Granted for 1948 ed.' },
+    })
+    fireEvent.click(screen.getByTestId('book-form-submit'))
+
+    await waitFor(() => {
+      expect(mocks.updateBook).toHaveBeenCalledWith(
+        expect.objectContaining({
+          book: expect.objectContaining({
+            ecclesiasticalApprovals: [
+              { type: 'nihil_obstat', authorityName: 'John M. A. Fearns', date: '1954' },
+              {
+                type: 'imprimatur',
+                authorityName: 'Francis Cardinal Spellman',
+                authorityTitle: 'Archbishop of New York',
+                jurisdiction: 'Archdiocese of New York',
+                date: '1954-03-19',
+                editionNote: 'Granted for 1948 ed.',
+              },
+            ],
+          }),
+        }),
+      )
+    })
+  })
+
+  it('does not save a date that is not a year or a full date', () => {
+    renderForm({ book: editedBook })
+    fireEvent.click(screen.getByTestId('book-ecclesiastical-approval-add'))
+    fireEvent.change(screen.getByTestId('book-ecclesiastical-approval-type-0'), { target: { value: 'imprimatur' } })
+    fireEvent.change(screen.getByTestId('book-ecclesiastical-approval-date-0'), { target: { value: 'March 19, 1954' } })
+    fireEvent.click(screen.getByTestId('book-form-submit'))
+
+    expect(screen.getByText('Approval date must be a year (YYYY) or a full date (YYYY-MM-DD).')).toBeInTheDocument()
+    expect(mocks.updateBook).not.toHaveBeenCalled()
+  })
+})
+
 describe('BookFormPage catalog links', () => {
   it('labels the YDL and EMU catalog links as Go to, not Check', () => {
     renderForm({ book: editedBook })

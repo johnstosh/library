@@ -35,6 +35,12 @@ import { formatDateTime, parseISODateSafe } from '@/utils/formatters'
 import { feastDayToWire, formatFeastDay } from '@/utils/feastDay'
 import { aclaCatalogSearchUrl, emuCatalogSearchUrl, msuCatalogSearchUrl, wccCatalogSearchUrl, ydlCatalogSearchUrl } from '@/utils/bookTitle'
 import type { BookDto, CatalogMatchRef, GenreLookupResultDto, PublicLibrary, RejectedHolding, RejectedUrl } from '@/types/dtos'
+import { EcclesiasticalApprovalsEditor } from '@/components/EcclesiasticalApprovalsEditor'
+import {
+  approvalFormsFrom,
+  approvalsForSave,
+  type EcclesiasticalApprovalForm,
+} from '@/utils/ecclesiasticalApprovals'
 import { BookCoverType, BookStatus, ItemType, MainCharacterSex, ReadingDifficulty } from '@/types/enums'
 import { BOOK_BINDING_FILTER_LABELS, BOOK_BINDING_FILTER_VALUES } from '@/utils/bookBinding'
 import { DESIRE_TO_PURCHASE_LABELS } from '@/utils/desireToPurchase'
@@ -209,6 +215,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
   const [invalidFreeTextUrls, setInvalidFreeTextUrls] = useState<RejectedUrl[]>([])
   const [invalidFreeAudioUrls, setInvalidFreeAudioUrls] = useState<RejectedUrl[]>([])
   const [invalidHoldings, setInvalidHoldings] = useState<RejectedHolding[]>([])
+  const [ecclesiasticalApprovals, setEcclesiasticalApprovals] = useState<EcclesiasticalApprovalForm[]>([])
   const [catalogMatches, setCatalogMatches] = useState<Partial<Record<PublicLibrary, CatalogMatchRef[]>>>({})
   const [freeTextRejectReason, setFreeTextRejectReason] = useState('')
   const [error, setError] = useState('')
@@ -305,6 +312,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
       setInvalidFreeTextUrls(book.invalidFreeTextUrls ?? [])
       setInvalidFreeAudioUrls(book.invalidFreeAudioUrls ?? [])
       setInvalidHoldings(book.invalidHoldings ?? [])
+      setEcclesiasticalApprovals(approvalFormsFrom(book.ecclesiasticalApprovals))
       setCatalogMatches({})
     } else {
       // Creating a new book: keep a branch already chosen (or the first branch
@@ -356,6 +364,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
       setInvalidFreeTextUrls([])
       setInvalidFreeAudioUrls([])
       setInvalidHoldings([])
+      setEcclesiasticalApprovals([])
       setCatalogMatches({})
     }
     // branches is read only if already loaded; the effect below fills branchId later.
@@ -978,6 +987,12 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
       return
     }
 
+    const approvals = approvalsForSave(ecclesiasticalApprovals)
+    if (approvals.error) {
+      setError(approvals.error)
+      return
+    }
+
     const bookData = {
       title: formData.title,
       alternateTitles: linesToTitles(formData.alternateTitles),
@@ -1014,6 +1029,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
       mainCharacterSex: formData.mainCharacterSex || undefined,
       desireToPurchase: formData.desireToPurchase,
       language: formData.language.trim(),
+      ecclesiasticalApprovals: approvals.rows,
       ...musicPayload(formData),
       authorId: authorIdForSave(formData.authorId),
       libraryId: parseInt(formData.branchId),
@@ -1392,6 +1408,14 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
             data-test="book-publisher"
           />
         </div>
+
+        <EcclesiasticalApprovalsEditor
+          rows={ecclesiasticalApprovals}
+          onChange={(rows) => {
+            setEcclesiasticalApprovals(rows)
+            setHasUnsavedChanges(true)
+          }}
+        />
 
         <Select
           label="Main Character"
@@ -2278,6 +2302,13 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
             setIsRetrying(false)
             return
           }
+          const approvals = approvalsForSave(ecclesiasticalApprovals)
+          if (approvals.error) {
+            setError(approvals.error)
+            setShowTryAgainDialog(false)
+            setIsRetrying(false)
+            return
+          }
           setIsRetrying(true)
           try {
             if (pendingError) {
@@ -2317,6 +2348,7 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
                 binding: formData.binding,
                 mainCharacterSex: formData.mainCharacterSex || undefined,
                 desireToPurchase: formData.desireToPurchase,
+                ecclesiasticalApprovals: approvals.rows,
                 ...musicPayload(formData),
                 authorId: authorIdForSave(formData.authorId),
                 libraryId: parseInt(formData.branchId),

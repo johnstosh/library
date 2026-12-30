@@ -903,7 +903,13 @@ public class CatalogCriteria {
             parts.add(contains(cb, cb.coalesce(author.get("name"), ""), text));
             parts.add(contains(cb, cb.coalesce(joinedArray(cb, author, "alternateNames"), ""), text));
         }
+        parts.add(contains(cb, approvalSearchText(cb, book), text));
         return or(cb, parts);
+    }
+
+    /** JSON text of the approval list, or an empty string when the title has none. */
+    private Expression<String> approvalSearchText(HibernateCriteriaBuilder cb, Root<Title> book) {
+        return cb.sql("coalesce(cast(? as text), '')", String.class, book.get("ecclesiasticalApprovals"));
     }
 
     private Predicate nameContains(HibernateCriteriaBuilder cb, Path<?> author, String text) {

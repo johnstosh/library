@@ -1,5 +1,12 @@
 // (c) Copyright 2025 by Muczynski
-import type { BookCoverType, BookStatus, ItemType, MainCharacterSex, ReadingDifficulty } from './enums'
+import type {
+  BookCoverType,
+  BookStatus,
+  EcclesiasticalApprovalType,
+  ItemType,
+  MainCharacterSex,
+  ReadingDifficulty,
+} from './enums'
 
 // API Error Response
 export interface ErrorResponse {
@@ -128,6 +135,19 @@ export interface AuthorEnrichmentResultDto {
   updatedAuthor?: AuthorDto
 }
 
+/**
+ * One imprimi potest, nihil obstat, imprimatur, concordat, or permissu superiorum.
+ * `date` is `YYYY` or `YYYY-MM-DD` when the page gives one.
+ */
+export interface EcclesiasticalApproval {
+  type: EcclesiasticalApprovalType
+  authorityName?: string
+  authorityTitle?: string
+  jurisdiction?: string
+  date?: string
+  editionNote?: string
+}
+
 // Book DTOs
 export interface BookDto {
   id: number
@@ -147,6 +167,8 @@ export interface BookDto {
   lyricsCopyrightStatus?: string[]
   scoreFormatsAndNotation?: string[]
   satb?: string[]
+  /** Ecclesiastical permissions printed in this title. Empty when none are recorded. */
+  ecclesiasticalApprovals?: EcclesiasticalApproval[]
   publicationYear?: number
   publisher?: string
   plotSummary?: string

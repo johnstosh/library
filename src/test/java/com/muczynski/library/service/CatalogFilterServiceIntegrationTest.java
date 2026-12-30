@@ -10,6 +10,8 @@ import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.BookPrice;
 import com.muczynski.library.domain.BookStatus;
+import com.muczynski.library.domain.EcclesiasticalApproval;
+import com.muczynski.library.domain.EcclesiasticalApprovalType;
 import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.ReadingDifficulty;
 import com.muczynski.library.dto.AuthorSummaryDto;
@@ -528,6 +530,37 @@ class CatalogFilterServiceIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         List<BookSummaryDto> rows = objectMapper.readValue(body, new TypeReference<>() {});
         assertEquals(List.of(hymn.getId()), ids(rows));
+    }
+
+    @Test
+    void ecclesiasticalApprovalsReloadFromJsonAndMatchSearch() {
+        String token = "Approval" + UUID.randomUUID().toString().replace("-", "");
+        Author author = authorRepository.save(authorNamed("Author " + token));
+        Title missal = book(token + " Missal", author, "plot", "desc");
+        EcclesiasticalApproval imprimatur = new EcclesiasticalApproval(
+                EcclesiasticalApprovalType.IMPRIMATUR,
+                "Francis Cardinal Spellman",
+                "Archbishop of New York",
+                "Archdiocese of New York",
+                "1954-03-19",
+                "Granted for 1948 ed.");
+        EcclesiasticalApproval nihil = new EcclesiasticalApproval(
+                EcclesiasticalApprovalType.NIHIL_OBSTAT,
+                "John M. A. Fearns",
+                null,
+                null,
+                "1954",
+                null);
+        missal.setEcclesiasticalApprovals(List.of(imprimatur, nihil));
+        missal = bookRepository.saveAndFlush(missal);
+        entityManager.clear();
+
+        Title reloaded = bookRepository.findById(missal.getId()).orElseThrow();
+        assertEquals(List.of(imprimatur, nihil), reloaded.getEcclesiasticalApprovals());
+        assertTrue(ids(catalogFilterService.bookSummaries(query("spellman"), null, true)).contains(missal.getId()));
+        assertTrue(ids(catalogFilterService.bookSummaries(query("Fearns"), null, true)).contains(missal.getId()));
+        assertFalse(ids(catalogFilterService.bookSummaries(query(token + " no-such-censor"), null, true))
+                .contains(missal.getId()));
     }
 
     @Test
