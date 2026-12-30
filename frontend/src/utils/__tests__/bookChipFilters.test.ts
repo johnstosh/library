@@ -4,7 +4,13 @@ import type { BookDto, BookPriceDto } from '@/types/dtos'
 import {
   applyBookPriceFilters,
   applyChipFilters,
+  clearFreeOnlineTextChips,
   clearGenreSelection,
+  clearLibraryChips,
+  clearPriceChips,
+  hasFreeOnlineTextChip,
+  hasLibraryChip,
+  hasPriceChip,
   toggleBookChip,
   toggleGenreLabel,
   toggleWithoutGenres,
@@ -39,6 +45,27 @@ describe('defaultBookChipFilters', () => {
     expect(defaultBookChipFilters.noPrices).toBe(false)
     expect(defaultBookChipFilters.priceOlder).toBe(false)
     expect(isAnyChipActive(defaultBookChipFilters)).toBe(false)
+  })
+})
+
+describe('section clear helpers', () => {
+  it('clears library chips and leaves the other chips', () => {
+    const next = clearLibraryChips(chips({ hasYdlBook: true, withoutEmuAudio: true, freeText: true, withPrices: true }))
+    expect(hasLibraryChip(next)).toBe(false)
+    expect(next.freeText).toBe(true)
+    expect(next.withPrices).toBe(true)
+  })
+
+  it('clears price chips and leaves library chips', () => {
+    const next = clearPriceChips(chips({ withPrices: true, noPrices: true, priceOlder: true, lookupErrors: true, hasMsuEbook: true }))
+    expect(hasPriceChip(next)).toBe(false)
+    expect(next.hasMsuEbook).toBe(true)
+  })
+
+  it('clears free online text chips and leaves audio-library chips', () => {
+    const next = clearFreeOnlineTextChips(chips({ freeText: true, audio: true, hasYdlAudio: true }))
+    expect(hasFreeOnlineTextChip(next)).toBe(false)
+    expect(next.hasYdlAudio).toBe(true)
   })
 })
 

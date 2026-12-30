@@ -1,6 +1,10 @@
 // (c) Copyright 2025 by Muczynski
 import type { ReactNode } from 'react'
-import type { BookChipFilters } from '@/utils/bookChipFilters'
+import {
+  hasFreeOnlineTextChip,
+  hasLibraryChip,
+  type BookChipFilters,
+} from '@/utils/bookChipFilters'
 import {
   DEFAULT_FREE_TEXT_SEARCHED_OLDER_DAYS,
   DEFAULT_LIBRARY_CHECKED_OLDER_DAYS,
@@ -17,6 +21,9 @@ const LIBRARY_FULL_NAMES: Record<(typeof LIBRARY_CHECKED_OLDER_CODES)[number], s
 }
 import { FilterChip } from '@/components/ui/FilterChip'
 import { AclaIcon, EmuIcon, MsuIcon, WccIcon, YdlIcon } from '@/components/ui/Icons'
+
+const clearChipClass =
+  'px-2.5 py-0.5 rounded-full text-xs font-medium border border-red-300 text-red-600 bg-white hover:bg-red-50 transition-colors'
 
 // ─── BookFilters ──────────────────────────────────────────────────────────────
 
@@ -107,6 +114,10 @@ interface BookFiltersProps {
   /** Null means the free-text age chip is off. */
   freeTextSearchedOlderDays?: number | null
   onFreeTextSearchedOlderChange?: (on: boolean, days: number) => void
+  /** Titles and Prices hide this chip. Search and Savings still show it. */
+  showRecentArrivals?: boolean
+  onClearLibraries?: () => void
+  onClearFreeText?: () => void
 }
 
 export function BookFilters({
@@ -122,6 +133,9 @@ export function BookFilters({
   showFreeTextAge = false,
   freeTextSearchedOlderDays = null,
   onFreeTextSearchedOlderChange,
+  showRecentArrivals = true,
+  onClearLibraries,
+  onClearFreeText,
 }: BookFiltersProps) {
   const toggle = (chip: keyof BookChipFilters) => onToggle(chip)
   const selectedLibrary = libraryCheckedOlderCode(libraryCheckedOlder)
@@ -132,11 +146,29 @@ export function BookFilters({
   const freeTextDays = freeTextOn && freeTextSearchedOlderDays != null
     ? freeTextSearchedOlderDays
     : DEFAULT_FREE_TEXT_SEARCHED_OLDER_DAYS
+  const librariesActive = hasLibraryChip(chips) || selectedLibrary !== '' || selectedErrorLibrary !== ''
+  const freeTextActive = hasFreeOnlineTextChip(chips) || freeTextOn
 
   return (
     <div className="space-y-2">
       {showAvailabilityFilters && (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5 gap-2">
+        <div data-test="book-library-filters">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-sm font-medium text-gray-700" data-test="book-library-filters-title">
+              Libraries
+            </span>
+            {onClearLibraries && librariesActive && (
+              <button
+                type="button"
+                onClick={onClearLibraries}
+                data-test="library-filter-clear"
+                className={clearChipClass}
+              >
+                Clear Libraries
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5 gap-2">
           <AvailabilityGroup
             icon={<YdlIcon />}
             libraryAbbr="YDL"
@@ -182,11 +214,9 @@ export function BookFilters({
             onToggle={onToggle}
             items={libraryChips('Msu', 'MSU', 'msu')}
           />
-        </div>
-      )}
-
-      {showLibraryAge && (
-        <div className="flex flex-wrap items-center gap-2" data-test="library-checked-older">
+          </div>
+          {showLibraryAge && (
+        <div className="mt-2 flex flex-wrap items-center gap-2" data-test="library-checked-older">
           <label className="inline-flex items-center gap-2 text-sm text-gray-600">
             Library data older than
             <select
@@ -244,66 +274,88 @@ export function BookFilters({
             </label>
           )}
         </div>
-      )}
-
-      {showFreeTextAge && onFreeTextSearchedOlderChange != null && (
-        <div className="flex flex-wrap items-center gap-2" data-test="free-text-searched-older">
-          <label className="inline-flex items-center gap-2 text-sm text-gray-600">
-            <input
-              type="checkbox"
-              checked={freeTextOn}
-              onChange={(e) => onFreeTextSearchedOlderChange(e.target.checked, freeTextDays)}
-              data-test="filter-free-text-searched-older"
-            />
-            Free text not searched recently
-          </label>
-          <label className="inline-flex items-center gap-1 text-sm text-gray-600">
-            <input
-              type="number"
-              min={1}
-              step={1}
-              value={freeTextDays}
-              disabled={!freeTextOn}
-              onChange={(e) => {
-                const n = parseInt(e.target.value, 10)
-                if (Number.isFinite(n) && n >= 1) {
-                  onFreeTextSearchedOlderChange(true, n)
-                }
-              }}
-              className="w-16 px-2 py-1 border border-gray-300 rounded-md text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
-              data-test="filter-free-text-searched-older-days"
-              aria-label="Free text not searched recently days"
-            />
-            days
-          </label>
+          )}
         </div>
       )}
 
-      {/* Type filters */}
-      <div className="flex flex-wrap gap-2" data-test="book-type-filter-chips">
-        <FilterChip
-          label="Has free online text"
-          active={chips.freeText}
-          onClick={() => toggle('freeText')}
-          tooltip="Only titles that have a free online text URL (e.g., Project Gutenberg, Internet Archive)"
-          dataTest="filter-free-text"
-        />
-        <FilterChip
-          label="Has free online audio"
-          active={chips.audio}
-          onClick={() => toggle('audio')}
-          tooltip="Only titles with a free LibriVox audio recording"
-          dataTest="filter-audio"
-        />
-        {/* Recent Arrivals combines with the other filters on the server. */}
-        <FilterChip
-          label="Recent Arrivals"
-          active={chips.mostRecent}
-          onClick={() => toggle('mostRecent')}
-          tooltip="Only titles added on the most recent day (or with a temporary date-format title)"
-          dataTest="filter-most-recent"
-        />
+      <div data-test="book-free-text-filters">
+        <div className="flex items-center gap-2 mb-2">
+          <span className="text-sm font-medium text-gray-700" data-test="book-free-text-filters-title">
+            Free Online Text
+          </span>
+          {onClearFreeText && freeTextActive && (
+            <button
+              type="button"
+              onClick={onClearFreeText}
+              data-test="free-text-filter-clear"
+              className={clearChipClass}
+            >
+              Clear free online text
+            </button>
+          )}
+        </div>
+        {showFreeTextAge && onFreeTextSearchedOlderChange != null && (
+          <div className="mb-2 flex flex-wrap items-center gap-2" data-test="free-text-searched-older">
+            <label className="inline-flex items-center gap-2 text-sm text-gray-600">
+              <input
+                type="checkbox"
+                checked={freeTextOn}
+                onChange={(e) => onFreeTextSearchedOlderChange(e.target.checked, freeTextDays)}
+                data-test="filter-free-text-searched-older"
+              />
+              Free text not searched recently
+            </label>
+            <label className="inline-flex items-center gap-1 text-sm text-gray-600">
+              <input
+                type="number"
+                min={1}
+                step={1}
+                value={freeTextDays}
+                disabled={!freeTextOn}
+                onChange={(e) => {
+                  const n = parseInt(e.target.value, 10)
+                  if (Number.isFinite(n) && n >= 1) {
+                    onFreeTextSearchedOlderChange(true, n)
+                  }
+                }}
+                className="w-16 px-2 py-1 border border-gray-300 rounded-md text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
+                data-test="filter-free-text-searched-older-days"
+                aria-label="Free text not searched recently days"
+              />
+              days
+            </label>
+          </div>
+        )}
+        <div className="flex flex-wrap gap-2" data-test="book-type-filter-chips">
+          <FilterChip
+            label="Has free online text"
+            active={chips.freeText}
+            onClick={() => toggle('freeText')}
+            tooltip="Only titles that have a free online text URL (e.g., Project Gutenberg, Internet Archive)"
+            dataTest="filter-free-text"
+          />
+          <FilterChip
+            label="Has free online audio"
+            active={chips.audio}
+            onClick={() => toggle('audio')}
+            tooltip="Only titles with a free LibriVox audio recording"
+            dataTest="filter-audio"
+          />
+        </div>
       </div>
+
+      {showRecentArrivals && (
+        <div className="flex flex-wrap gap-2" data-test="book-recent-filter-chips">
+          {/* Recent Arrivals combines with the other filters on the server. */}
+          <FilterChip
+            label="Recent Arrivals"
+            active={chips.mostRecent}
+            onClick={() => toggle('mostRecent')}
+            tooltip="Only titles added on the most recent day (or with a temporary date-format title)"
+            dataTest="filter-most-recent"
+          />
+        </div>
+      )}
 
       {showCatalogerFilters && (
       <div className="flex flex-wrap gap-2" data-test="book-source-filter-chips">

@@ -26,12 +26,22 @@ describe('BookFilters', () => {
     expect(screen.queryByTestId('filter-electronic')).not.toBeInTheDocument()
     expect(screen.getByTestId('filter-most-recent')).toBeInTheDocument()
     expect(screen.getByText('Recent Arrivals')).toBeInTheDocument()
+    expect(screen.getByTestId('book-free-text-filters-title')).toHaveTextContent('Free Online Text')
     expect(screen.getByTestId('filter-with-grokipedia')).toBeInTheDocument()
+  })
+
+  it('hides Recent Arrivals when the page turns that chip off', () => {
+    render(<BookFilters chips={chips} onToggle={() => {}} showRecentArrivals={false} />)
+    expect(screen.queryByTestId('filter-most-recent')).not.toBeInTheDocument()
+    expect(screen.queryByText('Recent Arrivals')).not.toBeInTheDocument()
+    expect(screen.getByTestId('filter-free-text')).toBeInTheDocument()
   })
 
   it('shows Without chips in each public library box', () => {
     render(<BookFilters chips={chips} onToggle={() => {}} showAvailabilityFilters />)
 
+    expect(screen.getByTestId('book-library-filters-title')).toHaveTextContent('Libraries')
+    expect(screen.queryByTestId('library-filter-clear')).not.toBeInTheDocument()
     expect(screen.getByTestId('filter-without-ydl-audio')).toHaveTextContent('Without Audio')
     expect(screen.getByTestId('filter-without-ydl-book')).toHaveTextContent('Without Book')
     expect(screen.getByTestId('filter-without-ydl-ebook')).toHaveTextContent('Without Ebook')

@@ -1,6 +1,6 @@
 // (c) Copyright 2025 by Muczynski
 import type { ReactNode } from 'react'
-import type { BookChipFilters } from '@/utils/bookChipFilters'
+import { hasPriceChip, type BookChipFilters } from '@/utils/bookChipFilters'
 
 interface BookPriceFiltersProps {
   chips: BookChipFilters
@@ -11,7 +11,13 @@ interface BookPriceFiltersProps {
   listingFilters?: ReactNode
   maxTotal?: string
   onMaxTotalChange?: (value: string) => void
+  /** Titles page: Open in Prices, placed to the right of the section title. */
+  headerExtra?: ReactNode
+  onClear?: () => void
 }
+
+const clearChipClass =
+  'px-2.5 py-0.5 rounded-full text-xs font-medium border border-red-300 text-red-600 bg-white hover:bg-red-50 transition-colors'
 
 const chipClass = (active: boolean) =>
   [
@@ -29,11 +35,26 @@ export function BookPriceFilters({
   listingFilters,
   maxTotal,
   onMaxTotalChange,
+  headerExtra,
+  onClear,
 }: BookPriceFiltersProps) {
   return (
     <div className="mt-3" data-test="book-price-filters">
-      <div className="flex items-center gap-2 mb-2">
-        <span className="text-sm font-medium text-gray-700">Pricing</span>
+      <div className="flex flex-wrap items-center gap-2 mb-2">
+        <span className="text-sm font-medium text-gray-700" data-test="book-price-filters-title">
+          Prices
+        </span>
+        {headerExtra}
+        {onClear && hasPriceChip(chips) && (
+          <button
+            type="button"
+            onClick={onClear}
+            data-test="book-price-filter-clear"
+            className={clearChipClass}
+          >
+            Clear Prices
+          </button>
+        )}
       </div>
       <div className="space-y-2">
         {listingFilters}

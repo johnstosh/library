@@ -33,7 +33,9 @@ import { CATALOG_PAGE_SIZE } from '@/api/byIds'
 import { useBookCount, useFilteredBookIds, type BookListFilters } from '@/api/books'
 import { useBranches } from '@/api/branches'
 import {
+  clearFreeOnlineTextChips,
   clearGenreSelection,
+  clearLibraryChips,
   isLookupError,
   toggleBookChip,
   toggleGenreLabel,
@@ -347,11 +349,30 @@ export function PricesPage() {
           >
             Multi-title discounts
           </Button>
+          <ItemTypeFilters
+            selected={selectedItemTypes}
+            onToggle={(value: ItemType) => {
+              const next = selectedItemTypes.includes(value)
+                ? selectedItemTypes.filter((item) => item !== value)
+                : [...selectedItemTypes, value]
+              writeUrl({ itemTypes: next })
+            }}
+            onClear={() => writeUrl({ itemTypes: [] })}
+          />
           <BookFilters
             chips={chips}
             onToggle={(key) => writeUrl({ chips: toggleBookChip(chips, key) })}
             showAvailabilityFilters
             showCatalogerFilters
+            showRecentArrivals={false}
+            onClearLibraries={() =>
+              writeUrl({
+                chips: clearLibraryChips(chips),
+                libraryCheckedOlder: '',
+                libraryLookupError: '',
+              })
+            }
+            onClearFreeText={() => writeUrl({ chips: clearFreeOnlineTextChips(chips) })}
             libraryCheckedOlder={libraryCheckedOlder}
             libraryCheckedOlderDays={libraryCheckedOlderDays}
             libraryLookupError={libraryLookupError}
@@ -389,16 +410,6 @@ export function PricesPage() {
               writeUrl({ bindings: next })
             }}
             onClear={() => writeUrl({ bindings: [] })}
-          />
-          <ItemTypeFilters
-            selected={selectedItemTypes}
-            onToggle={(value: ItemType) => {
-              const next = selectedItemTypes.includes(value)
-                ? selectedItemTypes.filter((item) => item !== value)
-                : [...selectedItemTypes, value]
-              writeUrl({ itemTypes: next })
-            }}
-            onClear={() => writeUrl({ itemTypes: [] })}
           />
           <LanguageFilters
             options={languageOptions}

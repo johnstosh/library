@@ -5,7 +5,7 @@ import { BookPriceFilters } from '../BookPriceFilters'
 import { defaultBookChipFilters } from '@/utils/bookChipFilters'
 
 describe('BookPriceFilters', () => {
-  it('renders a Pricing section with both chips and the days input', () => {
+  it('renders a Prices section with both chips and the days input', () => {
     render(
       <BookPriceFilters
         chips={{ ...defaultBookChipFilters, priceOlder: true }}
@@ -15,7 +15,8 @@ describe('BookPriceFilters', () => {
       />,
     )
 
-    expect(screen.getByTestId('book-price-filters')).toHaveTextContent('Pricing')
+    expect(screen.getByTestId('book-price-filters-title')).toHaveTextContent('Prices')
+    expect(screen.getByTestId('book-price-filters')).toHaveTextContent('Prices')
     expect(screen.getByTestId('filter-with-prices')).toHaveTextContent('Titles with Pricing')
     expect(screen.getByTestId('filter-no-prices')).toHaveTextContent('Titles without Pricing')
     expect(screen.getByTestId('filter-lookup-errors')).toHaveTextContent('Lookup Errors')

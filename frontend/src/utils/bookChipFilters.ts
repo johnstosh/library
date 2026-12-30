@@ -165,6 +165,69 @@ export function clearGenreSelection(chips: BookChipFilters): { chips: BookChipFi
   return { chips: { ...chips, withoutGenres: false }, labels: [] }
 }
 
+const LIBRARY_CHIP_KEYS = [
+  'hasYdlAudio',
+  'hasYdlBook',
+  'hasYdlEbook',
+  'hasEmuAudio',
+  'hasEmuBook',
+  'hasEmuEbook',
+  'hasAclaAudio',
+  'hasAclaBook',
+  'hasAclaEbook',
+  'hasWccAudio',
+  'hasWccBook',
+  'hasWccEbook',
+  'hasMsuAudio',
+  'hasMsuBook',
+  'hasMsuEbook',
+  'withoutYdlAudio',
+  'withoutYdlBook',
+  'withoutYdlEbook',
+  'withoutEmuAudio',
+  'withoutEmuBook',
+  'withoutEmuEbook',
+  'withoutAclaAudio',
+  'withoutAclaBook',
+  'withoutAclaEbook',
+  'withoutWccAudio',
+  'withoutWccBook',
+  'withoutWccEbook',
+  'withoutMsuAudio',
+  'withoutMsuBook',
+  'withoutMsuEbook',
+] as const satisfies readonly (keyof BookChipFilters)[]
+
+const PRICE_CHIP_KEYS = ['withPrices', 'noPrices', 'priceOlder', 'lookupErrors'] as const satisfies readonly (keyof BookChipFilters)[]
+
+export function hasLibraryChip(chips: BookChipFilters): boolean {
+  return LIBRARY_CHIP_KEYS.some((key) => chips[key])
+}
+
+export function clearLibraryChips(chips: BookChipFilters): BookChipFilters {
+  const next = { ...chips }
+  for (const key of LIBRARY_CHIP_KEYS) next[key] = false
+  return next
+}
+
+export function hasPriceChip(chips: BookChipFilters): boolean {
+  return PRICE_CHIP_KEYS.some((key) => chips[key])
+}
+
+export function clearPriceChips(chips: BookChipFilters): BookChipFilters {
+  const next = { ...chips }
+  for (const key of PRICE_CHIP_KEYS) next[key] = false
+  return next
+}
+
+export function hasFreeOnlineTextChip(chips: BookChipFilters): boolean {
+  return chips.freeText || chips.audio
+}
+
+export function clearFreeOnlineTextChips(chips: BookChipFilters): BookChipFilters {
+  return { ...chips, freeText: false, audio: false }
+}
+
 /** True if any chip other than mostRecent is on. */
 export function isOtherBookChipActive(chips: BookChipFilters): boolean {
   return (Object.keys(chips) as (keyof BookChipFilters)[])

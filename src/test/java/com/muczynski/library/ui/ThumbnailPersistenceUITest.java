@@ -108,8 +108,8 @@ public class ThumbnailPersistenceUITest {
     void testThumbnailsPersistAfterLoading() {
         page.waitForLoadState(LoadState.NETWORKIDLE);
 
-        // Recent Arrivals starts off. These five books are in the full list.
-        page.waitForSelector("[data-test='filter-most-recent']",
+        // The titles list starts unfiltered. These five books are in the full list.
+        page.waitForSelector("[data-test='book-filter-ydl']",
                 new Page.WaitForSelectorOptions().setTimeout(20000L));
 
         // Wait for books to load - verify book titles appear
@@ -122,15 +122,18 @@ public class ThumbnailPersistenceUITest {
         assertThat(page.locator("text=Thumbnail Book Four")).isVisible();
         assertThat(page.locator("text=Thumbnail Book Five")).isVisible();
 
-        // Wait for thumbnail images to load through the throttled queue
+        // Covers render only after they intersect the viewport. The filter
+        // block can push later rows below the fold, so scroll the last one in.
         Locator thumbnails = page.locator("[data-test='thumbnail-img']");
+        Locator lastBook = page.locator("text=Thumbnail Book Five");
         int thumbnailCount = 0;
         for (int attempt = 0; attempt < 40; attempt++) {
-            page.waitForTimeout(500);
             thumbnailCount = thumbnails.count();
             if (thumbnailCount >= 5) {
                 break;
             }
+            lastBook.scrollIntoViewIfNeeded();
+            page.waitForTimeout(500);
         }
         Assertions.assertTrue(thumbnailCount >= 3,
                 "Expected at least 3 thumbnail images, but found " + thumbnailCount);

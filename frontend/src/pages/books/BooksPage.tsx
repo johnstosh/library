@@ -54,7 +54,10 @@ import type { BookCoverType, ItemType, ReadingDifficulty } from '@/types/enums'
 import { useIsLibrarian } from '@/stores/authStore'
 import { favoriteListChips, useFavoriteSummary } from '@/api/favorites'
 import {
+  clearFreeOnlineTextChips,
   clearGenreSelection,
+  clearLibraryChips,
+  clearPriceChips,
   toggleBookChip,
   toggleGenreLabel,
   toggleWithoutGenres,
@@ -270,14 +273,14 @@ export function BooksPage() {
         actions={
           isLibrarian ? (
             <>
+              <Button variant="primary" onClick={handleAddBook} data-test="add-book">
+                Add Title
+              </Button>
               <Link to="/books-from-feed">
                 <Button variant="outline" data-test="books-from-feed">
                   Titles from Feed
                 </Button>
               </Link>
-              <Button variant="primary" onClick={handleAddBook} data-test="add-book">
-                Add Title
-              </Button>
             </>
           ) : undefined
         }
@@ -321,36 +324,30 @@ export function BooksPage() {
               Search
             </Button>
           </form>
-          {isLibrarian && (
-            <Button
-              variant="outline"
-              to={pricesPathFromFilters({
-                chips,
-                labels: selectedLabels,
-                readingDifficulties: selectedDifficulties,
-                bindings: selectedBindings,
-                itemTypes: selectedItemTypes,
-                statuses: selectedStatuses,
-                favoriteLists: selectedFavoriteLists,
-                languages: selectedLanguages,
-                massParts: selectedMassParts,
-                q: inputValue.trim() || urlQuery,
-                priceOlderDays,
-                libraryCheckedOlder,
-                libraryCheckedOlderDays,
-                libraryLookupError,
-              })}
-              leftIcon={<PiCurrencyDollar />}
-              data-test="open-in-prices"
-            >
-              Open in Prices
-            </Button>
-          )}
+          <ItemTypeFilters
+            selected={selectedItemTypes}
+            onToggle={handleToggleItemType}
+            onClear={() => writeUrl({ itemTypes: [] })}
+          />
           <BookFilters
             chips={chips}
             onToggle={handleToggleChip}
             showAvailabilityFilters
             showCatalogerFilters
+            showRecentArrivals={false}
+            onClearLibraries={() =>
+              writeUrl({
+                chips: clearLibraryChips(chips),
+                libraryCheckedOlder: '',
+                libraryLookupError: '',
+              })
+            }
+            onClearFreeText={() =>
+              writeUrl({
+                chips: clearFreeOnlineTextChips(chips),
+                freeTextSearchedOlderDays: null,
+              })
+            }
             libraryCheckedOlder={libraryCheckedOlder}
             libraryCheckedOlderDays={libraryCheckedOlderDays}
             libraryLookupError={libraryLookupError}
@@ -390,11 +387,6 @@ export function BooksPage() {
             selected={selectedBindings}
             onToggle={handleToggleBinding}
             onClear={() => writeUrl({ bindings: [] })}
-          />
-          <ItemTypeFilters
-            selected={selectedItemTypes}
-            onToggle={handleToggleItemType}
-            onClear={() => writeUrl({ itemTypes: [] })}
           />
           <LanguageFilters
             options={languageOptions}
@@ -443,6 +435,32 @@ export function BooksPage() {
               priceOlderDays={priceOlderDays}
               onPriceOlderDaysChange={(days) =>
                 writeUrl({ chips: { ...chips, priceOlder: true }, priceOlderDays: days })
+              }
+              onClear={() => writeUrl({ chips: clearPriceChips(chips) })}
+              headerExtra={
+                <Button
+                  variant="outline"
+                  to={pricesPathFromFilters({
+                    chips,
+                    labels: selectedLabels,
+                    readingDifficulties: selectedDifficulties,
+                    bindings: selectedBindings,
+                    itemTypes: selectedItemTypes,
+                    statuses: selectedStatuses,
+                    favoriteLists: selectedFavoriteLists,
+                    languages: selectedLanguages,
+                    massParts: selectedMassParts,
+                    q: inputValue.trim() || urlQuery,
+                    priceOlderDays,
+                    libraryCheckedOlder,
+                    libraryCheckedOlderDays,
+                    libraryLookupError,
+                  })}
+                  leftIcon={<PiCurrencyDollar />}
+                  data-test="open-in-prices"
+                >
+                  Open in Prices
+                </Button>
               }
             />
           )}

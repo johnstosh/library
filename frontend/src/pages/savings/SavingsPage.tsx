@@ -30,7 +30,9 @@ import type { BookDto, BookListingDto } from '@/types/dtos'
 import type { BookCoverType, ReadingDifficulty } from '@/types/enums'
 import { bindingsFromSearchParams } from '@/utils/bookBinding'
 import {
+  clearFreeOnlineTextChips,
   clearGenreSelection,
+  clearLibraryChips,
   toggleBookChip,
   toggleGenreLabel,
   toggleWithoutGenres,
@@ -322,6 +324,8 @@ export function SavingsPage() {
             onToggle={(key) => writeUrl({ chips: toggleBookChip(chips, key) })}
             showAvailabilityFilters
             showCatalogerFilters
+            onClearLibraries={() => writeUrl({ chips: clearLibraryChips(chips) })}
+            onClearFreeText={() => writeUrl({ chips: clearFreeOnlineTextChips(chips) })}
           />
           <BookLabelFilters
             selectedLabels={selectedLabels}

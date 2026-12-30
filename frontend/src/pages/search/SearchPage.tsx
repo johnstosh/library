@@ -15,7 +15,9 @@ import { ReadingDifficultyFilters } from '@/pages/books/components/ReadingDiffic
 import { useBookLanguages } from '@/api/languages'
 import { StatusFilters } from '@/pages/books/components/StatusFilters'
 import {
+  clearFreeOnlineTextChips,
   clearGenreSelection,
+  clearLibraryChips,
   isAnyChipActive,
   toggleBookChip,
   toggleGenreLabel,
@@ -310,6 +312,14 @@ export function SearchPage() {
               onToggle={handleFilterToggle}
               showAvailabilityFilters
               showCatalogerFilters={false}
+              onClearLibraries={() =>
+                writeUrl({
+                  chips: clearLibraryChips(filters),
+                  libraryCheckedOlder: '',
+                  libraryLookupError: '',
+                })
+              }
+              onClearFreeText={() => writeUrl({ chips: clearFreeOnlineTextChips(filters) })}
               libraryCheckedOlder={libraryCheckedOlder}
               libraryCheckedOlderDays={libraryCheckedOlderDays}
               libraryLookupError={libraryLookupError}

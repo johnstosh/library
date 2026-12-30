@@ -219,10 +219,17 @@ describe('BooksPage No genres', () => {
 })
 
 describe('BooksPage Pricing filters', () => {
-  it('shows Pricing at the bottom of the filters for librarians', () => {
+  it('shows Prices at the bottom of the filters for librarians', () => {
     librarianState.current = true
     renderBooksPage('/titles?mostRecent=false')
-    expect(screen.getByTestId('book-price-filters')).toHaveTextContent('Pricing')
+    expect(screen.getByTestId('book-price-filters-title')).toHaveTextContent('Prices')
+    const openInPrices = screen.getByTestId('open-in-prices')
+    expect(screen.getByTestId('book-price-filters')).toContainElement(openInPrices)
+    expect(
+      screen.getByTestId('book-price-filters-title').compareDocumentPosition(openInPrices)
+        & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(screen.queryByTestId('book-price-filter-clear')).not.toBeInTheDocument()
     expect(screen.getByTestId('filter-with-prices')).toBeInTheDocument()
     expect(screen.getByTestId('filter-no-prices')).toHaveTextContent('Titles without Pricing')
     expect(screen.getByTestId('filter-lookup-errors')).toHaveTextContent('Lookup Errors')
@@ -232,6 +239,21 @@ describe('BooksPage Pricing filters', () => {
     expect(screen.getByTestId('filter-library-lookup-error')).toHaveValue('')
     expect(screen.queryByTestId('filter-price-hardcover')).not.toBeInTheDocument()
     expect(screen.queryByTestId('filter-price-other-unknown')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId('filter-with-prices'))
+    fireEvent.click(screen.getByTestId('filter-no-prices'))
+    const clear = screen.getByTestId('book-price-filter-clear')
+    expect(clear).toHaveTextContent('Clear Prices')
+    expect(
+      screen.getByTestId('open-in-prices').compareDocumentPosition(clear)
+        & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+
+    fireEvent.click(clear)
+    const params = new URLSearchParams(screen.getByTestId('location').textContent?.split('?')[1])
+    expect(params.get('withPrices')).toBeNull()
+    expect(params.get('noPrices')).toBeNull()
+    expect(screen.queryByTestId('book-price-filter-clear')).not.toBeInTheDocument()
   })
 
   it('does not show price statistics on the books page', () => {
@@ -242,10 +264,17 @@ describe('BooksPage Pricing filters', () => {
 })
 
 describe('BooksPage Recent Arrivals', () => {
-  it('leaves the chip off on an empty Books URL', () => {
+  it('hides the chip and leaves the filter off on an empty Books URL', () => {
     renderBooksPage('/titles')
-    expect(screen.getByTestId('filter-most-recent')).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByTestId('filter-most-recent')).not.toBeInTheDocument()
+    expect(screen.queryByText('Recent Arrivals')).not.toBeInTheDocument()
     expect(lastBookFilters.current?.chips?.mostRecent).toBe(false)
+  })
+
+  it('still applies mostRecent from the URL', () => {
+    renderBooksPage('/titles?mostRecent=true')
+    expect(screen.queryByTestId('filter-most-recent')).not.toBeInTheDocument()
+    expect(lastBookFilters.current?.chips?.mostRecent).toBe(true)
   })
 })
 
@@ -298,6 +327,51 @@ describe('BooksPage free text age', () => {
       freeTextSearchedOlderDays: 90,
     })
     expect(lastBookFilters.current?.chips?.mostRecent).toBe(false)
+  })
+})
+
+describe('BooksPage header actions', () => {
+  it('puts Titles from Feed to the right of Add Title', () => {
+    renderBooksPage('/titles')
+    const add = screen.getByTestId('add-book')
+    const feed = screen.getByTestId('books-from-feed')
+    expect(add).toHaveTextContent('Add Title')
+    expect(feed).toHaveTextContent('Titles from Feed')
+    expect(add.compareDocumentPosition(feed) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+})
+
+describe('BooksPage library and free-text sections', () => {
+  it('puts Item type above the libraries and titles those sections', () => {
+    renderBooksPage('/titles')
+    const itemType = screen.getByTestId('item-type-filters')
+    const libraries = screen.getByTestId('book-library-filters')
+    expect(itemType.compareDocumentPosition(libraries) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByTestId('book-library-filters-title')).toHaveTextContent('Libraries')
+    expect(screen.getByTestId('book-free-text-filters-title')).toHaveTextContent('Free Online Text')
+    expect(screen.queryByTestId('library-filter-clear')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('free-text-filter-clear')).not.toBeInTheDocument()
+  })
+
+  it('clears library chips and the library age filters', () => {
+    renderBooksPage('/titles?ydlBook=true&libraryCheckedOlder=YDL&libraryLookupError=EMU')
+    fireEvent.click(screen.getByTestId('library-filter-clear'))
+    const params = new URLSearchParams(screen.getByTestId('location').textContent?.split('?')[1])
+    expect(params.get('ydlBook')).toBeNull()
+    expect(params.get('libraryCheckedOlder')).toBeNull()
+    expect(params.get('libraryLookupError')).toBeNull()
+    expect(screen.queryByTestId('library-filter-clear')).not.toBeInTheDocument()
+  })
+
+  it('clears free online text chips and the age filter', () => {
+    renderBooksPage('/titles?freeText=true&audio=true&freeTextSearchedOlderDays=30')
+    const clear = screen.getByTestId('free-text-filter-clear')
+    expect(clear).toHaveTextContent('Clear free online text')
+    fireEvent.click(clear)
+    const params = new URLSearchParams(screen.getByTestId('location').textContent?.split('?')[1])
+    expect(params.get('freeText')).toBeNull()
+    expect(params.get('audio')).toBeNull()
+    expect(params.get('freeTextSearchedOlderDays')).toBeNull()
   })
 })
 

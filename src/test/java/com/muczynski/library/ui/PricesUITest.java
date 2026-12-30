@@ -94,7 +94,19 @@ public class PricesUITest {
         page.waitForURL("**/prices", new Page.WaitForURLOptions().setTimeout(10000L));
         assertThat(page.locator("h1")).containsText("Prices");
         assertThat(page.locator("[data-test='book-price-filters']")).isVisible();
-        assertThat(page.locator("[data-test='book-price-filters']")).containsText("Pricing");
+        assertThat(page.locator("[data-test='book-price-filters-title']")).containsText("Prices");
+        assertThat(page.locator("[data-test='filter-most-recent']")).hasCount(0);
+        assertThat(page.locator("[data-test='book-library-filters-title']")).containsText("Libraries");
+        assertThat(page.locator("[data-test='book-free-text-filters-title']")).containsText("Free Online Text");
+        Boolean itemTypeAboveLibraries = (Boolean) page.evaluate("""
+            () => {
+              const item = document.querySelector("[data-test='item-type-filters']");
+              const ydl = document.querySelector("[data-test='book-filter-ydl']");
+              if (!item || !ydl) return false;
+              return item.getBoundingClientRect().top < ydl.getBoundingClientRect().top;
+            }
+            """);
+        org.junit.jupiter.api.Assertions.assertEquals(Boolean.TRUE, itemTypeAboveLibraries);
         assertThat(page.locator("[data-test='prices-max-total']")).isVisible();
         assertThat(page.locator("[data-test='filter-with-prices']")).isVisible();
         assertThat(page.locator("[data-test='filter-with-prices']")).containsText("Titles with Pricing");

@@ -329,7 +329,15 @@ describe('PricesPage', () => {
     expect(screen.getByTestId('price-total-11')).toHaveTextContent('$4.86')
     expect(screen.getByTestId('price-total-12')).toHaveTextContent('$45.00')
 
-    expect(screen.getByTestId('book-price-filters')).toHaveTextContent('Pricing')
+    expect(screen.getByTestId('book-price-filters-title')).toHaveTextContent('Prices')
+    expect(screen.queryByTestId('open-in-prices')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('filter-most-recent')).not.toBeInTheDocument()
+    expect(screen.getByTestId('book-library-filters-title')).toHaveTextContent('Libraries')
+    expect(screen.getByTestId('book-free-text-filters-title')).toHaveTextContent('Free Online Text')
+    expect(
+      screen.getByTestId('item-type-filters').compareDocumentPosition(screen.getByTestId('book-filter-ydl'))
+        & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
     expect(screen.getByTestId('filter-with-prices')).toHaveTextContent('Titles with Pricing')
     expect(screen.getByTestId('filter-no-prices')).toHaveTextContent('Titles without Pricing')
     expect(screen.getByTestId('filter-price-older')).toBeInTheDocument()

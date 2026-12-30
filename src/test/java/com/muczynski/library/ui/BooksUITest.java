@@ -113,10 +113,19 @@ public class BooksUITest {
         // Verify page title
         assertThat(page.locator("h1")).containsText("Titles");
 
-        // Verify add book button
+        // Verify add book button, with Titles from Feed to its right
         Locator addButton = page.locator("[data-test='add-book']");
         assertThat(addButton).isVisible();
         assertThat(addButton).containsText("Add Title");
+        Locator feedButton = page.locator("[data-test='books-from-feed']");
+        assertThat(feedButton).isVisible();
+        assertThat(feedButton).containsText("Titles from Feed");
+        BoundingBox addBox = addButton.boundingBox();
+        BoundingBox feedBox = feedButton.boundingBox();
+        Assertions.assertNotNull(addBox);
+        Assertions.assertNotNull(feedBox);
+        Assertions.assertTrue(feedBox.x > addBox.x,
+                "Titles from Feed should sit to the right of Add Title");
 
         // Title filter only searches on Enter or the Search button
         assertThat(page.locator("[data-test='books-title-filter']")).isVisible();
@@ -152,11 +161,21 @@ public class BooksUITest {
         assertThat(page.locator("[data-test='filter-description-min-chars']")).hasCount(0);
         assertThat(page.locator("[data-test='filter-description-max-chars']")).hasCount(0);
         assertThat(page.getByText("Description length")).hasCount(0);
-        assertThat(page.locator("[data-test='filter-most-recent']")).isVisible();
+        assertThat(page.locator("[data-test='filter-most-recent']")).hasCount(0);
+        assertThat(page.locator("[data-test='book-library-filters-title']")).containsText("Libraries");
+        assertThat(page.locator("[data-test='book-free-text-filters-title']")).containsText("Free Online Text");
+        BoundingBox itemTypeBox = page.locator("[data-test='item-type-filters']").boundingBox();
+        BoundingBox ydlBox = page.locator("[data-test='book-filter-ydl']").boundingBox();
+        Assertions.assertNotNull(itemTypeBox);
+        Assertions.assertNotNull(ydlBox);
+        Assertions.assertTrue(itemTypeBox.y < ydlBox.y,
+                "Item type filters should sit above the libraries");
         assertThat(page.locator("[data-test='filter-without-loc']")).hasCount(0);
         assertThat(page.locator("[data-test='status-filter-without-loc']")).containsText("Without LOC");
         assertThat(page.locator("[data-test='book-price-filters']")).isVisible();
-        assertThat(page.locator("[data-test='book-price-filters']")).containsText("Pricing");
+        assertThat(page.locator("[data-test='book-price-filters-title']")).containsText("Prices");
+        assertThat(page.locator("[data-test='book-price-filters'] [data-test='open-in-prices']")).isVisible();
+        assertThat(page.locator("[data-test='book-price-filter-clear']")).hasCount(0);
         assertThat(page.locator("[data-test='filter-with-prices']")).isVisible();
         assertThat(page.locator("[data-test='filter-with-prices']")).containsText("Titles with Pricing");
         assertThat(page.locator("[data-test='filter-no-prices']")).isVisible();
@@ -495,7 +514,7 @@ public class BooksUITest {
     void testNoChipsShowAllBooks() {
         page.waitForLoadState(LoadState.NETWORKIDLE);
 
-        assertThat(page.locator("[data-test='filter-most-recent']")).hasAttribute("aria-pressed", "false");
+        assertThat(page.locator("[data-test='filter-most-recent']")).hasCount(0);
         assertThat(page.locator("text=Initial Book")).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10000));
     }
 
@@ -519,26 +538,25 @@ public class BooksUITest {
         assertThat(page.locator("text=Initial Book")).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10000));
         assertThat(page.locator("text=Electronic Resource Without LOC"))
                 .not().isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10000));
-        // Recent Arrivals is now combinable; chip must stay enabled
-        assertThat(page.locator("[data-test='filter-most-recent']")).isEnabled();
+        assertThat(page.locator("[data-test='filter-most-recent']")).hasCount(0);
         Assertions.assertTrue(page.url().contains("status=without-loc"),
                 "URL should contain status=without-loc, got: " + page.url());
     }
 
     @Test
-    @DisplayName("Should filter books by 'Recent Arrivals' chip")
+    @DisplayName("Recent Arrivals stays off the Titles page and still filters from the URL")
     void testFilterMostRecent() {
         page.waitForLoadState(LoadState.NETWORKIDLE);
 
-        assertThat(page.locator("[data-test='filter-most-recent']")).hasAttribute("aria-pressed", "false");
+        assertThat(page.locator("[data-test='filter-most-recent']")).hasCount(0);
         assertThat(page.locator("text=Initial Book")).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10000));
 
-        page.click("[data-test='filter-most-recent']");
-        page.waitForURL(url -> url.contains("mostRecent=true"),
-                new Page.WaitForURLOptions().setTimeout(10000L));
-        assertThat(page.locator("text=Initial Book")).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(5000));
+        page.navigate(getBaseUrl() + "/titles?mostRecent=true");
+        page.waitForLoadState(LoadState.NETWORKIDLE);
+        assertThat(page.locator("[data-test='filter-most-recent']")).hasCount(0);
+        assertThat(page.locator("text=Initial Book")).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10000));
         Assertions.assertTrue(page.url().contains("mostRecent=true"),
-                "Turning Recent Arrivals on should write mostRecent=true, got: " + page.url());
+                "A mostRecent URL should keep filtering, got: " + page.url());
     }
 
     @Test
@@ -580,7 +598,7 @@ public class BooksUITest {
         assertThat(page.locator("[data-test='books-title-filter']")).hasValue("Initial");
         assertThat(page.locator("[data-test='status-filter-without-loc']")).hasAttribute("aria-pressed", "true");
         assertThat(page.locator("text=Initial Book")).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10000));
-        assertThat(page.locator("[data-test='filter-most-recent']")).isEnabled();
+        assertThat(page.locator("[data-test='filter-most-recent']")).hasCount(0);
     }
 
     @Test
@@ -1106,7 +1124,7 @@ public class BooksUITest {
         });
 
         try {
-            page.locator("[data-test='filter-most-recent']").click();
+            page.locator("[data-test='filter-free-text']").click();
             page.evaluate("window.scrollTo(0, 0)");
 
             page.waitForFunction("""
