@@ -61,6 +61,8 @@ class RandomBookTest {
         assertNotNull(book.getPlotEssay(), "Plot summary should be generated");
         assertNotNull(book.getRelatedWorks(), "Related works should be generated");
         assertNotNull(book.getDetailedDescription(), "Detailed description should be generated");
+        assertNotNull(book.getIncipit(), "First line should be generated");
+        assertNotNull(book.getExplicit(), "Last line should be generated");
         assertNotNull(book.getGrokipediaUrl(), "Grokipedia URL should be generated");
         assertNotNull(book.getFreeTextUrl(), "Free text URL should be generated");
         assertNotNull(book.getDateAddedToLibrary(), "Date added should be generated");

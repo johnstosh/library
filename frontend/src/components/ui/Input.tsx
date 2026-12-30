@@ -8,20 +8,26 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string
   helpText?: string
   hideLabel?: boolean
+  /** Hover text on the label and the field. */
+  tooltip?: string
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, helpText, hideLabel, className, ...props }, ref) => {
+  ({ label, error, helpText, hideLabel, tooltip, className, ...props }, ref) => {
     return (
       <div className="w-full">
         {label && !hideLabel && (
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label
+            className={clsx('block text-sm font-medium text-gray-700 mb-1', tooltip && 'cursor-help')}
+            title={tooltip}
+          >
             {label}
             {props.required && <span className="text-red-500 ml-1">*</span>}
           </label>
         )}
         <input
           ref={ref}
+          title={tooltip}
           className={clsx(
             'block w-full px-3 py-2 border rounded-md shadow-sm min-h-[44px]',
             'focus:ring-primary-500 focus:border-primary-500',

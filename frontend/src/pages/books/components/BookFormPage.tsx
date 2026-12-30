@@ -18,6 +18,14 @@ import { GenreLookupResultsModal } from './GenreLookupResultsModal'
 import { PhotoSection } from '@/components/photos/PhotoSection'
 import { AuthorCombobox } from './AuthorCombobox'
 import { GenreChips, standardGenresFrom } from './BookLabelFilters'
+import {
+  FIRST_LINE_LABEL,
+  FIRST_LINE_LOCATION_LABEL,
+  FIRST_LINE_LOCATION_TOOLTIP,
+  FIRST_LINE_TOOLTIP,
+  LAST_LINE_LABEL,
+  LAST_LINE_TOOLTIP,
+} from '../bookLines'
 import { useAuthor } from '@/api/authors'
 import { useBranches } from '@/api/branches'
 import { useCreateBook, useUpdateBook, useSuggestLocNumber, useDeleteBook, useCloneBook, useBookFromImage, useBookFromFirstPhoto, useTitleAuthorFromPhoto, useBookFromTitleAuthor, useLookupGenres } from '@/api/books'
@@ -174,6 +182,9 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
     alternateTitles: '',
     publicationYear: '',
     publisher: '',
+    incipit: '',
+    firstLineLocation: '',
+    explicit: '',
     plotSummary: '',
     relatedWorks: '',
     relatedFeastDay: '',
@@ -271,6 +282,9 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
         alternateTitles: titlesToLines(book.alternateTitles),
         publicationYear: book.publicationYear?.toString() || '',
         publisher: book.publisher || '',
+        incipit: book.incipit || '',
+        firstLineLocation: book.firstLineLocation || '',
+        explicit: book.explicit || '',
         plotSummary: book.plotSummary || '',
         relatedWorks: book.relatedWorks || '',
         relatedFeastDay: formatFeastDay(book.relatedFeastDay),
@@ -323,6 +337,9 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
         alternateTitles: '',
         publicationYear: '',
         publisher: '',
+        incipit: '',
+        firstLineLocation: '',
+        explicit: '',
         plotSummary: '',
         relatedWorks: '',
         relatedFeastDay: '',
@@ -715,6 +732,9 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
         title: updated.title || formData.title,
         publicationYear: updated.publicationYear?.toString() || formData.publicationYear,
         publisher: updated.publisher || formData.publisher,
+        incipit: updated.incipit || formData.incipit,
+        firstLineLocation: updated.firstLineLocation || formData.firstLineLocation,
+        explicit: updated.explicit || formData.explicit,
         plotSummary: updated.plotSummary || formData.plotSummary,
         relatedWorks: updated.relatedWorks || formData.relatedWorks,
         relatedFeastDay: updated.relatedFeastDay ? formatFeastDay(updated.relatedFeastDay) : formData.relatedFeastDay,
@@ -770,6 +790,9 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
         title: updated.title || formData.title,
         publicationYear: updated.publicationYear?.toString() || formData.publicationYear,
         publisher: updated.publisher || formData.publisher,
+        incipit: updated.incipit || formData.incipit,
+        firstLineLocation: updated.firstLineLocation || formData.firstLineLocation,
+        explicit: updated.explicit || formData.explicit,
         plotSummary: updated.plotSummary || formData.plotSummary,
         relatedWorks: updated.relatedWorks || formData.relatedWorks,
         relatedFeastDay: updated.relatedFeastDay ? formatFeastDay(updated.relatedFeastDay) : formData.relatedFeastDay,
@@ -857,6 +880,9 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
         title: updated.title || formData.title,
         publicationYear: updated.publicationYear?.toString() || formData.publicationYear,
         publisher: updated.publisher || formData.publisher,
+        incipit: updated.incipit || formData.incipit,
+        firstLineLocation: updated.firstLineLocation || formData.firstLineLocation,
+        explicit: updated.explicit || formData.explicit,
         plotSummary: updated.plotSummary || formData.plotSummary,
         relatedWorks: updated.relatedWorks || formData.relatedWorks,
         relatedFeastDay: updated.relatedFeastDay ? formatFeastDay(updated.relatedFeastDay) : formData.relatedFeastDay,
@@ -998,6 +1024,9 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
       alternateTitles: linesToTitles(formData.alternateTitles),
       publicationYear: formData.publicationYear ? parseInt(formData.publicationYear) : undefined,
       publisher: formData.publisher || undefined,
+      incipit: formData.incipit || undefined,
+      firstLineLocation: formData.firstLineLocation || undefined,
+      explicit: formData.explicit || undefined,
       plotSummary: formData.plotSummary || undefined,
       relatedWorks: formData.relatedWorks || undefined,
       ...feast,
@@ -1460,6 +1489,32 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
             data-test="book-desire-to-purchase"
           />
         </div>
+
+        <Textarea
+          label={FIRST_LINE_LABEL}
+          tooltip={FIRST_LINE_TOOLTIP}
+          value={formData.incipit}
+          onChange={(e) => handleFieldChange('incipit', e.target.value)}
+          rows={2}
+          data-test="book-first-line"
+        />
+
+        <Input
+          label={FIRST_LINE_LOCATION_LABEL}
+          tooltip={FIRST_LINE_LOCATION_TOOLTIP}
+          value={formData.firstLineLocation}
+          onChange={(e) => handleFieldChange('firstLineLocation', e.target.value)}
+          data-test="book-first-line-location"
+        />
+
+        <Textarea
+          label={LAST_LINE_LABEL}
+          tooltip={LAST_LINE_TOOLTIP}
+          value={formData.explicit}
+          onChange={(e) => handleFieldChange('explicit', e.target.value)}
+          rows={2}
+          data-test="book-last-line"
+        />
 
         <Textarea
           label="Plot Summary"
@@ -2318,6 +2373,9 @@ export function BookFormPage({ title, book, onSuccess, onCancel }: BookFormPageP
                 alternateTitles: linesToTitles(formData.alternateTitles),
                 publicationYear: formData.publicationYear ? parseInt(formData.publicationYear) : undefined,
                 publisher: formData.publisher || undefined,
+                incipit: formData.incipit || undefined,
+                firstLineLocation: formData.firstLineLocation || undefined,
+                explicit: formData.explicit || undefined,
                 plotSummary: formData.plotSummary || undefined,
                 relatedWorks: formData.relatedWorks || undefined,
                 ...feast,

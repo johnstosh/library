@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BookFormPage } from '../BookFormPage'
 import { ApiError } from '@/api/client'
 import type { BookDto } from '@/types/dtos'
+import { FIRST_LINE_TOOLTIP, LAST_LINE_TOOLTIP } from '../../bookLines'
 
 const { mocks } = vi.hoisted(() => ({
   mocks: {
@@ -172,6 +173,45 @@ describe('BookFormPage add new book', () => {
     renderForm({ book: { ...editedBook, mainCharacterSex: 'FEMALE' } })
 
     expect(screen.getByTestId('book-main-character')).toHaveValue('FEMALE')
+  })
+
+  it('names the incipit First Line and keeps the typed spelling', async () => {
+    const line = '“Shew me thy ways, O Lord.”'
+    mocks.updateBook.mockResolvedValue({ ...editedBook, incipit: line })
+    const onSuccess = vi.fn()
+
+    renderForm({
+      book: {
+        ...editedBook,
+        incipit: 'Call me Ishmael.',
+        firstLineLocation: 'Prologue',
+        explicit: 'So  it  goes.',
+      },
+      onSuccess,
+    })
+
+    expect(screen.getByText('First Line')).toHaveAttribute('title', FIRST_LINE_TOOLTIP)
+    expect(screen.getByText('Last Line')).toHaveAttribute('title', LAST_LINE_TOOLTIP)
+    expect(screen.getByTestId('book-first-line')).toHaveValue('Call me Ishmael.')
+    expect(screen.getByTestId('book-first-line-location')).toHaveValue('Prologue')
+    expect(screen.getByTestId('book-last-line')).toHaveValue('So  it  goes.')
+
+    fireEvent.change(screen.getByTestId('book-first-line'), { target: { value: line } })
+    fireEvent.click(screen.getByTestId('book-form-submit'))
+
+    await waitFor(() => {
+      expect(mocks.updateBook).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 1,
+          book: expect.objectContaining({
+            incipit: line,
+            firstLineLocation: 'Prologue',
+            explicit: 'So  it  goes.',
+          }),
+        }),
+      )
+    })
+    expect(onSuccess).toHaveBeenCalled()
   })
 
   it('keeps the book branch when editing', () => {

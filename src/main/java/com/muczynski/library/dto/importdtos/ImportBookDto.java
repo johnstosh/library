@@ -64,6 +64,21 @@ public class ImportBookDto {
     private Integer publicationYear;
     private String publisher;
     private String plotSummary;
+    /**
+     * Incipit. Omitted when blank. Import writes the field, so a missing value clears it.
+     * Spelling, capitalization, and punctuation are kept.
+     */
+    private String incipit;
+    /**
+     * Where {@link #incipit} was taken from when it is not the opening of Chapter 1.
+     * Omitted when blank. A missing value clears the stored location.
+     */
+    private String firstLineLocation;
+    /**
+     * Explicit, the last line of the last chapter. Omitted when blank.
+     * Import writes the field, so a missing value clears it.
+     */
+    private String explicit;
     private String relatedWorks;
     /** Month and day only ({@code --MM-DD}). The earliest date when there is a choice. */
     private MonthDay relatedFeastDay;

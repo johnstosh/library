@@ -103,6 +103,9 @@ public final class DuplicateTitleSnapshots {
         private Integer publicationYear;
         private String publisher;
         private String plotEssay;
+        private String incipit;
+        private String firstLineLocation;
+        private String explicit;
         private String relatedWorks;
         private MonthDay relatedFeastDay;
         private String relatedFeastDayExplanation;
@@ -175,6 +178,9 @@ public final class DuplicateTitleSnapshots {
             state.publicationYear = book.getPublicationYear();
             state.publisher = book.getPublisher();
             state.plotEssay = book.getPlotEssay();
+            state.incipit = book.getIncipit();
+            state.firstLineLocation = book.getFirstLineLocation();
+            state.explicit = book.getExplicit();
             state.relatedWorks = book.getRelatedWorks();
             state.relatedFeastDay = book.getRelatedFeastDay();
             state.relatedFeastDayExplanation = book.getRelatedFeastDayExplanation();

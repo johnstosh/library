@@ -206,6 +206,9 @@ Enum constants are the Java names. Several filters also accept a lowercase key; 
 - `publicationYear` (`Integer`)
 - `publisher` (`String`)
 - `plotSummary` (`String`)
+- `incipit` (`String`) — First Line. The first sentence of the work, from the first chapter. Skip an editor's preface, a table of contents, epigraphs, and an introduction. Do not skip a prologue. Spelling, capitalization, and punctuation are kept.
+- `firstLineLocation` (`String`) — Where `incipit` was taken from when it is not the opening of Chapter 1, for example `Prologue`. Null when the line opens Chapter 1.
+- `explicit` (`String`) — Last Line. The last line of the last chapter. Spelling, capitalization, and punctuation are kept.
 - `relatedWorks` (`String`)
 - `detailedDescription` (`String`)
 - `grokipediaUrl` (`String`)
@@ -788,6 +791,9 @@ One permission printed in a title. `ecclesiasticalApprovals` holds the list.
 - `publicationYear` (`Integer`)
 - `publisher` (`String`)
 - `plotSummary` (`String`)
+- `incipit` (`String`) — First Line. The first sentence of the work, from the first chapter. Skip an editor's preface, a table of contents, epigraphs, and an introduction. Do not skip a prologue. Spelling, capitalization, and punctuation are kept. Omitted when blank. Import writes the field, so a missing value clears it.
+- `firstLineLocation` (`String`) — Where `incipit` was taken from when it is not the opening of Chapter 1, for example `Prologue`. Omitted when blank. A missing value clears it.
+- `explicit` (`String`) — Last Line. The last line of the last chapter. Spelling, capitalization, and punctuation are kept. Omitted when blank. Import writes the field, so a missing value clears it.
 - `relatedWorks` (`String`)
 - `detailedDescription` (`String`)
 - `grokipediaUrl` (`String`)

@@ -62,6 +62,26 @@ public class BookDto {
     private Integer publicationYear;
     private String publisher;
     private String plotSummary;
+
+    /**
+     * Incipit. The first sentence of the work, from the first chapter.
+     * Skip an editor's preface, a table of contents, epigraphs, and an introduction.
+     * Do not skip a prologue. Spelling, capitalization, and punctuation are kept.
+     */
+    private String incipit;
+
+    /**
+     * Where {@code incipit} was taken from when it is not the opening of Chapter 1.
+     * Null when the line opens Chapter 1.
+     */
+    private String firstLineLocation;
+
+    /**
+     * Explicit. The last line of the last chapter.
+     * Spelling, capitalization, and punctuation are kept.
+     */
+    private String explicit;
+
     private String relatedWorks;
     /**
      * Yearless month and day ({@code --MM-DD}, for example {@code --08-11}).

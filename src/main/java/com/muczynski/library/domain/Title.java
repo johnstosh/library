@@ -103,6 +103,28 @@ public class Title {
     private String detailedDescription;
 
     /**
+     * Incipit: the first sentence of the work, from the first chapter.
+     * Skip an editor's preface, a table of contents, epigraphs, and an introduction.
+     * Do not skip a prologue. Spelling, capitalization, and punctuation stay as printed.
+     */
+    @Column(name = "incipit", columnDefinition = "text")
+    private String incipit;
+
+    /**
+     * Where {@link #incipit} was taken from when it is not the opening of Chapter 1,
+     * for example {@code Prologue}. Null when the line opens Chapter 1.
+     */
+    @Column(name = "first_line_location", columnDefinition = "text")
+    private String firstLineLocation;
+
+    /**
+     * Explicit: the last line of the last chapter.
+     * Spelling, capitalization, and punctuation stay as printed.
+     */
+    @Column(name = "explicit", columnDefinition = "text")
+    private String explicit;
+
+    /**
      * Space-separated Grokipedia page URLs for the primary title and alternate titles.
      * {@code text} so more than one page fits. {@code ddl-auto=update} does not widen varchar.
      */

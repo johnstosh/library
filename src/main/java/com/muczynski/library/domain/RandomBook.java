@@ -58,6 +58,11 @@ public class RandomBook {
         book.setPlotEssay(generateRandomSummary());
         book.setRelatedWorks(generateRandomRelatedWorks());
         book.setDetailedDescription(generateRandomDescription());
+        book.setIncipit("The " + NOUNS.get(RANDOM.nextInt(NOUNS.size())).toLowerCase() + " began the day.");
+        book.setExplicit("And then the " + NOUNS.get(RANDOM.nextInt(NOUNS.size())).toLowerCase() + " was still.");
+        if (RANDOM.nextBoolean()) {
+            book.setFirstLineLocation("Prologue");
+        }
         book.setGrokipediaUrl("https://grokipedia.example.com/book/" + RANDOM.nextInt(1000));
         book.setFreeTextUrl("https://freetext.example.com/" + RANDOM.nextInt(1000));
         book.setDateAddedToLibrary(LocalDateTime.now().minusDays(RANDOM.nextInt(365)));

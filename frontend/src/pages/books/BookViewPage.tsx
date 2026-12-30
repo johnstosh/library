@@ -36,6 +36,24 @@ import { DESIRE_TO_PURCHASE_LABELS } from '@/utils/desireToPurchase'
 import { bookBindingDisplay } from '@/utils/bookBinding'
 import { readingDifficultyLabel } from '@/utils/readingDifficulty'
 import { approvalDetailLines, approvalTypeLabel } from '@/utils/ecclesiasticalApprovals'
+import {
+  FIRST_LINE_LABEL,
+  FIRST_LINE_LOCATION_LABEL,
+  FIRST_LINE_LOCATION_TOOLTIP,
+  FIRST_LINE_TOOLTIP,
+  LAST_LINE_LABEL,
+  LAST_LINE_TOOLTIP,
+} from './bookLines'
+
+function CatalogText({ label, value, tooltip, testId }: { label: string; value?: string | null; tooltip: string; testId: string }) {
+  if (!value) return null
+  return (
+    <div className="mt-4 pt-4 border-t border-gray-200">
+      <p className="text-sm font-medium text-gray-500 cursor-help" title={tooltip}>{label}</p>
+      <p className="text-gray-900 whitespace-pre-wrap" data-test={testId}>{value}</p>
+    </div>
+  )
+}
 
 function holdingStatus(available: boolean | null | undefined) {
   if (available == null) {
@@ -481,6 +499,10 @@ export function BookViewPage() {
                 </p>
               </div>
             )}
+
+            <CatalogText label={FIRST_LINE_LABEL} value={book.incipit} tooltip={FIRST_LINE_TOOLTIP} testId="book-view-first-line" />
+            <CatalogText label={FIRST_LINE_LOCATION_LABEL} value={book.firstLineLocation} tooltip={FIRST_LINE_LOCATION_TOOLTIP} testId="book-view-first-line-location" />
+            <CatalogText label={LAST_LINE_LABEL} value={book.explicit} tooltip={LAST_LINE_TOOLTIP} testId="book-view-last-line" />
 
             {book.plotSummary && (
               <div className="mt-4 pt-4 border-t border-gray-200">

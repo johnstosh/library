@@ -4,6 +4,7 @@
 package com.muczynski.library.mapper;
 
 import com.muczynski.library.domain.Author;
+import com.muczynski.library.domain.BookLines;
 import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookTitles;
 import com.muczynski.library.domain.FeastMonthDayConverter;
@@ -93,6 +94,9 @@ public class BookMapper {
         book.setPublicationYear(bookDto.getPublicationYear());
         book.setPublisher(bookDto.getPublisher());
         book.setPlotEssay(bookDto.getPlotSummary());
+        book.setIncipit(BookLines.verbatim(bookDto.getIncipit()));
+        book.setFirstLineLocation(BookLines.verbatim(bookDto.getFirstLineLocation()));
+        book.setExplicit(BookLines.verbatim(bookDto.getExplicit()));
         book.setRelatedWorks(bookDto.getRelatedWorks());
         book.setRelatedFeastDay(bookDto.getRelatedFeastDay());
         book.setRelatedFeastDayExplanation(FeastMonthDayConverter.explanationOrNull(bookDto.getRelatedFeastDayExplanation()));
@@ -192,6 +196,9 @@ public class BookMapper {
         bookDto.setPublicationYear(book.getPublicationYear());
         bookDto.setPublisher(book.getPublisher());
         bookDto.setPlotSummary(book.getPlotEssay());
+        bookDto.setIncipit(book.getIncipit());
+        bookDto.setFirstLineLocation(book.getFirstLineLocation());
+        bookDto.setExplicit(book.getExplicit());
         bookDto.setRelatedWorks(book.getRelatedWorks());
         bookDto.setRelatedFeastDay(book.getRelatedFeastDay());
         bookDto.setRelatedFeastDayExplanation(book.getRelatedFeastDayExplanation());

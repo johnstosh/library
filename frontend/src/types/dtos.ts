@@ -172,6 +172,12 @@ export interface BookDto {
   publicationYear?: number
   publisher?: string
   plotSummary?: string
+  /** Incipit. First sentence of the first chapter. Spelling, capitalization, and punctuation are kept. */
+  incipit?: string
+  /** Where the incipit was taken from when it is not the opening of Chapter 1. */
+  firstLineLocation?: string
+  /** Explicit. Last line of the last chapter. Spelling, capitalization, and punctuation are kept. */
+  explicit?: string
   relatedWorks?: string
   /** Yearless month and day, `--MM-DD` (for example `--08-11`). Absent when unset. */
   relatedFeastDay?: string

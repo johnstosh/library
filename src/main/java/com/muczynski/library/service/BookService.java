@@ -8,6 +8,7 @@ import com.muczynski.library.exception.LibraryException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.muczynski.library.domain.Author;
 import com.muczynski.library.domain.BookLabels;
+import com.muczynski.library.domain.BookLines;
 import com.muczynski.library.domain.Title;
 import com.muczynski.library.domain.BookCoverType;
 import com.muczynski.library.domain.FeastMonthDayConverter;
@@ -333,6 +334,9 @@ public class BookService {
         book.setPublicationYear(bookDto.getPublicationYear());
         book.setPublisher(bookDto.getPublisher());
         book.setPlotEssay(bookDto.getPlotSummary());
+        book.setIncipit(BookLines.verbatim(bookDto.getIncipit()));
+        book.setFirstLineLocation(BookLines.verbatim(bookDto.getFirstLineLocation()));
+        book.setExplicit(BookLines.verbatim(bookDto.getExplicit()));
         book.setRelatedWorks(bookDto.getRelatedWorks());
         book.setRelatedFeastDay(bookDto.getRelatedFeastDay());
         book.setRelatedFeastDayExplanation(FeastMonthDayConverter.explanationOrNull(bookDto.getRelatedFeastDayExplanation()));
@@ -471,6 +475,9 @@ public class BookService {
         clone.setPublicationYear(original.getPublicationYear());
         clone.setPublisher(original.getPublisher());
         clone.setPlotEssay(original.getPlotEssay());
+        clone.setIncipit(original.getIncipit());
+        clone.setFirstLineLocation(original.getFirstLineLocation());
+        clone.setExplicit(original.getExplicit());
         clone.setRelatedWorks(original.getRelatedWorks());
         clone.setRelatedFeastDay(original.getRelatedFeastDay());
         clone.setRelatedFeastDayExplanation(original.getRelatedFeastDayExplanation());

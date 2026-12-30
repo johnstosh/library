@@ -37,6 +37,21 @@ class DuplicateTitleSnapshotJsonTest {
     }
 
     @Test
+    void keepsIncipitAndExplicitVerbatim() throws Exception {
+        Payload snapshot = mapper.readValue("""
+                {"deletedBook":{"incipit":"“Shew me thy ways.”","firstLineLocation":"Prologue","explicit":"So  it  goes."}}
+                """, Payload.class);
+        assertEquals("“Shew me thy ways.”", snapshot.getDeletedBook().getIncipit());
+        assertEquals("Prologue", snapshot.getDeletedBook().getFirstLineLocation());
+        assertEquals("So  it  goes.", snapshot.getDeletedBook().getExplicit());
+
+        Payload oldSnapshot = mapper.readValue("{\"deletedBook\":{\"title\":\"Confession\"}}", Payload.class);
+        assertNull(oldSnapshot.getDeletedBook().getIncipit());
+        assertNull(oldSnapshot.getDeletedBook().getFirstLineLocation());
+        assertNull(oldSnapshot.getDeletedBook().getExplicit());
+    }
+
+    @Test
     void rejectsANonStringElement() {
         assertThrows(JsonProcessingException.class, () -> mapper.readValue(
                 "{\"fixBookBAlternate\":[\"On Loving God\", 2]}", Payload.class));

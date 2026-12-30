@@ -593,6 +593,9 @@ public class ImportService {
         book.setPublicationYear(bDto.getPublicationYear());
         book.setPublisher(bDto.getPublisher());
         book.setPlotEssay(bDto.getPlotSummary());
+        book.setIncipit(BookLines.verbatim(bDto.getIncipit()));
+        book.setFirstLineLocation(BookLines.verbatim(bDto.getFirstLineLocation()));
+        book.setExplicit(BookLines.verbatim(bDto.getExplicit()));
         book.setRelatedWorks(bDto.getRelatedWorks());
         book.setRelatedFeastDay(bDto.getRelatedFeastDay());
         book.setRelatedFeastDayExplanation(FeastMonthDayConverter.explanationOrNull(bDto.getRelatedFeastDayExplanation()));
@@ -1243,6 +1246,9 @@ public class ImportService {
         bDto.setPublicationYear(book.getPublicationYear());
         bDto.setPublisher(emptyToNull(book.getPublisher()));
         bDto.setPlotSummary(emptyToNull(book.getPlotEssay()));
+        bDto.setIncipit(emptyToNull(book.getIncipit()));
+        bDto.setFirstLineLocation(emptyToNull(book.getFirstLineLocation()));
+        bDto.setExplicit(emptyToNull(book.getExplicit()));
         bDto.setRelatedWorks(emptyToNull(book.getRelatedWorks()));
         bDto.setRelatedFeastDay(book.getRelatedFeastDay());
         bDto.setRelatedFeastDayExplanation(emptyToNull(book.getRelatedFeastDayExplanation()));
