@@ -7,28 +7,32 @@
 # shared postgres container). Does not start a local PostgreSQL container
 # and does not stop local-db.
 #
-# An SSH tunnel forwards 127.0.0.1:15432 to the postgres container. The app
-# container reaches that tunnel through host.docker.internal. Hibernate
-# ddl-auto stays "update", so startup can take an exclusive lock on the book
-# table, the same as a production start.
+# An SSH tunnel forwards 127.0.0.1:15432 and the Docker bridge address
+# (what host.docker.internal resolves to) to the postgres container. The app
+# container is on app-network, so it cannot open the host's 127.0.0.1.
+# Hibernate ddl-auto stays "update", so startup can take an exclusive lock
+# on the book table, the same as a production start.
 #
-# Required:
-#   DB_PASSWORD   password of the postgres role (POSTGRES_PASSWORD on the VM)
+# The app logs in as the postgres role. POSTGRES_PASSWORD is used when it is
+# set. Otherwise the password is read from oci/.env on the VM. The shell's
+# DB_PASSWORD is the old Cloud SQL password and is not sent to this database.
 #
 # Optional:
 #   OCI_HOST            SSH host, default oci
 #   LIBRARY_DB_PORT     local tunnel port, default 15432
 #   OLLAMA_BASE_URL     default http://ollama-lines:11434
 #
-#   --detach   start the app in the background and return once it answers
-#   --stop     stop the application container and the tunnel this script opened
-#   --quiet    less build logging
+#   --detach    start the app in the background and return once it answers
+#   --stop      stop the application container and the tunnel this script opened
+#   --no-build  reuse an existing IMAGE_TAG (default library:oci-dev)
+#   --quiet     less build logging
 
 set -euo pipefail
 
 QUIET=false
 DETACH=false
 STOP=false
+NO_BUILD=false
 while [[ $# -gt 0 ]]; do
   case $1 in
     -quiet|--quiet)
@@ -43,9 +47,13 @@ while [[ $# -gt 0 ]]; do
       STOP=true
       shift
       ;;
+    --no-build)
+      NO_BUILD=true
+      shift
+      ;;
     *)
       echo "Unknown option: $1" >&2
-      echo "Usage: $0 [--quiet] [--detach|--stop]" >&2
+      echo "Usage: $0 [--quiet] [--no-build] [--detach|--stop]" >&2
       exit 1
       ;;
   esac
@@ -67,6 +75,7 @@ HANDOFF=false
 
 stop_stack() {
   docker stop application >/dev/null 2>&1 || true
+  docker rm application >/dev/null 2>&1 || true
   if [ -f "$TUNNEL_PID_FILE" ]; then
     local pid
     pid=$(cat "$TUNNEL_PID_FILE" 2>/dev/null || true)
@@ -83,15 +92,39 @@ if [ "$STOP" = true ]; then
   exit 0
 fi
 
-if [ -z "${DB_PASSWORD:-}" ]; then
-  echo "Error: Missing DB_PASSWORD environment variable." >&2
-  exit 1
-fi
+load_db_password() {
+  if [ -n "${POSTGRES_PASSWORD:-}" ]; then
+    DB_PASSWORD="$POSTGRES_PASSWORD"
+    export DB_PASSWORD
+    return
+  fi
+  local remote
+  remote=$(ssh -o BatchMode=yes -o ConnectTimeout=20 "$OCI_HOST" python3 - <<'PY'
+from pathlib import Path
+path = Path("/opt/apps/library/oci/.env")
+if not path.is_file():
+    raise SystemExit(0)
+for line in path.read_text().splitlines():
+    if line.startswith("DB_PASSWORD="):
+        print(line.split("=", 1)[1], end="")
+        break
+PY
+) || true
+  if [ -z "$remote" ]; then
+    echo "Error: Could not read the OCI Postgres password from ${OCI_HOST}:/opt/apps/library/oci/.env." >&2
+    echo "Set POSTGRES_PASSWORD to the shared Postgres password and run this again." >&2
+    exit 1
+  fi
+  DB_PASSWORD="$remote"
+  export DB_PASSWORD
+}
 
 if ! command -v ssh >/dev/null 2>&1; then
   echo "Error: ssh is required to reach the OCI Postgres container." >&2
   exit 1
 fi
+
+load_db_password
 
 if ss -tuln | grep -q ":8080 "; then
   echo "Error: Port 8080 is already in use." >&2
@@ -119,14 +152,30 @@ trap cleanup EXIT
 log "Creating Docker network 'app-network'..."
 docker network create app-network >/dev/null 2>&1 || log "Docker network 'app-network' already exists."
 
-log "Building React frontend..."
-./build-frontend.sh
+if [ "$NO_BUILD" = true ]; then
+  if ! docker image inspect "$IMAGE_TAG" >/dev/null 2>&1; then
+    echo "Error: Docker image ${IMAGE_TAG} does not exist. Run without --no-build." >&2
+    exit 1
+  fi
+  log "Using existing image ${IMAGE_TAG}."
+else
+  log "Building React frontend..."
+  ./build-frontend.sh
 
-log "Building Spring Boot JAR..."
-./gradlew clean build -x test
+  log "Building Spring Boot JAR..."
+  ./gradlew clean build -x test
 
-log "Building Docker image ${IMAGE_TAG}..."
-docker build -t "$IMAGE_TAG" .
+  log "Building Docker image ${IMAGE_TAG}..."
+  docker build -t "$IMAGE_TAG" .
+fi
+
+# host.docker.internal is the default bridge (docker0), including for a
+# container attached only to app-network. The tunnel must listen there.
+HOST_GATEWAY=$(docker network inspect bridge --format '{{range .IPAM.Config}}{{.Gateway}}{{end}}')
+if [ -z "$HOST_GATEWAY" ]; then
+  echo "Error: Could not read the Docker bridge gateway." >&2
+  exit 1
+fi
 
 log "Looking up the OCI postgres container..."
 PG_IP=$(ssh -o BatchMode=yes -o ConnectTimeout=20 "$OCI_HOST" \
@@ -137,15 +186,21 @@ if [ -z "$PG_IP" ]; then
 fi
 
 mkdir -p "$ROOT/tmp"
-log "Opening SSH tunnel 127.0.0.1:${LOCAL_PORT} -> ${PG_IP}:5432..."
+log "Opening SSH tunnel 127.0.0.1:${LOCAL_PORT} and ${HOST_GATEWAY}:${LOCAL_PORT} -> ${PG_IP}:5432..."
 nohup ssh -o BatchMode=yes -o ExitOnForwardFailure=yes -o ConnectTimeout=20 \
-  -N -L "127.0.0.1:${LOCAL_PORT}:${PG_IP}:5432" "$OCI_HOST" >/dev/null 2>&1 &
+  -N \
+  -L "127.0.0.1:${LOCAL_PORT}:${PG_IP}:5432" \
+  -L "${HOST_GATEWAY}:${LOCAL_PORT}:${PG_IP}:5432" \
+  "$OCI_HOST" >/dev/null 2>&1 &
 TUNNEL_PID=$!
 echo "$TUNNEL_PID" > "$TUNNEL_PID_FILE"
 
 TUNNEL_READY=false
 for _ in $(seq 1 50); do
-  if python3 -c "import socket; s=socket.create_connection(('127.0.0.1', ${LOCAL_PORT}), 2); s.close()" 2>/dev/null; then
+  if python3 -c "import socket
+port=${LOCAL_PORT}
+for host in ('127.0.0.1', '${HOST_GATEWAY}'):
+    s=socket.create_connection((host, port), 2); s.close()" 2>/dev/null; then
     TUNNEL_READY=true
     break
   fi
@@ -160,25 +215,35 @@ if [ "$TUNNEL_READY" != true ]; then
   exit 1
 fi
 
-RUN_FLAGS=(--rm --name application -p 8080:8080 --network app-network --add-host=host.docker.internal:host-gateway)
+# Detach keeps the stopped container so a startup failure still has logs.
+# --rm would delete it before "docker logs application" can run.
+RUN_FLAGS=(--name application -p 8080:8080 --network app-network --add-host=host.docker.internal:host-gateway)
 if [ "$DETACH" = true ]; then
   RUN_FLAGS=(-d "${RUN_FLAGS[@]}")
+else
+  RUN_FLAGS=(--rm "${RUN_FLAGS[@]}")
 fi
+
+APP_ENV_FLAGS=(
+  -e PORT=8080
+  -e DB_NAME=library
+  -e DB_PASSWORD="$DB_PASSWORD"
+  -e SPRING_PROFILES_ACTIVE=prod
+  -e SPRING_DATASOURCE_URL="jdbc:postgresql://host.docker.internal:${LOCAL_PORT}/library?sslmode=disable"
+  -e SPRING_DATASOURCE_USERNAME=postgres
+  -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD"
+  -e OLLAMA_BASE_URL="${OLLAMA_BASE_URL:-http://ollama-lines:11434}"
+  -e APP_ENV=production
+  -e APP_EXTERNAL_BASE_URL=http://localhost:8080
+)
 
 log "Running ${IMAGE_TAG} on http://localhost:8080 against the OCI library database..."
 log "Startup can take an exclusive lock on the book table."
-docker run "${RUN_FLAGS[@]}" \
-  -e PORT=8080 \
-  -e DB_NAME=library \
-  -e DB_PASSWORD="$DB_PASSWORD" \
-  -e SPRING_PROFILES_ACTIVE=prod \
-  -e SPRING_DATASOURCE_URL="jdbc:postgresql://host.docker.internal:${LOCAL_PORT}/library?sslmode=disable" \
-  -e SPRING_DATASOURCE_USERNAME=postgres \
-  -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
-  -e OLLAMA_BASE_URL="${OLLAMA_BASE_URL:-http://ollama-lines:11434}" \
-  -e APP_ENV=production \
-  -e APP_EXTERNAL_BASE_URL=http://localhost:8080 \
-  "$IMAGE_TAG"
+if [ "$DETACH" = true ]; then
+  docker run "${RUN_FLAGS[@]}" "${APP_ENV_FLAGS[@]}" "$IMAGE_TAG" >/dev/null
+else
+  docker run "${RUN_FLAGS[@]}" "${APP_ENV_FLAGS[@]}" "$IMAGE_TAG"
+fi
 
 if [ "$DETACH" != true ]; then
   exit 0
@@ -193,14 +258,20 @@ for _ in $(seq 1 180); do
   fi
   if ! docker ps --format '{{.Names}}' | grep -qx application; then
     echo "Error: The application container exited." >&2
-    docker logs application 2>&1 | tail -40 || true
+    if docker ps -a --format '{{.Names}}' | grep -qx application; then
+      docker logs application 2>&1 | tail -n 80 || true
+    else
+      echo "The container was removed before its logs could be read." >&2
+    fi
     exit 1
   fi
   sleep 2
 done
 if [ "$APP_READY" != true ]; then
   echo "Error: The app did not answer on port 8080." >&2
-  docker logs application 2>&1 | tail -40 || true
+  if docker ps -a --format '{{.Names}}' | grep -qx application; then
+    docker logs application 2>&1 | tail -n 80 || true
+  fi
   exit 1
 fi
 

@@ -5,6 +5,8 @@
 # On this machine, starts qwen3.5:4b under Ollama and the library app against
 # the OCI Postgres database, then fills literature titles that have a free-text
 # link and no ecclesiastical approvals, first line, or last line.
+# Reuses the library:oci-dev image when it already exists. Delete that image
+# to build a new one.
 #
 # The list comes from GET /api/books/filtered-summaries. Each title is read
 # with POST /api/books/{id}/fill-lines/start and stored with
@@ -16,8 +18,8 @@
 # Leaves the application container, the database tunnel, the ollama-lines
 # container, and local-db running when this script stops.
 #
-# Required:
-#   DB_PASSWORD          postgres role password on the OCI database
+# The database password comes from POSTGRES_PASSWORD, or from oci/.env on
+# the VM. The shell's DB_PASSWORD is the old Cloud SQL password.
 #
 # Librarian login (plain password, sent as SHA-256):
 #   LIBRARIAN_PASSWORD   used when set
@@ -72,10 +74,6 @@ if ! [[ "$SKIP" =~ ^[0-9]+$ ]]; then
 fi
 if [ -n "$LIMIT" ] && ! [[ "$LIMIT" =~ ^[0-9]+$ ]]; then
   echo "Error: --limit must be a whole number." >&2
-  exit 1
-fi
-if [ -z "${DB_PASSWORD:-}" ]; then
-  echo "Error: Missing DB_PASSWORD environment variable." >&2
   exit 1
 fi
 if [ -z "${LIBRARIAN_PASSWORD:-}" ]; then
@@ -140,8 +138,11 @@ fi
 PULL_PID=$!
 
 export OLLAMA_BASE_URL="${OLLAMA_BASE_URL:-http://ollama-lines:11434}"
-log "Building the library app against the OCI database..."
-"$ROOT/docker-test-prod.sh" --detach
+PROD_ARGS=(--detach)
+if docker image inspect "${IMAGE_TAG:-library:oci-dev}" >/dev/null 2>&1; then
+  PROD_ARGS+=(--no-build)
+fi
+"$ROOT/docker-test-prod.sh" "${PROD_ARGS[@]}"
 
 wait "$PULL_PID"
 
