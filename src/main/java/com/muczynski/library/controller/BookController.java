@@ -18,6 +18,7 @@ import com.muczynski.library.dto.NameNormalizationResultDto;
 import com.muczynski.library.dto.ReadingDifficultyLookupResultDto;
 import com.muczynski.library.dto.SavedBookDto;
 import com.muczynski.library.dto.PhotoDto;
+import com.muczynski.library.dto.BookLinesPatchDto;
 import com.muczynski.library.dto.GrokJobDto;
 import com.muczynski.library.exception.BookHasNoPhotosException;
 import com.muczynski.library.exception.GrokCreditsExhaustedException;
@@ -487,15 +488,29 @@ public class BookController {
     }
 
     /**
-     * Reads the title's free-text link and fills the first line, the last line,
-     * and the ecclesiastical approvals. A value the model cannot find is stored blank.
-     * Returns 202; poll {@code GET /api/grok-jobs/{jobId}}.
+     * Reads the title's free-text link and asks the model for the first line, the last line,
+     * and the ecclesiastical approvals. Does not write. Returns 202; poll
+     * {@code GET /api/grok-jobs/{jobId}}, then store the reading with {@code PATCH /{id}/lines}.
      */
     @PostMapping("/{id}/fill-lines/start")
     @PreAuthorize("hasAuthority('LIBRARIAN')")
     public ResponseEntity<GrokJobDto> startFillLines(@PathVariable Long id) {
         return GrokJobController.accepted(
                 grokJobService.start("fill-lines", () -> bookLinesCarouselService.fillFromFreeText(id)));
+    }
+
+    /**
+     * Stores the first line, where it was taken from, the ecclesiastical approvals, and the last line.
+     * Other columns are left as they are. A known null clears that field.
+     */
+    @PatchMapping("/{id}/lines")
+    @PreAuthorize("hasAuthority('LIBRARIAN')")
+    public ResponseEntity<BookDto> patchLines(@PathVariable Long id, @RequestBody BookLinesPatchDto patch) {
+        BookDto updated = bookLinesCarouselService.patchLines(id, patch);
+        if (updated == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(updated);
     }
 
     @PostMapping("/{id}/book-from-title-author/start")
@@ -602,6 +617,9 @@ public class BookController {
             @RequestParam(defaultValue = "false") boolean withGrokipedia,
             @RequestParam(defaultValue = "false") boolean withoutGenres,
             @RequestParam(defaultValue = "false") boolean withoutFreeTextUrls,
+            @RequestParam(defaultValue = "false") boolean noEcclesiasticalApprovals,
+            @RequestParam(defaultValue = "false") boolean noIncipit,
+            @RequestParam(defaultValue = "false") boolean noExplicit,
             @RequestParam(defaultValue = "false") boolean withoutProperPlotOrDescription,
             @RequestParam(defaultValue = "false") boolean titleNotChicago,
             @RequestParam(defaultValue = "false") boolean authorNotCanonical,
@@ -673,6 +691,9 @@ public class BookController {
             filter.withGrokipedia = withGrokipedia;
             filter.withoutGenres = withoutGenres;
             filter.withoutFreeTextUrls = withoutFreeTextUrls;
+            filter.noEcclesiasticalApprovals = noEcclesiasticalApprovals;
+            filter.noIncipit = noIncipit;
+            filter.noExplicit = noExplicit;
             filter.withoutProperPlotOrDescription = withoutProperPlotOrDescription;
             filter.titleNotChicago = titleNotChicago;
             filter.authorNotCanonical = authorNotCanonical;

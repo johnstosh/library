@@ -275,19 +275,32 @@ One permission printed in a title. `ecclesiasticalApprovals` holds the list.
 
 ## BookLinesLookupResultDto
 
-What the First & Last Lines carousel stored for one title. A field the model could not find is null, and that catalog field is left blank. `chapterCount` and `explicitLocation` are reported only. They are not stored on the title.
+What the First & Last Lines reading found. The catalog write is `PATCH /api/books/{id}/lines`. A known null is stored blank. `chapterCount` and `explicitLocation` are reported only. They are not stored on the title.
 
 - `bookId` (`Long`)
 - `title` (`String`)
 - `success` (`boolean`)
 - `errorMessage` (`String`)
+- `openingKnown` (`boolean`) — The opening question returned JSON. The PATCH writes the first line, its location, and the approvals.
+- `endingKnown` (`boolean`) — The ending question returned JSON. The PATCH writes the last line.
 - `incipit` (`String`)
 - `firstLineLocation` (`String`)
 - `explicit` (`String`)
 - `chapterCount` (`Integer`)
 - `explicitLocation` (`String`)
 - `ecclesiasticalApprovals` (`List<EcclesiasticalApproval>`)
-- `updatedBook` (`BookDto`) — Present when the title was saved, including when a missing value cleared a field.
+- `updatedBook` (`BookDto`) — Absent from the job. The caller sets it from the PATCH response.
+
+## BookLinesPatchDto
+
+Body of `PATCH /api/books/{id}/lines`. A false flag leaves that side unchanged. A true flag writes the value, and null clears it.
+
+- `openingKnown` (`boolean`)
+- `endingKnown` (`boolean`)
+- `incipit` (`String`)
+- `firstLineLocation` (`String`)
+- `explicit` (`String`)
+- `ecclesiasticalApprovals` (`List<EcclesiasticalApproval>`)
 
 ## BookLocStatusDto
 

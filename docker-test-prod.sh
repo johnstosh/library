@@ -1,175 +1,208 @@
-# (c) Copyright 2025 by Muczynski
+# (c) Copyright 2026 by Muczynski
 #!/bin/bash
 
 # docker-test-prod.sh
-# Builds and runs the app Docker image locally, connected to the production
-# Cloud SQL database (the "library" database on instance scrabble-db).
-# Does not start a local PostgreSQL container.
+# Builds and runs the app Docker image on this machine, connected to the
+# production Postgres database on the OCI VM (database "library" in the
+# shared postgres container). Does not start a local PostgreSQL container
+# and does not stop local-db.
 #
-# The container uses the prod profile. Hibernate ddl-auto stays "update", and
-# the essay and alternate-title checks run, the same as a Cloud Run cold start.
-# Those checks take an exclusive lock on the book table until they finish.
+# An SSH tunnel forwards 127.0.0.1:15432 to the postgres container. The app
+# container reaches that tunnel through host.docker.internal. Hibernate
+# ddl-auto stays "update", so startup can take an exclusive lock on the book
+# table, the same as a production start.
 #
-# Required environment variables:
-#   GCP_PROJECT_ID    Google Cloud project ID
-#   DB_PASSWORD       PostgreSQL password for the postgres user
+# Required:
+#   DB_PASSWORD   password of the postgres role (POSTGRES_PASSWORD on the VM)
 #
 # Optional:
-#   GCP_REGION        Defaults to us-east1
-#   BINARY_REPO_NAME  Artifact Registry repo, defaults to scrabble-game
+#   OCI_HOST            SSH host, default oci
+#   LIBRARY_DB_PORT     local tunnel port, default 15432
+#   OLLAMA_BASE_URL     default http://ollama-lines:11434
+#
+#   --detach   start the app in the background and return once it answers
+#   --stop     stop the application container and the tunnel this script opened
+#   --quiet    less build logging
 
-# Exit on any error
 set -euo pipefail
 
-# Parse command line arguments
 QUIET=false
+DETACH=false
+STOP=false
 while [[ $# -gt 0 ]]; do
   case $1 in
     -quiet|--quiet)
       QUIET=true
       shift
       ;;
+    --detach)
+      DETACH=true
+      shift
+      ;;
+    --stop)
+      STOP=true
+      shift
+      ;;
     *)
-      echo "Unknown option: $1"
-      echo "Usage: $0 [-quiet]"
+      echo "Unknown option: $1" >&2
+      echo "Usage: $0 [--quiet] [--detach|--stop]" >&2
       exit 1
       ;;
   esac
 done
 
-# Helper function for echo that respects quiet mode
 log() {
   if [ "$QUIET" = false ]; then
     echo "$@"
   fi
 }
 
-if [ -z "${GCP_PROJECT_ID:-}" ]; then
-  echo "Error: Missing GCP_PROJECT_ID environment variable."
-  exit 1
+ROOT=$(cd "$(dirname "$0")" && pwd)
+cd "$ROOT"
+TUNNEL_PID_FILE="$ROOT/tmp/library-oci-db-tunnel.pid"
+OCI_HOST="${OCI_HOST:-oci}"
+LOCAL_PORT="${LIBRARY_DB_PORT:-15432}"
+IMAGE_TAG="${IMAGE_TAG:-library:oci-dev}"
+HANDOFF=false
+
+stop_stack() {
+  docker stop application >/dev/null 2>&1 || true
+  if [ -f "$TUNNEL_PID_FILE" ]; then
+    local pid
+    pid=$(cat "$TUNNEL_PID_FILE" 2>/dev/null || true)
+    if [ -n "${pid:-}" ]; then
+      kill "$pid" >/dev/null 2>&1 || true
+      wait "$pid" 2>/dev/null || true
+    fi
+    rm -f "$TUNNEL_PID_FILE"
+  fi
+}
+
+if [ "$STOP" = true ]; then
+  stop_stack
+  exit 0
 fi
 
 if [ -z "${DB_PASSWORD:-}" ]; then
-  echo "Error: Missing DB_PASSWORD environment variable."
+  echo "Error: Missing DB_PASSWORD environment variable." >&2
   exit 1
 fi
 
-if [ -z "${BINARY_REPO_NAME:-}" ]; then
-  BINARY_REPO_NAME=scrabble-game
-  log "Info: Defaulting BINARY_REPO_NAME environment variable to ${BINARY_REPO_NAME}"
-fi
-
-if [ -z "${GCP_REGION:-}" ]; then
-  GCP_REGION=us-east1
-  log "Info: Defaulting GCP_REGION environment variable to ${GCP_REGION}"
-fi
-
-if ! command -v gcloud >/dev/null 2>&1; then
-  echo "Error: gcloud is required to authenticate the Cloud SQL Auth Proxy."
+if ! command -v ssh >/dev/null 2>&1; then
+  echo "Error: ssh is required to reach the OCI Postgres container." >&2
   exit 1
 fi
-
-# Extract SERVICE_NAME from settings.gradle
-SERVICE_NAME=$(grep "rootProject.name" settings.gradle | sed "s/.*rootProject.name = '\(.*\)'.*/\1/")
-if [ -z "$SERVICE_NAME" ]; then
-  echo "Error: Could not extract service name from settings.gradle"
-  exit 1
-fi
-
-# Production database name matches deploy.sh for the main branch.
-DB_NAME="$SERVICE_NAME"
-CLOUD_SQL_INSTANCE_NAME=scrabble-db
-INSTANCE_CONNECTION_NAME="${GCP_PROJECT_ID}:${GCP_REGION}:${CLOUD_SQL_INSTANCE_NAME}"
-PROXY_NAME=cloud-sql-proxy
-PROXY_IMAGE=gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.15.2
-IMAGE_TAG="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${BINARY_REPO_NAME}/library:latest"
 
 if ss -tuln | grep -q ":8080 "; then
-  echo "Error: Port 8080 is already in use."
+  echo "Error: Port 8080 is already in use." >&2
   exit 1
 fi
 
 if docker ps -a --format '{{.Names}}' | grep -qx application; then
-  echo "Error: A container named 'application' already exists. Stop it before running this script."
+  echo "Error: A container named 'application' already exists. Stop it before running this script." >&2
+  exit 1
+fi
+
+if ss -tuln | grep -q ":${LOCAL_PORT} "; then
+  echo "Error: Port ${LOCAL_PORT} is already in use." >&2
   exit 1
 fi
 
 cleanup() {
-  docker stop "$PROXY_NAME" >/dev/null 2>&1 || true
+  if [ "$HANDOFF" = true ]; then
+    return
+  fi
+  stop_stack
 }
 trap cleanup EXIT
 
 log "Creating Docker network 'app-network'..."
-docker network create app-network 2>/dev/null || log "Docker network 'app-network' already exists."
+docker network create app-network >/dev/null 2>&1 || log "Docker network 'app-network' already exists."
 
-# Build the frontend first
 log "Building React frontend..."
 ./build-frontend.sh
 
-# Build the Spring Boot JAR
 log "Building Spring Boot JAR..."
 ./gradlew clean build -x test
 
-# Build the Docker image
-log "Building Docker image..."
-docker build \
-  -t "$IMAGE_TAG" .
+log "Building Docker image ${IMAGE_TAG}..."
+docker build -t "$IMAGE_TAG" .
 
-log "Fetching a Cloud SQL access token..."
-ACCESS_TOKEN=$(gcloud auth print-access-token)
-if [ -z "$ACCESS_TOKEN" ]; then
-  echo "Error: gcloud auth print-access-token returned an empty token."
+log "Looking up the OCI postgres container..."
+PG_IP=$(ssh -o BatchMode=yes -o ConnectTimeout=20 "$OCI_HOST" \
+  "docker inspect -f '{{with index .NetworkSettings.Networks \"oci-pg\"}}{{.IPAddress}}{{end}}' postgres")
+if [ -z "$PG_IP" ]; then
+  echo "Error: Could not read the postgres container address on ${OCI_HOST} (network oci-pg)." >&2
   exit 1
 fi
 
-log "Starting Cloud SQL Auth Proxy for ${INSTANCE_CONNECTION_NAME}..."
-docker rm -f "$PROXY_NAME" >/dev/null 2>&1 || true
-docker run -d --rm --name "$PROXY_NAME" \
-  --network app-network \
-  "$PROXY_IMAGE" \
-  --address 0.0.0.0 \
-  --port 5432 \
-  --token "$ACCESS_TOKEN" \
-  "$INSTANCE_CONNECTION_NAME" >/dev/null
-unset ACCESS_TOKEN
+mkdir -p "$ROOT/tmp"
+log "Opening SSH tunnel 127.0.0.1:${LOCAL_PORT} -> ${PG_IP}:5432..."
+nohup ssh -o BatchMode=yes -o ExitOnForwardFailure=yes -o ConnectTimeout=20 \
+  -N -L "127.0.0.1:${LOCAL_PORT}:${PG_IP}:5432" "$OCI_HOST" >/dev/null 2>&1 &
+TUNNEL_PID=$!
+echo "$TUNNEL_PID" > "$TUNNEL_PID_FILE"
 
-log "Waiting for the Cloud SQL Auth Proxy..."
-PROXY_READY=false
-for _ in $(seq 1 40); do
-  if docker logs "$PROXY_NAME" 2>&1 | grep -q "ready for new connections"; then
-    PROXY_READY=true
+TUNNEL_READY=false
+for _ in $(seq 1 50); do
+  if python3 -c "import socket; s=socket.create_connection(('127.0.0.1', ${LOCAL_PORT}), 2); s.close()" 2>/dev/null; then
+    TUNNEL_READY=true
     break
   fi
-  if ! docker ps --format '{{.Names}}' | grep -qx "$PROXY_NAME"; then
-    echo "Error: Cloud SQL Auth Proxy exited."
-    docker logs "$PROXY_NAME" 2>&1 | tail -40
+  if ! kill -0 "$TUNNEL_PID" 2>/dev/null; then
+    echo "Error: SSH tunnel to ${OCI_HOST} exited." >&2
     exit 1
   fi
-  sleep 1
+  sleep 0.2
 done
-if [ "$PROXY_READY" != true ]; then
-  echo "Error: Cloud SQL Auth Proxy did not become ready."
-  docker logs "$PROXY_NAME" 2>&1 | tail -40
+if [ "$TUNNEL_READY" != true ]; then
+  echo "Error: SSH tunnel did not open ${LOCAL_PORT}." >&2
   exit 1
 fi
 
-# The prod profile opens a Cloud Run unix socket. This process has no socket
-# mount, so point the same profile at the proxy over the Docker network.
-# sslmode=disable is correct: the proxy, not the JDBC driver, encrypts the
-# Cloud SQL connection.
-log "Running Docker image on http://localhost:8080 against production database ${DB_NAME}..."
-log "Startup takes an exclusive lock on the book table, the same as a Cloud Run cold start."
-docker run --rm --name application -p 8080:8080 \
-  --network app-network \
+RUN_FLAGS=(--rm --name application -p 8080:8080 --network app-network --add-host=host.docker.internal:host-gateway)
+if [ "$DETACH" = true ]; then
+  RUN_FLAGS=(-d "${RUN_FLAGS[@]}")
+fi
+
+log "Running ${IMAGE_TAG} on http://localhost:8080 against the OCI library database..."
+log "Startup can take an exclusive lock on the book table."
+docker run "${RUN_FLAGS[@]}" \
   -e PORT=8080 \
-  -e GCP_PROJECT_ID="$GCP_PROJECT_ID" \
-  -e GCP_REGION="$GCP_REGION" \
-  -e DB_NAME="$DB_NAME" \
+  -e DB_NAME=library \
   -e DB_PASSWORD="$DB_PASSWORD" \
   -e SPRING_PROFILES_ACTIVE=prod \
-  -e SPRING_DATASOURCE_URL="jdbc:postgresql://${PROXY_NAME}:5432/${DB_NAME}?sslmode=disable" \
+  -e SPRING_DATASOURCE_URL="jdbc:postgresql://host.docker.internal:${LOCAL_PORT}/library?sslmode=disable" \
   -e SPRING_DATASOURCE_USERNAME=postgres \
   -e SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
+  -e OLLAMA_BASE_URL="${OLLAMA_BASE_URL:-http://ollama-lines:11434}" \
   -e APP_ENV=production \
   -e APP_EXTERNAL_BASE_URL=http://localhost:8080 \
   "$IMAGE_TAG"
+
+if [ "$DETACH" != true ]; then
+  exit 0
+fi
+
+log "Waiting for the app to answer..."
+APP_READY=false
+for _ in $(seq 1 180); do
+  if python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/books/count', timeout=3).read()" >/dev/null 2>&1; then
+    APP_READY=true
+    break
+  fi
+  if ! docker ps --format '{{.Names}}' | grep -qx application; then
+    echo "Error: The application container exited." >&2
+    docker logs application 2>&1 | tail -40 || true
+    exit 1
+  fi
+  sleep 2
+done
+if [ "$APP_READY" != true ]; then
+  echo "Error: The app did not answer on port 8080." >&2
+  docker logs application 2>&1 | tail -40 || true
+  exit 1
+fi
+
+HANDOFF=true
+log "App is up. The tunnel stays open until ./docker-test-prod.sh --stop"

@@ -15,6 +15,8 @@ import com.muczynski.library.domain.EcclesiasticalApprovalType;
 import com.muczynski.library.domain.ItemType;
 import com.muczynski.library.domain.ReadingDifficulty;
 import com.muczynski.library.dto.AuthorSummaryDto;
+import com.muczynski.library.dto.BookDto;
+import com.muczynski.library.dto.BookLinesPatchDto;
 import com.muczynski.library.dto.BookSummaryDto;
 import com.muczynski.library.repository.AuthorRepository;
 import com.muczynski.library.repository.BookPriceRepository;
@@ -38,6 +40,8 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -74,6 +78,9 @@ class CatalogFilterServiceIntegrationTest {
 
     @Autowired
     private EntityManager entityManager;
+
+    @Autowired
+    private BookLinesCarouselService bookLinesCarouselService;
 
     @Test
     void bookSummariesApplyQueryPlotBindingAndPrices() {
@@ -652,6 +659,124 @@ class CatalogFilterServiceIntegrationTest {
         assertTrue(names.contains("Gloria Patri"));
         assertFalse(names.contains("unset"));
         assertFalse(names.stream().anyMatch(name -> name == null || name.isBlank()));
+    }
+
+    @Test
+    void missingLineFiltersIgnoreLocationAndPatchWritesOnlyThoseColumns() throws Exception {
+        String token = "Lines" + UUID.randomUUID().toString().replace("-", "");
+        Author author = authorRepository.save(authorNamed("Author " + token));
+
+        Title ready = book(token + " ready", author, null, null);
+        ready.setFreeTextUrl("https://example.com/" + token + "/ready");
+        ready.setFirstLineLocation("Prologue");
+        ready = bookRepository.save(ready);
+
+        Title hasLine = book(token + " has line", author, null, null);
+        hasLine.setFreeTextUrl("https://example.com/" + token + "/line");
+        hasLine.setIncipit("  It was day.  ");
+        hasLine = bookRepository.save(hasLine);
+
+        Title spaces = book(token + " spaces", author, null, null);
+        spaces.setFreeTextUrl("https://example.com/" + token + "/spaces");
+        spaces.setIncipit("   ");
+        spaces.setExplicit("  ");
+        spaces = bookRepository.save(spaces);
+
+        Title approved = book(token + " approved", author, null, null);
+        approved.setFreeTextUrl("https://example.com/" + token + "/approved");
+        approved.setEcclesiasticalApprovals(List.of(new EcclesiasticalApproval(
+                EcclesiasticalApprovalType.NIHIL_OBSTAT, "Spellman", null, null, "1950", null)));
+        approved = bookRepository.save(approved);
+
+        Title hasEnding = book(token + " ending", author, null, null);
+        hasEnding.setFreeTextUrl("https://example.com/" + token + "/ending");
+        hasEnding.setExplicit("Amen.");
+        hasEnding = bookRepository.save(hasEnding);
+
+        Title music = book(token + " music", author, null, null);
+        music.setItemType(ItemType.MUSIC);
+        music.setFreeTextUrl("https://example.com/" + token + "/music");
+        music = bookRepository.save(music);
+
+        Title noLink = book(token + " no link", author, null, null);
+        noLink = bookRepository.save(noLink);
+
+        Title keepPlot = book(token + " plot", author, "Keep this plot.", null);
+        keepPlot.setFreeTextUrl("https://example.com/" + token + "/plot");
+        keepPlot.setIncipit("Old opening");
+        keepPlot.setExplicit("Old ending");
+        keepPlot = bookRepository.save(keepPlot);
+        entityManager.flush();
+
+        CatalogFilterService.BookCatalogFilter missing = query(token);
+        missing.freeText = true;
+        missing.itemTypes = List.of(ItemType.LITERATURE);
+        missing.noEcclesiasticalApprovals = true;
+        missing.noIncipit = true;
+        missing.noExplicit = true;
+        assertEquals(
+                List.of(ready.getId(), spaces.getId()).stream().sorted().toList(),
+                ids(catalogFilterService.bookSummaries(missing, null, true)));
+
+        String body = mockMvc.perform(get("/api/books/filtered-summaries")
+                        .param("q", token)
+                        .param("freeText", "true")
+                        .param("itemType", "literature")
+                        .param("noEcclesiasticalApprovals", "true")
+                        .param("noIncipit", "true")
+                        .param("noExplicit", "true"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        List<BookSummaryDto> rows = objectMapper.readValue(body, new TypeReference<List<BookSummaryDto>>() {});
+        assertEquals(
+                Set.of(ready.getId(), spaces.getId()),
+                rows.stream().map(BookSummaryDto::getId).collect(Collectors.toSet()));
+
+        BookLinesPatchDto patch = new BookLinesPatchDto();
+        patch.setOpeningKnown(true);
+        patch.setIncipit("It  was  Night.");
+        patch.setFirstLineLocation("Prologue");
+        patch.setEcclesiasticalApprovals(List.of(new EcclesiasticalApproval(
+                EcclesiasticalApprovalType.NIHIL_OBSTAT, "Spellman", null, null, "1950", null)));
+        patch.setEndingKnown(true);
+        patch.setExplicit("Amen.");
+        BookDto stored = bookLinesCarouselService.patchLines(keepPlot.getId(), patch);
+        assertEquals("It  was  Night.", stored.getIncipit());
+        assertEquals("Prologue", stored.getFirstLineLocation());
+        assertEquals("Amen.", stored.getExplicit());
+        assertEquals(1, stored.getEcclesiasticalApprovals().size());
+        assertEquals("Keep this plot.", stored.getPlotSummary());
+
+        BookLinesPatchDto endingOnly = new BookLinesPatchDto();
+        endingOnly.setEndingKnown(true);
+        endingOnly.setExplicit("   ");
+        bookLinesCarouselService.patchLines(keepPlot.getId(), endingOnly);
+        entityManager.clear();
+        Title afterEnding = bookRepository.findById(keepPlot.getId()).orElseThrow();
+        assertEquals("It  was  Night.", afterEnding.getIncipit());
+        assertEquals("Prologue", afterEnding.getFirstLineLocation());
+        assertNull(afterEnding.getExplicit());
+        assertEquals("Keep this plot.", afterEnding.getPlotEssay());
+
+        BookLinesPatchDto clearOpening = new BookLinesPatchDto();
+        clearOpening.setOpeningKnown(true);
+        clearOpening.setIncipit("  ");
+        clearOpening.setFirstLineLocation("Chapter 1");
+        bookLinesCarouselService.patchLines(keepPlot.getId(), clearOpening);
+        entityManager.clear();
+        Title cleared = bookRepository.findById(keepPlot.getId()).orElseThrow();
+        assertNull(cleared.getIncipit());
+        assertNull(cleared.getFirstLineLocation());
+        assertNull(cleared.getEcclesiasticalApprovals());
+        assertNull(cleared.getExplicit());
+
+        BookLinesPatchDto empty = new BookLinesPatchDto();
+        Long plotId = keepPlot.getId();
+        assertThrows(IllegalArgumentException.class,
+                () -> bookLinesCarouselService.patchLines(plotId, empty));
+        assertNull(bookLinesCarouselService.patchLines(-1L, endingOnly));
     }
 
     private static CatalogFilterService.BookCatalogFilter query(String text) {

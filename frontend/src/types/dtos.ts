@@ -438,18 +438,26 @@ export interface GenreLookupResultDto {
   updatedBook?: BookDto
 }
 
-/** What the First & Last Lines carousel stored for one title. A missing value was left blank. */
+/**
+ * What the First & Last Lines reading found. The catalog write is
+ * PATCH /books/{id}/lines. A known null is stored blank.
+ */
 export interface BookLinesLookupResultDto {
   bookId: number
   title?: string
   success: boolean
   errorMessage?: string
+  /** The opening question returned JSON. The PATCH writes the first line, its location, and the approvals. */
+  openingKnown?: boolean
+  /** The ending question returned JSON. The PATCH writes the last line. */
+  endingKnown?: boolean
   incipit?: string
   firstLineLocation?: string
   explicit?: string
   chapterCount?: number
   explicitLocation?: string
   ecclesiasticalApprovals?: EcclesiasticalApproval[]
+  /** Set by the caller after PATCH /books/{id}/lines. */
   updatedBook?: BookDto
 }
 

@@ -617,8 +617,10 @@ Reads the title's free-text link and fills the first line (`incipit`), where tha
 - The model is qwen3.5:4b on the local Ollama server, with a 64k context. It answers JSON.
 - The opening question sends the first 5,000 characters and asks for the chapter count, the first sentence of the first chapter, where that sentence came from, and the ecclesiastical approvals. An editor's preface, table of contents, epigraphs, and introduction are skipped. A prologue is not. When the first line is missing, the same question is asked of the first 10,000 characters and then the first 20,000.
 - The ending question sends the last 10,000 characters and asks for the last line of the last chapter and which chapter it came from. That chapter has to be the chapter count from the opening, when the opening found one. When the last line is missing or the chapter does not match, the last 20,000 characters are tried.
-- A value the model cannot find is stored blank. The title is left unchanged when the link cannot be read or the model does not answer.
+- The job does not write. `PATCH /api/books/{id}/lines` stores the reading and updates only those columns. `openingKnown` writes the first line, its location, and the approvals. `endingKnown` writes the last line. A known null is stored blank. A false flag leaves that side unchanged.
+- The title is left unchanged when the link cannot be read or the model does not answer.
 - One title at a time. The Books page carousel shows progress and the lines it stored.
+- `GET /api/books/filtered-summaries` accepts `noEcclesiasticalApprovals`, `noIncipit`, and `noExplicit`. They AND with the other filters. `firstLineLocation` is ignored. `fill-book-lines.sh` uses them with `itemType=literature` and `freeText=true`.
 
 **Use Case:** Books page bulk-action carousel "First & Last Lines"
 

@@ -824,10 +824,19 @@ export function useFillBookLinesWithProgress(
             {},
             { timeoutMs: 30 * 60 * 1000 },
           )
-          results.push(result)
-          if (result.updatedBook) {
-            queryClient.setQueryData(queryKeys.books.detail(id), result.updatedBook)
+          if (result.success && (result.openingKnown || result.endingKnown)) {
+            const updatedBook = await api.patch<BookDto>(`/books/${id}/lines`, {
+              openingKnown: !!result.openingKnown,
+              endingKnown: !!result.endingKnown,
+              incipit: result.incipit ?? null,
+              firstLineLocation: result.firstLineLocation ?? null,
+              explicit: result.explicit ?? null,
+              ecclesiasticalApprovals: result.ecclesiasticalApprovals ?? null,
+            })
+            result.updatedBook = updatedBook
+            queryClient.setQueryData(queryKeys.books.detail(id), updatedBook)
           }
+          results.push(result)
         } catch (error) {
           results.push({
             bookId: id,

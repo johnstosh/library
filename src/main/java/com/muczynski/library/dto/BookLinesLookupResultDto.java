@@ -24,12 +24,19 @@ public class BookLinesLookupResultDto {
     private String title;
     private boolean success;
     private String errorMessage;
+    /**
+     * The opening question returned JSON. A PATCH with this set writes the first line,
+     * its location, and the approvals, including blanks.
+     */
+    private boolean openingKnown;
+    /** The ending question returned JSON. A PATCH with this set writes the last line, including a blank. */
+    private boolean endingKnown;
     private String incipit;
     private String firstLineLocation;
     private String explicit;
     private Integer chapterCount;
     private String explicitLocation;
     private List<EcclesiasticalApproval> ecclesiasticalApprovals;
-    /** Present when the title was saved, including when a missing value cleared a field. */
+    /** Absent. The caller stores the lines with {@code PATCH /api/books/{id}/lines}. */
     private BookDto updatedBook;
 }

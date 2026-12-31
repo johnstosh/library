@@ -268,6 +268,15 @@ public class CatalogFilterService {
         public boolean withGrokipedia;
         public boolean withoutGenres;
         public boolean withoutFreeTextUrls;
+        /**
+         * No stored ecclesiastical approvals. A null, JSON null, or empty array matches.
+         * Combined with the other chips by AND.
+         */
+        public boolean noEcclesiasticalApprovals;
+        /** Null, empty, or whitespace-only incipit. First-line location is not consulted. */
+        public boolean noIncipit;
+        /** Null, empty, or whitespace-only explicit. */
+        public boolean noExplicit;
         public boolean withoutProperPlotOrDescription;
         /**
          * Inclusive lower bound on the trimmed {@code detailedDescription}.

@@ -515,7 +515,8 @@ Optional:
 ### Deployment Scripts
 - `./deploy.sh` - Manual deploy to Google Cloud Run. Production builds on the OCI VM, not from GitHub.
 - `./docker-test.sh` - Run tests in Docker
-- `./docker-test-prod.sh` - Build and run the app locally against the production Cloud SQL database
+- `./docker-test-prod.sh` - Build and run the app locally against the OCI Postgres database
+- `./fill-book-lines.sh` - Fill first line, last line, and ecclesiastical approvals on that app
 - `./docker-stop-testing.sh` - Stop Docker test containers
 
 ## Support

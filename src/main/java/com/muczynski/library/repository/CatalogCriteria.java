@@ -263,6 +263,15 @@ public class CatalogCriteria {
         if (filter.withoutFreeTextUrls) {
             parts.add(cb.or(cb.isNull(freeText), cb.equal(freeText, "")));
         }
+        if (filter.noIncipit) {
+            parts.add(blankText(cb, book.get("incipit")));
+        }
+        if (filter.noExplicit) {
+            parts.add(blankText(cb, book.get("explicit")));
+        }
+        if (filter.noEcclesiasticalApprovals) {
+            parts.add(noEcclesiasticalApprovals(cb, book));
+        }
         if (filter.withoutProperPlotOrDescription) {
             parts.add(cb.or(
                     improperText(cb, book.get("plotEssay")),
@@ -925,6 +934,23 @@ public class CatalogCriteria {
     private Predicate contains(HibernateCriteriaBuilder cb, Expression<String> field, String text) {
         Expression<String> pattern = cb.lower(cb.concat("%", cb.concat(cb.literal(text), "%")));
         return cb.like(cb.lower(field), pattern);
+    }
+
+    /** Null, empty, or whitespace-only. */
+    private Predicate blankText(HibernateCriteriaBuilder cb, Path<String> field) {
+        return cb.or(cb.isNull(field), cb.equal(cb.trim(field), ""));
+    }
+
+    /**
+     * No approval list. A missing value, JSON null, a non-array, or {@code []} matches.
+     * A non-empty array does not.
+     */
+    private Predicate noEcclesiasticalApprovals(HibernateCriteriaBuilder cb, Root<Title> book) {
+        return cb.isTrue(cb.sql(
+                "(jsonb_typeof(?) is distinct from 'array' or ? = '[]'::jsonb)",
+                Boolean.class,
+                book.get("ecclesiasticalApprovals"),
+                book.get("ecclesiasticalApprovals")));
     }
 
     private Predicate grokipediaMissing(HibernateCriteriaBuilder cb, Path<String> url) {
