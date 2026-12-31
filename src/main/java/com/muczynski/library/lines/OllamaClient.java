@@ -22,7 +22,13 @@ import java.time.Duration;
 public class OllamaClient implements BookLinesExtractor.LinesModel {
 
     private static final Logger log = LoggerFactory.getLogger(OllamaClient.class);
-    private static final Duration REQUEST_TIMEOUT = Duration.ofMinutes(10);
+    /**
+     * A 20,000-character excerpt is about 8,000 tokens. On this machine
+     * qwen3.5:4b reads about 14 tokens a second, so that prompt takes about
+     * 10 minutes before the model writes the JSON. A 10-minute limit cancelled
+     * the request as the prompt finished.
+     */
+    private static final Duration REQUEST_TIMEOUT = Duration.ofMinutes(20);
 
     private final OllamaProperties properties;
     private final ObjectMapper mapper;
@@ -46,7 +52,10 @@ public class OllamaClient implements BookLinesExtractor.LinesModel {
         body.put("stream", false);
         body.put("think", false);
         body.put("format", "json");
-        body.put("keep_alive", "30m");
+        // Unload after the reply. Leaving the model loaded restores a hybrid
+        // checkpoint from an earlier excerpt, and the next answer is written
+        // without reading the new text.
+        body.put("keep_alive", 0);
         body.set("messages", mapper.createArrayNode()
                 .add(mapper.createObjectNode().put("role", "system").put("content", system))
                 .add(mapper.createObjectNode().put("role", "user").put("content", user)));
@@ -76,12 +85,17 @@ public class OllamaClient implements BookLinesExtractor.LinesModel {
             if (content.isBlank()) {
                 throw new IllegalStateException("Ollama returned an empty answer");
             }
+            log.info("Ollama JSON: {}", content);
             return content;
         } catch (IllegalStateException ex) {
             throw ex;
         } catch (Exception ex) {
             log.warn("Ollama request failed: {}", ex.getMessage());
-            throw new IllegalStateException("Ollama did not answer");
+            String detail = ex.getMessage();
+            String message = detail == null || detail.isBlank()
+                    ? "Ollama did not answer"
+                    : "Ollama did not answer (" + detail + ")";
+            throw new IllegalStateException(message, ex);
         }
     }
 

@@ -48,8 +48,8 @@ final class BookLinesJson {
             return null;
         }
         return new HeadRead(
-                verbatim(root.get("firstLine")),
-                verbatim(root.get("firstLineLocation")),
+                verbatim(root.get("incipit")),
+                verbatim(root.get("incipitLocation")),
                 integer(root.get("chapterCount")),
                 approvals(root.get("ecclesiasticalApprovals")));
     }
@@ -59,7 +59,7 @@ final class BookLinesJson {
         if (root == null) {
             return null;
         }
-        String location = verbatim(root.get("location"));
+        String location = verbatim(root.get("explicitLocation"));
         Integer chapter = chapterNumber(integer(root.get("chapter")), location);
         return new TailRead(verbatim(root.get("explicit")), location, chapter);
     }

@@ -169,7 +169,7 @@ PASSWORD = os.environ["LIBRARIAN_PASSWORD"]
 SKIP = int(os.environ.get("FILL_SKIP", "0"))
 RAW_LIMIT = os.environ.get("FILL_LIMIT", "")
 LIMIT = None if RAW_LIMIT == "" else int(RAW_LIMIT)
-JOB_TIMEOUT = 30 * 60
+JOB_TIMEOUT = 60 * 60
 POLL_SECONDS = 3
 
 
@@ -284,7 +284,7 @@ def run_job(client, book_id):
             job = json.loads(raw)
         except json.JSONDecodeError:
             continue
-    return None, "The reading took longer than 30 minutes"
+    return None, "The reading took longer than 60 minutes"
 
 
 def store(client, book_id, reading):

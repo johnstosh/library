@@ -63,8 +63,12 @@ public class GrokJobService {
     static final int WORKER_THREADS = 3;
     static final int QUEUE_CAPACITY = 20;
     static final Duration FINISHED_TTL = Duration.ofMinutes(15);
-    /** Safety net: a job still RUNNING this long is dropped (AskGrok read timeout is 10 minutes). */
-    static final Duration RUNNING_TTL = Duration.ofMinutes(45);
+    /**
+     * Safety net for a job still RUNNING. AskGrok answers within 10 minutes.
+     * A line-fill walks several excerpts, and one 20,000-character excerpt can
+     * take 20 minutes, so the whole title can run longer than that.
+     */
+    static final Duration RUNNING_TTL = Duration.ofMinutes(75);
 
     private final Map<String, Job> jobs = new ConcurrentHashMap<>();
     private final ThreadPoolExecutor executor;
