@@ -10,6 +10,7 @@ import {
   useBulkBookFromTitleAuthor,
   useLookupBulkGenresWithProgress,
   useLookupBulkReadingDifficultyWithProgress,
+  useFillBookLinesWithProgress,
   useAddGenreBulk,
   useNormalizeTitlesBulk,
 } from '@/api/books'
@@ -29,6 +30,7 @@ import { FreeTextLookupResultsModal } from '@/components/FreeTextLookupResultsMo
 import { BookFromImageResultsModal } from './BookFromImageResultsModal'
 import { GenreLookupResultsModal } from './GenreLookupResultsModal'
 import { ReadingDifficultyLookupResultsModal } from './ReadingDifficultyLookupResultsModal'
+import { BookLinesLookupResultsModal } from './BookLinesLookupResultsModal'
 import { YdlLookupResultsModal } from './YdlLookupResultsModal'
 import { EmuLookupResultsModal } from './EmuLookupResultsModal'
 import { AclaLookupResultsModal } from './AclaLookupResultsModal'
@@ -44,6 +46,7 @@ import { PiBookOpen } from 'react-icons/pi'
 import { PiCurrencyDollar } from 'react-icons/pi'
 import { PiTag } from 'react-icons/pi'
 import { PiTextAa } from 'react-icons/pi'
+import { PiQuotes } from 'react-icons/pi'
 import { AclaIcon, AiIcon, EmuIcon, GrokipediaIcon, LocIcon, MsuIcon, WccIcon, YdlIcon } from '@/components/ui/Icons'
 import type {
   BookDto,
@@ -51,6 +54,7 @@ import type {
   BulkDeleteResultDto,
   GenreLookupResultDto,
   NameNormalizationResultDto,
+  BookLinesLookupResultDto,
   ReadingDifficultyLookupResultDto,
 } from '@/types/dtos'
 import { ActionCarousel, SelectionSummary, SelectionToolbar, TableCountPlaceholder } from '@/components/table/SelectionToolbar'
@@ -122,6 +126,9 @@ export function BulkActionsToolbar({
   const [showReadingDifficultyResults, setShowReadingDifficultyResults] = useState(false)
   const [readingDifficultyResults, setReadingDifficultyResults] = useState<ReadingDifficultyLookupResultDto[]>([])
   const [readingDifficultyProgress, setReadingDifficultyProgress] = useState(0)
+  const [showBookLinesResults, setShowBookLinesResults] = useState(false)
+  const [bookLinesResults, setBookLinesResults] = useState<BookLinesLookupResultDto[]>([])
+  const [bookLinesProgress, setBookLinesProgress] = useState(0)
   const [showPriceResults, setShowPriceResults] = useState(false)
   const [priceResults, setPriceResults] = useState<BookPriceLookupResultDto[]>([])
   const [priceProgress, setPriceProgress] = useState(0)
@@ -168,6 +175,9 @@ export function BulkActionsToolbar({
   })
   const lookupReadingDifficulty = useLookupBulkReadingDifficultyWithProgress((completed) => {
     setReadingDifficultyProgress(completed)
+  })
+  const fillBookLines = useFillBookLinesWithProgress((completed) => {
+    setBookLinesProgress(completed)
   })
   const lookupPrices = useLookupBulkPricesWithProgress((completed) => {
     setPriceProgress(completed)
@@ -403,6 +413,19 @@ export function BulkActionsToolbar({
     }
   }
 
+  const handleFillBookLines = async () => {
+    setBookLinesProgress(0)
+    setBookLinesResults([])
+    setShowBookLinesResults(true)
+    try {
+      const results = await fillBookLines.mutateAsync(Array.from(selectedIds))
+      setBookLinesResults(results)
+    } catch (error) {
+      console.error('Failed to fill first and last lines:', error)
+      toast.error('Failed to fill first and last lines')
+    }
+  }
+
   if (selectedIds.size === 0) {
     return (
       <SelectionToolbar dataTest="bulk-actions-toolbar" selected={false}>
@@ -473,6 +496,23 @@ export function BulkActionsToolbar({
                 'Slow lookup...',
                 lookupGrokipediaSlow.isPending,
                 grokipediaSlowProgress,
+                selectedCount
+              )}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleFillBookLines}
+              isLoading={fillBookLines.isPending}
+              disabled={fillBookLines.isPending}
+              leftIcon={<PiQuotes />}
+              data-test="bulk-fill-lines"
+            >
+              {progressLabel(
+                'First & Last Lines',
+                'Lines...',
+                fillBookLines.isPending,
+                bookLinesProgress,
                 selectedCount
               )}
             </Button>
@@ -771,6 +811,13 @@ export function BulkActionsToolbar({
         isOpen={showReadingDifficultyResults}
         onClose={() => setShowReadingDifficultyResults(false)}
         results={readingDifficultyResults}
+      />
+
+      <BookLinesLookupResultsModal
+        isOpen={showBookLinesResults}
+        onClose={() => setShowBookLinesResults(false)}
+        results={bookLinesResults}
+        isRunning={fillBookLines.isPending}
       />
 
       <YdlLookupResultsModal

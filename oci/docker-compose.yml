@@ -30,6 +30,9 @@ services:
       GMAIL_TOKEN_FOR_SEND: ${GMAIL_TOKEN_FOR_SEND:-}
       LOGGING_LEVEL_COM_MUCZYNSKI: INFO
       SERVER_SERVLET_SESSION_COOKIE_SECURE: "true"
+      # Host socat on the oci-pg gateway forwards this to the reading-books
+      # Ollama on 127.0.0.1:11434 (qwen3.5:4b).
+      OLLAMA_BASE_URL: http://172.22.0.1:11434
 networks:
   oci-pg:
     external: true

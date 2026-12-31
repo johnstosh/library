@@ -34,6 +34,7 @@ vi.mock('@/api/books', () => ({
   useBulkBookFromTitleAuthor: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useLookupBulkGenresWithProgress: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useLookupBulkReadingDifficultyWithProgress: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useFillBookLinesWithProgress: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useAddGenreBulk: () => addGenreState,
   useNormalizeTitlesBulk: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
@@ -130,6 +131,7 @@ describe('BulkActionsToolbar stats', () => {
       </QueryClientProvider>,
     )
 
+    expect(screen.getByTestId('bulk-fill-lines')).toHaveTextContent('First & Last Lines')
     expect(screen.getByTestId('bulk-chicago-title')).toHaveTextContent('Chicago Title Case')
     expect(screen.getByTestId('bulk-add-genre')).toHaveTextContent('Add Genre')
     expect(screen.queryByTestId('bulk-canonical-author')).not.toBeInTheDocument()

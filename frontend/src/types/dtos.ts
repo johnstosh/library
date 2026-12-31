@@ -438,6 +438,21 @@ export interface GenreLookupResultDto {
   updatedBook?: BookDto
 }
 
+/** What the First & Last Lines carousel stored for one title. A missing value was left blank. */
+export interface BookLinesLookupResultDto {
+  bookId: number
+  title?: string
+  success: boolean
+  errorMessage?: string
+  incipit?: string
+  firstLineLocation?: string
+  explicit?: string
+  chapterCount?: number
+  explicitLocation?: string
+  ecclesiasticalApprovals?: EcclesiasticalApproval[]
+  updatedBook?: BookDto
+}
+
 /** Result of adding one genre to the selected titles. */
 export interface AddGenreResultDto {
   genre: string

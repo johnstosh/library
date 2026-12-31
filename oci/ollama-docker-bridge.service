@@ -1,0 +1,16 @@
+# Installed on the production host as /etc/systemd/system/ollama-docker-bridge.service
+# The library container reaches qwen3.5:4b at http://172.22.0.1:11434.
+# Ollama itself stays on 127.0.0.1:11434. The host firewall allows that port
+# only from the oci-pg subnet (172.22.0.0/16).
+[Unit]
+Description=Forward the oci-pg gateway to the reading-books Ollama on localhost
+After=network-online.target ollama-reading.service
+Wants=ollama-reading.service
+
+[Service]
+ExecStart=/usr/bin/socat TCP-LISTEN:11434,bind=172.22.0.1,fork,reuseaddr TCP:127.0.0.1:11434
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

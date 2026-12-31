@@ -24,6 +24,7 @@ import com.muczynski.library.exception.GrokCreditsExhaustedException;
 import com.muczynski.library.dto.CheckoutMatchDto;
 import com.muczynski.library.service.AskGrok;
 import com.muczynski.library.service.BookService;
+import com.muczynski.library.service.BookLinesCarouselService;
 import com.muczynski.library.service.GrokJobService;
 import com.muczynski.library.service.ByIds;
 import com.muczynski.library.service.CatalogFilterService;
@@ -84,6 +85,9 @@ public class BookController {
 
     @Autowired
     private GrokJobService grokJobService;
+
+    @Autowired
+    private BookLinesCarouselService bookLinesCarouselService;
 
     @Autowired
     private GrokipediaLookupService grokipediaLookupService;
@@ -480,6 +484,18 @@ public class BookController {
     public ResponseEntity<GrokJobDto> startTitleAuthorFromPhoto(@PathVariable Long id) {
         return GrokJobController.accepted(
                 grokJobService.start("title-author-from-photo", () -> bookService.getTitleAuthorFromPhoto(id)));
+    }
+
+    /**
+     * Reads the title's free-text link and fills the first line, the last line,
+     * and the ecclesiastical approvals. A value the model cannot find is stored blank.
+     * Returns 202; poll {@code GET /api/grok-jobs/{jobId}}.
+     */
+    @PostMapping("/{id}/fill-lines/start")
+    @PreAuthorize("hasAuthority('LIBRARIAN')")
+    public ResponseEntity<GrokJobDto> startFillLines(@PathVariable Long id) {
+        return GrokJobController.accepted(
+                grokJobService.start("fill-lines", () -> bookLinesCarouselService.fillFromFreeText(id)));
     }
 
     @PostMapping("/{id}/book-from-title-author/start")

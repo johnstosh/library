@@ -605,4 +605,23 @@ Canonical author names are rewritten from the Authors page (`POST /api/authors/n
 
 ---
 
-**Related:** BookController.java, BookService.java, CatalogNameNormalizationService.java, AskGrok.java, BookDto.java, BookSummaryDto.java, BulkDeleteResultDto.java, ReadingDifficultyLookupResultDto.java, NameNormalizationResultDto.java, AddGenreRequestDto.java, AddGenreResultDto.java, BookLabels.java
+## POST /api/books/{id}/fill-lines/start
+Reads the title's free-text link and fills the first line (`incipit`), where that line was taken from (`firstLineLocation`), the last line (`explicit`), and `ecclesiasticalApprovals`.
+
+**Authentication:** Librarian
+
+**Response:** `202 Accepted` with a `GrokJobDto`. Poll `GET /api/grok-jobs/{jobId}`. The finished `result` is a `BookLinesLookupResultDto`.
+
+**Behavior:**
+- Gutenberg and Internet Archive links are read as plain text. A LibriVox link is skipped. The Project Gutenberg license wrapper is dropped. Spelling, capitalization, and internal spaces in the book text stay as printed.
+- The model is qwen3.5:4b on the local Ollama server, with a 64k context. It answers JSON.
+- The opening question sends the first 5,000 characters and asks for the chapter count, the first sentence of the first chapter, where that sentence came from, and the ecclesiastical approvals. An editor's preface, table of contents, epigraphs, and introduction are skipped. A prologue is not. When the first line is missing, the same question is asked of the first 10,000 characters and then the first 20,000.
+- The ending question sends the last 10,000 characters and asks for the last line of the last chapter and which chapter it came from. That chapter has to be the chapter count from the opening, when the opening found one. When the last line is missing or the chapter does not match, the last 20,000 characters are tried.
+- A value the model cannot find is stored blank. The title is left unchanged when the link cannot be read or the model does not answer.
+- One title at a time. The Books page carousel shows progress and the lines it stored.
+
+**Use Case:** Books page bulk-action carousel "First & Last Lines"
+
+---
+
+**Related:** BookController.java, BookService.java, BookLinesCarouselService.java, CatalogNameNormalizationService.java, AskGrok.java, BookDto.java, BookSummaryDto.java, BulkDeleteResultDto.java, ReadingDifficultyLookupResultDto.java, BookLinesLookupResultDto.java, NameNormalizationResultDto.java, AddGenreRequestDto.java, AddGenreResultDto.java, BookLabels.java

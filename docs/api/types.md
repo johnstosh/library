@@ -273,6 +273,22 @@ One permission printed in a title. `ecclesiasticalApprovals` holds the list.
 - `date` (`String`) — `YYYY` or `YYYY-MM-DD`
 - `editionNote` (`String`) — Set when the approval is for an earlier edition than the printing in hand
 
+## BookLinesLookupResultDto
+
+What the First & Last Lines carousel stored for one title. A field the model could not find is null, and that catalog field is left blank. `chapterCount` and `explicitLocation` are reported only. They are not stored on the title.
+
+- `bookId` (`Long`)
+- `title` (`String`)
+- `success` (`boolean`)
+- `errorMessage` (`String`)
+- `incipit` (`String`)
+- `firstLineLocation` (`String`)
+- `explicit` (`String`)
+- `chapterCount` (`Integer`)
+- `explicitLocation` (`String`)
+- `ecclesiasticalApprovals` (`List<EcclesiasticalApproval>`)
+- `updatedBook` (`BookDto`) — Present when the title was saved, including when a missing value cleared a field.
+
 ## BookLocStatusDto
 
 - `id` (`Long`)

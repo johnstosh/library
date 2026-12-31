@@ -16,6 +16,7 @@ import type {
   BookDto,
   BookSummaryDto,
   BulkDeleteResultDto,
+  BookLinesLookupResultDto,
   GenreLookupResultDto,
   NameNormalizationResultDto,
   ReadingDifficultyLookupResultDto,
@@ -798,6 +799,51 @@ export function useNormalizeTitlesBulk() {
     mutationFn: (ids: number[]) =>
       api.post<NameNormalizationResultDto[]>('/books/normalize-titles-bulk', ids),
     onSuccess: (results) => cacheNormalizationResults(queryClient, results),
+  })
+}
+
+/**
+ * Fill the first line, last line, and ecclesiastical approvals for one title at a time.
+ * Each title is a background job because the local model can take several minutes.
+ */
+export function useFillBookLinesWithProgress(
+  onProgress?: (completed: number, total: number) => void
+) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (ids: number[]) => {
+      const results: BookLinesLookupResultDto[] = []
+      const total = ids.length
+
+      for (let i = 0; i < ids.length; i++) {
+        const id = ids[i]
+        try {
+          const result = await runGrokJob<BookLinesLookupResultDto>(
+            `/books/${id}/fill-lines/start`,
+            {},
+            { timeoutMs: 30 * 60 * 1000 },
+          )
+          results.push(result)
+          if (result.updatedBook) {
+            queryClient.setQueryData(queryKeys.books.detail(id), result.updatedBook)
+          }
+        } catch (error) {
+          results.push({
+            bookId: id,
+            success: false,
+            errorMessage: error instanceof Error ? error.message : String(error),
+          })
+        }
+        onProgress?.(i + 1, total)
+      }
+
+      return results
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.books.summaries() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.books.all })
+    },
   })
 }
 

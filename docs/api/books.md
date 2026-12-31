@@ -447,6 +447,24 @@ Notes:
 
 None.
 
+## POST /api/books/{id}/fill-lines/start
+
+Auth: Librarian. method `@PreAuthorize("hasAuthority('LIBRARIAN')")`; HTTP `/api/books/**` is permitAll.
+
+Parameters:
+
+- Path `id` (`Long`).
+
+Response: `202 Accepted` body `GrokJobDto` fields: `jobId`, `kind`, `status`, `result`, `error`, `httpStatus`. `Location: /api/grok-jobs/{jobId}`. The finished `result` is a `BookLinesLookupResultDto`.
+
+Paging: None.
+
+Ordering: Not specified by this endpoint.
+
+Notes:
+
+Reads the title's free-text link and fills the first line (`incipit`), where that line was taken from (`firstLineLocation`), the last line (`explicit`), and `ecclesiasticalApprovals`. Gutenberg and Internet Archive links are read as plain text. A LibriVox link is skipped. The model is qwen3.5:4b on the local Ollama server, with a 64k context, and answers JSON. The opening question uses the first 5,000 characters, then 10,000, then 20,000, until the first line is found. It asks for the chapter count, the first sentence of the first chapter, where that sentence came from, and the ecclesiastical approvals. An editor's preface, table of contents, epigraphs, and introduction are skipped. A prologue is kept. The ending question uses the last 10,000 characters, then the last 20,000. The last line has to come from the chapter count found in the opening, when that count is known. A value the model cannot find is stored blank. The title is left unchanged when the link cannot be read or the model does not answer. The Books page carousel is "First & Last Lines".
+
 ## POST /api/books/{id}/book-from-title-author/start
 
 Auth: Librarian. method `@PreAuthorize("hasAuthority('LIBRARIAN')")`; HTTP `/api/books/**` is permitAll.
