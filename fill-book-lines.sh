@@ -13,12 +13,15 @@
 # PATCH succeeds. --skip drops the first N matches (default 0). --limit
 # processes that many after the skip (default all).
 #
-# Stops the application container and the database tunnel on exit. Leaves the
-# ollama-lines container and local-db running.
+# Leaves the application container, the database tunnel, the ollama-lines
+# container, and local-db running when this script stops.
 #
 # Required:
 #   DB_PASSWORD          postgres role password on the OCI database
-#   LIBRARIAN_PASSWORD   plain librarian password (sent as SHA-256)
+#
+# Librarian login (plain password, sent as SHA-256):
+#   LIBRARIAN_PASSWORD   used when set
+#   OWNER_PASSWORD       used when LIBRARIAN_PASSWORD is blank
 #
 # Optional:
 #   LIBRARIAN_USERNAME   default librarian
@@ -76,23 +79,22 @@ if [ -z "${DB_PASSWORD:-}" ]; then
   exit 1
 fi
 if [ -z "${LIBRARIAN_PASSWORD:-}" ]; then
-  echo "Error: Missing LIBRARIAN_PASSWORD environment variable." >&2
-  exit 1
+  if [ -z "${OWNER_PASSWORD:-}" ]; then
+    echo "Error: LIBRARIAN_PASSWORD is blank and OWNER_PASSWORD is blank." >&2
+    exit 1
+  fi
+  export LIBRARIAN_PASSWORD="$OWNER_PASSWORD"
 fi
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
 cd "$ROOT"
 mkdir -p "$ROOT/tmp"
-STARTED=false
 PULL_PID=""
 
 cleanup() {
   status=$?
   if [ -n "$PULL_PID" ] && kill -0 "$PULL_PID" >/dev/null 2>&1; then
     kill "$PULL_PID" >/dev/null 2>&1 || true
-  fi
-  if [ "$STARTED" = true ]; then
-    "$ROOT/docker-test-prod.sh" --stop || true
   fi
   exit "$status"
 }
@@ -140,7 +142,6 @@ PULL_PID=$!
 export OLLAMA_BASE_URL="${OLLAMA_BASE_URL:-http://ollama-lines:11434}"
 log "Building the library app against the OCI database..."
 "$ROOT/docker-test-prod.sh" --detach
-STARTED=true
 
 wait "$PULL_PID"
 
